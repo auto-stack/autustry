@@ -1,0 +1,30 @@
+{
+  "root": {
+    "id": "hud",
+    "anchor": "full_rect",
+    "kind": {
+      "type": "panel",
+      "style": {
+        "bg_color": [0.025, 0.065, 0.095, 1],
+        "border_color": [0, 0, 0, 0],
+        "border_width": 0,
+        "padding": [0, 0, 0, 0]
+      }
+    },
+    "children": [
+      {
+        "id": "instructions",
+        "anchor": "top_left",
+        "offset": [204, 90, 490, 130],
+        "kind": { "type": "label", "text": "Press 1 to add 2" }
+      },
+      {
+        "id": "triple",
+        "anchor": "top_left",
+        "offset": [200, 148, 440, 212],
+        "focus_mode": "all",
+        "kind": { "type": "button", "label": "Triple", "action_id": "triple" }
+      }
+    ]
+  }
+}

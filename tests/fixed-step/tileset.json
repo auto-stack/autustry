@@ -1,0 +1,8 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 16,
+  "atlases": [{ "id": "probe", "path": "probe.png", "width": 16, "height": 16 }],
+  "tiles": [
+    { "id": 1, "name": "origin", "atlas": "probe", "rect": [0, 0, 16, 16], "solid": false }
+  ]
+}
