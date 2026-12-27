@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-005
-status: executing
+status: execution_done
 delivered: false
 feature_name: production
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 3
+current_step: 4
 total_steps: 6
 depends_on: [PLAN-004]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -67,7 +67,7 @@ V01 在真实脚本上核对采矿拒绝与正例、逐段推进、争用、满�
 - [x] T-01 work · Auto 设施与物流、开局和空场，AC-01。
 - [x] T-02 work · AGE 运输方向、物料与 HUD，AC-02。
 - [x] T-03 work · V01、V02、场景入口和 SD-01，依赖前两项。
-- [ ] T-04 work · V03、V04，AC-03。
+- [x] T-04 work · V03、V04，AC-03。
 - [ ] T-05 review · 独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 正式合入、归档与清理。
 
@@ -87,6 +87,14 @@ V01 在真实脚本上核对采矿拒绝与正例、逐段推进、争用、满�
 - `python -B wrapper5.py clean validation3` 及 `python -B attest5.py validation3`，18/18 通过，合计 65.058 秒，独立清单核验 0.369 秒。每项均为从外部进程开始到退出的墙钟秒数，含准备及收尾。证据 `validation3/receipt.json`、`autustry-acceptance.json`。调试播放器 SHA-256 `28363abac500098c4e331af95c94fa39b57521d2ab377cda2f3a976de8b82b1a`，Studio `4d7e49dadd15f096698e0ec53f48547ef0d8db62cd831b01110e6684d376dbc5`。
 - V01 miner 2.570。V02 packets 5.543、saturation 1.267、partial 3.604、route 4.945、exchange 3.525、live 4.813。17 张画面断言，目录与隔离 PCK 双端录制和回放，真实子窗口含 Q、F、拖建和暂停单步。
 - V03 原建造 rules 1.948、input 2.639、frames 4.188、replay 2.493、window 4.498。相机 camera 2.488、drag 2.822，地图 world 3.724，固定步 fixed 3.881、pack 4.033、fixed-window 6.076。使用上一阶段已编译的地图探针，未改判定。单独的 debug 构建、其他任务占用等待和历史长回归另计，见 `times.txt`。
+
+2026-12-28 · stage: work · PLAN-005 r1 · outcome: pass · next: review。T-01 至 T-04，AC-01 至 AC-03 和 SD-01 完成。评审基线为 §4 的两棵 plan-005-production 工作树，Autustry `bfea515c5f36dae1dd5b62f3e7761b10d4cf7ac7`，auto-ui `e65f5b1d15d0f185a101b1b3e229226d15da9848`。依赖及合同与本节第一笔工作记录一致。主线在研文件未纳入提交。AC-04、T-05 交独立复审，T-06 合入、归档与清理待后续授权。
+
+- V04 不新增 WindRest 回归。主证据为 §4 外部根下 `wind/final/{run-checks.json,audit-final.json,verdict.json}`。调试程序在干净树或带在研改动的隔离副本准备，编译与历史长测试分开计时。原版、叠加版构建 83.523、113.764 秒。初始参考副本因中断遗留文件失败，校验恢复后重建。原生三代分别构建 75.368、113.712、110.096 秒。驱动原生 184/184、218/218、231/231，执行 104.64、102.87、113.27 秒。旧运行器沿用已核验二进制，84/84，388.16 秒。三代单独执行新增的生产按钮测试，也在整套执行。七区和十区的场景验证各 33/33，另含角色战斗、剑术、草地和装备。两版十二分区原始输入各通过 5 组，572.819、574.099 秒。
+- `python -B -u run5.py` 首批 61 个任务共 1465.79 秒，包含 51 主项和 10 个补充项。初跑主项 44/51，补充 9/10。十区冻结的 637 个文件中，官方生成器产出的 project.json 两个键顺序过时，导致 current-w2d_25、head-on-current、current-p11b、current-p7a、current-p7b、source 失败。原版可复现。只在隔离副本运行官方同步，差异仅 2673、2674 两行对调，JSON 值全等，六项原断言通过。
+- current-p17c 原始 Web 包两版均为超限失败，原版 280,985,526 字节，上限 268,435,456。独立副本仅排除 9 张未引用的 authoring/badger-king/art 源图，官方运行时清单 176 项相同，移除前后 Web 包共同 297 项大小和哈希逐个相同。首次镜像在中途遇到上述过期键序。同步后包 263,054,345 字节，原链 30 项通过，751.461 秒。受控汇总 51/51，原始失败照录，未更改游戏项目、上限和测试脚本。
+- 额外未固定的目录/包对照在两版的随机草地画面均有差异。固定随机输入仅由 `seed5.py`、`school5.py` 临时替换验证副本内的时间种子，构建后逐字节还原。最初单独固定草地，附加的 seed-school 比图 17/25 不同，原功能 5/5 通过。两边同时固定草地、掉落与锻造的种子为 42，七区 6、十区 9、剑术 25、草地 3、十二区 11 张图同输入合计 54/54 逐字节相同。原始西区 victory、gauntlets、equipped 随机结果另存。游戏与正式引擎未固定随机性。
+- 已开始的七区与十区游戏回归沿用 `895c0092e` 对应的冻结版本。至 `e65f5b1d1` 仅一行改变可选生产侧栏的满仓提示。所有 WindRest 项目均未启用此分支，详见 `wind/final/production-reachability.json`。三代原生、十二分区、三种子比图和 Autustry 全量均覆盖最终实现。裁定限已冻结的输入，后续其他开发不在本次结果内。 最终审计退出码 0，audit-final.json 哈希前缀 `269da713c64d`，verdict.json 哈希前缀 `778f22af9ec0`。审计时活动开发目录与冻结的十区快照相差 57 项。
 
 ## 10. 待澄清事项
 
