@@ -244,6 +244,47 @@ def route_state(initial, _, tick):
     return state
 
 
+def check_saturation(run, project, initial):
+    from verify_production_rules import expect, play
+
+    # Run the actual opening without seeded inventories through a complete
+    # stop and restart. Every tick is checked for conservation by play().
+    states = play(run, project, "saturation", 1020, [(901, "ship", None)])
+    for tick, state in enumerate(states[:901]):
+        expect(state, mined=min(24, (tick + 24) // 36), stored=min(16, delivered(tick)),
+               shipped=0, recovered=0, funds=69)
+    for state in states[852:901]:
+        compare([1] * 8, [state[f"cargo/{p}"] for p in LINE[:-1]], "saturated inventory")
+        compare([2] * 7 + [3], [state[f"blocked/{p}"] for p in LINE[:-1]], "backpressure")
+    for tick in range(901, 1021):
+        expect(states[tick], shipped=16, recovered=0, funds=85,
+               stored=(tick - 888) // 24, mined=24 + int(tick >= 1020))
+    expect(states[996], **{f"cargo/{DRILL}": 0, f"blocked/{DRILL}": 0})
+    expect(states[1020], **{f"cargo/{DRILL}": 1})
+
+
+def check_partial(run, project, initial):
+    from verify_production_rules import seeded
+
+    # Only the connected warehouse is full. Global free space cannot
+    # resolve this blockage, but shipping should restore the line.
+    direct = seeded(run, "direct", [
+        (1, 1, 3, 0, 1), (3, 3, 3, 0, 16), (3, 10, 3, 0, 0)],
+        phase=11, mined=17, transit=1, stored=16)
+    report, images = frames(run, direct, "partial", [
+        advance(1), capture("partial"), *SHIP, advance(12), capture("resumed")])
+    color(images, "partial", (768, 592), (255, 191, 69))
+    color(images, "resumed", (768, 592), (105, 227, 218))
+    for x in range(244):
+        expected = (105, 227, 218) if x < 122 else (54, 83, 105)
+        color(images, "partial", (762 + x, 136), expected)
+    view = report["builder"]["production"]
+    compare([17, 16, 1, 32, 0], [view[k] for k in
+            ("mined", "shipped", "stored", "capacity", "transit")], "partial.balance")
+    compare([0, 1, 0], [n["cargo"] for n in view["nodes"]], "partial.delivery")
+    compare(0, view["nodes"][0]["blocked"], "partial.unblocked")
+
+
 def check_route(run, project, initial):
     from PIL import Image
 
@@ -324,7 +365,8 @@ def check_replay(run, project, initial, studio):
 
 def main(start=START, window=None):
     cli = argparse.ArgumentParser(description=window.__doc__ if window else __doc__)
-    cases = {"frames": check_frames, "route": check_route, "replay": check_replay}
+    cases = {"frames": check_frames, "route": check_route, "partial": check_partial,
+             "saturation": check_saturation, "replay": check_replay}
     if window:
         cli.set_defaults(case="window", studio=None)
     else:
