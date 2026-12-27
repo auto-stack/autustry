@@ -50,12 +50,12 @@ flowchart LR
 | E01 · P0 固定步 | [PLAN-001](fixed-step-replay.md) 已合入 auto-ui 本地 master（`9c8769f87`），提供显式 `fixed_v1` 逐步更新与精确推进。旧模式下，D 下 `window2d/mod.rs::step_fixed` 已有桌面定步。离屏 `script.rs::run_script` 分多条路径，`ScriptStep` 只在一批结束时派发一次 update | 可选的逐步 Auto 回调与精确推进 N 步。暂停、失焦、追帧和单步可观察。旧项目保留原义 |
 | E02 · P0 输入记录 | [固定步驱动](fixed-step-replay.md)已实现按会话、目标步分桶和提交录制。底层  P 下 `core/events.rs::ActionQueue` 有会话和序号，仅提供全量 drain。现有窗口会立即分发部分操作 | 按目标步暂存语义命令。拒绝陈旧会话、重复和迟到命令。报告能定位首次分歧或脚本失败 |
 | E03 · P0 脚本数据交换 | D 下 `window2d/script_cmd.rs::build_script3_shared` 复制节点状态并扫描地图占用范围内的碰撞格。每次高频调用都可能承担这项成本 | 独立的只读查询视图、分块碰撞缓存、批量读写及失效通知。空步不反复扫全图。先测已有 List 与宿主接口，再决定是否扩展 VM |
-| E04 · P0 世界输入 | [PLAN-003](world-camera.md) 为 fixed_v1 增加显式 world_input，支持 UI 优先的左键拖建、取消、顺序去重和按步发令。旧模式中 D 下 `bin/age-2d-window.rs` 将未被 UI 消费的滚轮交给快捷栏，右键映射为道具。已有[拾取补丁](../../engine/age-2d-tile-click.patch)仅覆盖地面高度 0、可见层已有格子 | 可选策略相机输入配置。统一指针按下、移动、释放、取消、滚轮与捕获。区分空白可建格、空洞和越界，首帧命中 UI 后禁止向世界漏点 |
+| E04 · P0 世界输入 | [PLAN-003](world-camera.md) 为 fixed_v1 增加显式 world_input，支持 UI 优先的左键拖建、取消、顺序去重和按步发令。[建造场景](builder-hud.md) 按当前工具调整拖动间距，优先处理侧栏命中，拆除按整座设施去重。旧模式中 D 下 `bin/age-2d-window.rs` 将未被 UI 消费的滚轮交给快捷栏，右键映射为道具。已有[拾取补丁](../../engine/age-2d-tile-click.patch)仅覆盖地面高度 0、可见层已有格子 | 可选策略相机输入配置。统一指针按下、移动、释放、取消、滚轮与捕获。区分空白可建格、空洞和越界，首帧命中 UI 后禁止向世界漏点 |
 | E05 · P0 相机 | [世界控制器](world-camera.md) 已接入中键平移、锚定缩放、可见区限位与留黑裁剪。P 下 `render2d/camera2d.rs::Camera2d` 支持跟随、缩放和边界。启用后的窗口与脚本共用 world_pointer 事件 | 正反投影共用同一视口参数，支持平移、缩放到光标、边界约束、小地图跳转。无边界截断时锚点漂移不超过 1 个物理像素 |
 | E06 · P0 地图事务 | P 下 `render2d/tilemap_v2.rs` 使用 16×16 稀疏分块。D 下 `set_tile` 不会自动同步导航。反复同值写入也会标脏 | 提交变更集，合并重复坐标，统一发布地图、占地、阻挡和查询版本。失败不扣费、不留残格。区分已加载、可见与活跃分块 |
 | E07 · P1 实例与分层 | P 下 `render2d/canvas_batch.rs` 已有批处理。`compositor2d.rs` 有实例筛选。D 下逐条节点移动会查名并传播变换 | 为大量短寿命对象增加带代际的实例句柄、成批增删改与插值。按层、材质、图集和视口组织提交。删除后旧句柄不能命中新对象 |
 | E08 · P1 空间查询 | P 下 `gameplay2d/astar.rs` 有动态阻挡，`navmesh2d.rs` 有群体避让。D 下 `NavFindPath` 的文本结果仅取前 8 点，共用一组导航 KV | 以请求 ID 返回路径、状态和地图版本。为点选、框选、射程和碰撞复用空间索引。多目标走逐队查询，同目标大群再评估共享距离场 |
-| E09 · P1 界面 | P 下 `gameplay2d/ui_layout.rs::UiTree2d` 有焦点、模态、set_tooltip、update_hover，`input2d/map.rs::InputMapDoc` 支持 rebind_action。D 下已有文本、图标和进度更新 | 复用现有提示与改键能力，接通 Auto 设置界面与冲突检查。增加长列表可视区复用、整体 UI 缩放和输入焦点恢复。输出动作轨迹和控件命中区 |
+| E09 · P1 界面 | [可选建造面板](builder-hud.md) 显示已结算的双资源、设施数、选中工具、占地、成本与按顺序试算的拒绝原因。P 下 `gameplay2d/ui_layout.rs::UiTree2d` 有焦点、模态、set_tooltip、update_hover，`input2d/map.rs::InputMapDoc` 支持 rebind_action。D 下已有文本、图标和进度更新 | 复用现有提示与改键能力，接通 Auto 设置界面与冲突检查。增加长列表可视区复用、整体 UI 缩放和输入焦点恢复。输出动作轨迹和控件命中区 |
 | E10 · P1 持久化 | D 下 `KvSave` 包含金币、KV 与 Script3 状态。它没有提供完整工厂世界快照 | 版本化段、稳定内容 ID、校验及临时写入。成功读回后替换旧档。重建导航、实例和缓存后继续回放 |
 | E11 · P1 内容与资源 | TileSetV2、Atlas、PCK 和本地化已有入口。当前样例只用一个静态图集 | 稳定资源 ID、分图集、帧序列、九宫格、字体回退、音频总线和资源引用校验。缺失、重复及错误类型要定位到声明文件 |
 | E12 · P1 性能观测 | D 下 `window2d/render.rs` 的一组批处理统计只覆盖 props。旧模式和截图仍会创建设备和离屏目标。固定步的无截图脚本可直接调用单步函数，已有按步输出的整数状态、输入和失败诊断 | 分开记录模拟、跨 VM 调用、碰撞视图构造、可见实例、实际提交、上传字节和内存。提供不初始化 GPU 的模拟测试入口 |
