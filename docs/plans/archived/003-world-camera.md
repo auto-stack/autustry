@@ -158,7 +158,7 @@ AC-03 通过。基线是 PLAN-001 手柄修复时的兼容集，age-examples `c9
 
 ### 合入与归档
 
-2026-12-27 · stage: merge · PLAN-003 r1。按用户授权合入两个主分支。prepared、landed、canonical_verified 完成，Autustry 快进到 `2197db2`，auto-ui 本地 master 快进到 `70454d075`，远端 master 为 `33f6b8636`。受审版本和交付版本内容等价，见[复审](../../reviews/003-world-camera.md)和[交付报告](../../reports/003-world-camera.md)。T-06 待归档核查与工作树清理。
+2026-12-27 · stage: merge · PLAN-003 r1。按用户授权合入两个主分支。prepared、landed、canonical_verified 完成，Autustry 快进到 `2197db2`，auto-ui 本地 master 快进到 `70454d075`，远端 master 为 `33f6b8636`。受审版本和交付版本内容等价，见[复审](../../reviews/003-world-camera.md)和[交付报告](../../reports/003-world-camera.md)。归档提交 `4c83aa6`。108 个链接和锚点、主线归属、三棵工作树保护检查通过。三棵工作树和已合入分支均已通过 Git 清理。试玩文件复制到主检出的 out 并逐字节核对。自动审批拒绝删除空父目录，T-06 仅剩这一项。本机保留 autustry-003 具名兼容性证据，供 PLAN-004 的同输入对照和在研差异复核。
 
 ## 10. 待澄清事项
 
