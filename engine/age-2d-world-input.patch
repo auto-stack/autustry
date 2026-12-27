@@ -1,5 +1,5 @@
 diff --git a/crates/autographics-auto-driver/src/bin/age-2d-window.rs b/crates/autographics-auto-driver/src/bin/age-2d-window.rs
-index aa6e41a4e0b896b42e81446609d7059dc0a928c2..15d9e42511e335efcb499b37d4e8334ceae6bf97 100644
+index aa6e41a4e0b896b42e81446609d7059dc0a928c2..72c55eba53413ea2e98a588d2d33aefe051e93ea 100644
 --- a/crates/autographics-auto-driver/src/bin/age-2d-window.rs
 +++ b/crates/autographics-auto-driver/src/bin/age-2d-window.rs
 @@ -8,7 +8,7 @@ use std::sync::Arc;
@@ -35,7 +35,7 @@ index aa6e41a4e0b896b42e81446609d7059dc0a928c2..15d9e42511e335efcb499b37d4e8334c
          let gpu = GpuDevice::new().expect("GpuDevice");
          let target = WindowTarget::new(&gpu, Arc::clone(&window), size.width.max(1), size.height.max(1))
              .expect("WindowTarget");
-@@ -197,6 +202,45 @@ impl ApplicationHandler for Window2dApp {
+@@ -197,6 +202,48 @@ impl ApplicationHandler for Window2dApp {
  
      fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
          let before = self.session.fixed_clock_state();
@@ -64,8 +64,11 @@ index aa6e41a4e0b896b42e81446609d7059dc0a928c2..15d9e42511e335efcb499b37d4e8334c
 +                    MouseScrollDelta::LineDelta(_, y) => *y,
 +                    MouseScrollDelta::PixelDelta(p) => p.y as f32 / 120.0,
 +                }}),
-+                WindowEvent::KeyboardInput { event, .. }
-+                    if event.physical_key == PhysicalKey::Code(KeyCode::Escape) => Some(P::Cancel),
++                WindowEvent::KeyboardInput { event, is_synthetic, .. }
++                    if event.physical_key == PhysicalKey::Code(KeyCode::Escape) => {
++                    if *is_synthetic || event.repeat || event.state != ElementState::Pressed { return; }
++                    Some(P::Cancel)
++                }
 +                _ => None,
 +            };
 +            if let Some(input) = pointer {
@@ -81,7 +84,7 @@ index aa6e41a4e0b896b42e81446609d7059dc0a928c2..15d9e42511e335efcb499b37d4e8334c
          match event {
              WindowEvent::CloseRequested => event_loop.exit(),
              WindowEvent::Focused(focused) => self.focused = focused,
-@@ -385,6 +429,7 @@ impl ApplicationHandler for Window2dApp {
+@@ -385,6 +432,7 @@ impl ApplicationHandler for Window2dApp {
              }
              WindowEvent::Resized(size) => {
                  self.session.viewport = [size.width.max(16), size.height.max(16)];
@@ -90,7 +93,7 @@ index aa6e41a4e0b896b42e81446609d7059dc0a928c2..15d9e42511e335efcb499b37d4e8334c
                      let _ = target.handle_resize(gpu, size.width, size.height);
                  }
 diff --git a/crates/autographics-auto-driver/src/window2d/fixed.rs b/crates/autographics-auto-driver/src/window2d/fixed.rs
-index 14dff97b24a06424ec20aab55dfb96230a427563..10c2b3eb89313ad3bbbeadce24b4ae7654c06800 100644
+index 14dff97b24a06424ec20aab55dfb96230a427563..975c97d690987e4ae4a87c153bb797d8dd7efa1a 100644
 --- a/crates/autographics-auto-driver/src/window2d/fixed.rs
 +++ b/crates/autographics-auto-driver/src/window2d/fixed.rs
 @@ -8,6 +8,11 @@ use std::{
@@ -174,11 +177,22 @@ index 14dff97b24a06424ec20aab55dfb96230a427563..10c2b3eb89313ad3bbbeadce24b4ae76
          if let Err(e) = &result {
              f.record_rejection(e.clone());
          }
+@@ -603,6 +633,10 @@ impl Window2dSession {
+     }
+ 
+     pub(super) fn fixed_ui_action(&mut self, action: &str) -> Result<(), String> {
++        if action.is_empty() && self.has_world_input() {
++            // Focus-only widgets have no simulation command.
++            return Ok(());
++        }
+         if action == "close_modal" {
+             if let Some(tree) = &mut self.ui_tree {
+                 if let Some(id) = tree.active_modal().map(|m| m.id.clone()) {
 diff --git a/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs b/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs
-index aeb115363cd2dd0392036f3d15f7e5a9a54ddcf9..301e1fa9e6042a13e8652a3450af3f9914109fd1 100644
+index aeb115363cd2dd0392036f3d15f7e5a9a54ddcf9..de2d5b22b946777202341465dc1215b5788f2614 100644
 --- a/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs
 +++ b/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs
-@@ -65,6 +65,281 @@ fn load(change: impl FnOnce(&mut Value), src: &str) -> Result<Window2dSession, S
+@@ -65,6 +65,395 @@ fn load(change: impl FnOnce(&mut Value), src: &str) -> Result<Window2dSession, S
      result
  }
  
@@ -253,10 +267,23 @@ index aeb115363cd2dd0392036f3d15f7e5a9a54ddcf9..301e1fa9e6042a13e8652a3450af3f99
 +        &[cursor(20., 20.), MiddleDown, cursor(60., 60.), MiddleUp],
 +    );
 +    assert_eq!([s.cam.left, s.cam.top], [-1., -1.]);
++    // A diagonal straight across the button cancels the pan, even if
++    // coalesced to one move. Go around it to test the same corner limit.
++    point(
++        &mut s,
++        &[cursor(10., 10.), MiddleDown, cursor(310., 220.), MiddleUp],
++    );
++    assert_eq!([s.cam.left, s.cam.top], [-1., -1.]);
 +    for _ in 0..3 {
 +        point(
 +            &mut s,
-+            &[cursor(10., 10.), MiddleDown, cursor(310., 220.), MiddleUp],
++            &[
++                cursor(10., 10.),
++                MiddleDown,
++                cursor(310., 10.),
++                cursor(310., 220.),
++                MiddleUp,
++            ],
 +        );
 +    }
 +    assert_eq!([s.cam.left, s.cam.top], [-8., -8.]);
@@ -457,6 +484,107 @@ index aeb115363cd2dd0392036f3d15f7e5a9a54ddcf9..301e1fa9e6042a13e8652a3450af3f99
 +    assert_eq!(s.fixed_report().unwrap().trace[1].commands.len(), 1);
 +}
 +
++#[test]
++fn world_camera_startup_matches_window_and_validates_atlas() {
++    use WorldPointer::*;
++    let project = |p: &mut Value| {
++        p["simulation"]["world_input"] = json!({
++            "bounds":[-8,-8,24,24],"footprint":[2,2],"command":"add2",
++            "min_zoom":0.5,"max_zoom":4
++        });
++        p["viewport"] = json!([640, 240]);
++        p["base_viewport"] = json!([320, 240]);
++        p["stretch_mode"] = json!("canvas_items");
++        p["stretch_aspect"] = json!("keep");
++    };
++    let mut s = load(project, SCRIPT).unwrap();
++    for i in 0..2 {
++        assert_eq!([s.cam.left, s.cam.width], [-4., 16.]);
++        point(&mut s, &[cursor(200., 40.), LeftDown, LeftUp]);
++        s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++        let r = s.fixed_report().unwrap();
++        assert_eq!(r.trace[i].commands[0].arg, Some(129 * 256 + 129));
++        s.world_resize([640, 240]);
++    }
++    for atlas in ["missing", "a"] {
++        let err = load(
++            |p| {
++                project(p);
++                p["simulation"]["world_input"]["display"] = json!({
++                    "owner_prefix":"owner/","atlas":atlas,
++                    "built_rect":[0,0,16,16],"preview_rect":[9999,0,16,16]
++                });
++            },
++            SCRIPT,
++        )
++        .err()
++        .unwrap();
++        assert!(err.contains("world display"), "{err}");
++    }
++}
++
++#[test]
++fn world_drag_sparse_pointer_does_not_cross_ui() {
++    use WorldPointer::*;
++    let mut s = camera_probe();
++    for (a, b) in [(80., 240.), (240., 80.)] {
++        point(
++            &mut s,
++            &[cursor(a, 120.), LeftDown, cursor(b, 120.), LeftUp],
++        );
++    }
++    point(
++        &mut s,
++        &[cursor(80., 40.), LeftDown, cursor(240., 40.), LeftUp],
++    );
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    let r = s.fixed_report().unwrap();
++    assert!(!r.paused);
++    assert_eq!(
++        r.trace[0]
++            .commands
++            .iter()
++            .map(|c| c.arg)
++            .collect::<Vec<_>>(),
++        [2, 4, 6].map(|x| Some(129 * 256 + 128 + x))
++    );
++}
++
++#[test]
++fn world_drag_text_focus_blocks_until_cancel() {
++    use WorldPointer::*;
++    let mut s = load(
++        |p| {
++            p["simulation"]["world_input"] = json!({
++                "bounds":[-8,-8,24,24],"footprint":[2,2],"command":"add2",
++                "min_zoom":0.5,"max_zoom":4
++            });
++            p["ui_tree"] = json!({"root":{"id":"text","anchor":"center","focus_mode":"all",
++            "kind":{"type":"line_edit"}}});
++        },
++        SCRIPT,
++    )
++    .unwrap();
++    assert!(s.has_focused_line_edit());
++    point(
++        &mut s,
++        &[
++            cursor(160., 120.),
++            LeftDown,
++            LeftUp,
++            cursor(20., 40.),
++            Wheel { lines: 1. },
++            LeftDown,
++            LeftUp,
++        ],
++    );
++    assert_eq!(s.cam.height, 6.);
++    point(&mut s, &[Cancel, LeftDown, LeftUp]);
++    assert!(!s.has_focused_line_edit());
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    assert_eq!(s.fixed_report().unwrap().trace[0].commands.len(), 1);
++}
++
  fn probe() -> Window2dSession {
      load(|_| {}, SCRIPT).unwrap()
  }
@@ -634,13 +762,13 @@ index 0000000000000000000000000000000000000000..8d28a5ced7ba567bcdad734b94e524c7
 +}
 diff --git a/crates/autographics-auto-driver/src/window2d/world_input.rs b/crates/autographics-auto-driver/src/window2d/world_input.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb2a662855
+index 0000000000000000000000000000000000000000..5fd25076ed4a7c6d463ecdfb7f3b3f7478bb01a8
 --- /dev/null
 +++ b/crates/autographics-auto-driver/src/window2d/world_input.rs
-@@ -0,0 +1,394 @@
+@@ -0,0 +1,443 @@
 +//! Opt-in presentation controller. Only released construction anchors enter the simulation.
 +use super::super::{
-+    compute_stretch_viewport, TileMapV2Camera, UiTree2d, Window2dSession, WorldDisplayConfig,
++    compute_stretch_viewport, frame_uv, TileMapV2Camera, Window2dSession, WorldDisplayConfig,
 +};
 +use super::{FixedCommand, FixedSimulation, Input};
 +use agp::gameplay2d::{ControlKind2d, UiRect2d};
@@ -820,6 +948,35 @@ index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb
 +    }
 +}
 +
++// Intersect the entire pointer segment with a visible rectangle. Windows may
++// coalesce moves, so checking just the last sampled point misses narrow controls.
++fn crosses_ui(from: [f32; 2], to: [f32; 2], rect: UiRect2d, clip: Option<[f32; 4]>) -> bool {
++    let mut lo = [rect.x, rect.y];
++    let mut hi = [rect.x + rect.w, rect.y + rect.h];
++    if let Some([x, y, w, h]) = clip {
++        lo = [lo[0].max(x), lo[1].max(y)];
++        hi = [hi[0].min(x + w), hi[1].min(y + h)];
++    }
++    let (mut enter, mut exit) = (0.0_f32, 1.0_f32);
++    for axis in 0..2 {
++        if hi[axis] <= lo[axis] {
++            return false;
++        }
++        let delta = to[axis] - from[axis];
++        if delta == 0.0 {
++            if !(lo[axis]..=hi[axis]).contains(&from[axis]) {
++                return false;
++            }
++        } else {
++            let a = (lo[axis] - from[axis]) / delta;
++            let b = (hi[axis] - from[axis]) / delta;
++            enter = enter.max(a.min(b));
++            exit = exit.min(a.max(b));
++        }
++    }
++    enter <= exit
++}
++
 +impl Window2dSession {
 +    fn world_visible_fraction(&self) -> [f32; 4] {
 +        let [w, h] = self.viewport.map(|v| v.max(1) as f32);
@@ -862,8 +1019,18 @@ index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb
 +        {
 +            return Err("world_input requires square grid and finite camera".into());
 +        }
-+        let visible = self.world_visible_fraction();
-+        world.clamp(&mut self.cam, [grid.tile_w, grid.tile_h], visible);
++        if let Some(display) = &world.config.display {
++            let image = self
++                .atlas_images
++                .get(&display.atlas)
++                .ok_or_else(|| format!("unknown world display atlas {}", display.atlas))?;
++            for rect in [display.built_rect, display.preview_rect] {
++                frame_uv(rect, image.width, image.height, false)
++                    .map_err(|e| format!("world display: {e}"))?;
++            }
++        }
++        // Script playback and a freshly opened desktop window use the same projection.
++        self.world_resize(self.viewport);
 +        Ok(())
 +    }
 +
@@ -885,7 +1052,7 @@ index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb
 +        world.clamp(&mut self.cam, [grid.tile_w, grid.tile_h], visible);
 +    }
 +
-+    fn world_ui_hit(&self, px: [f32; 2]) -> bool {
++    fn world_ui_hit(&self, px: [f32; 2], previous: Option<[f32; 2]>) -> bool {
 +        let Some(tree) = &self.ui_tree else {
 +            return false;
 +        };
@@ -893,22 +1060,20 @@ index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb
 +            return true;
 +        }
 +        let (vp, point) = self.logical_ui_viewport_and_point(px);
++        let start = previous
++            .map(|p| self.logical_ui_viewport_and_point(p).1)
++            .unwrap_or(point);
 +        let layout = tree.compute_layout(vp);
-+        UiTree2d::hit_test(&layout, point).is_some()
-+            || layout
-+                .tab_rects
-+                .iter()
-+                .any(|(_, _, _, r)| r.contains(point))
++        let hit = |r: &UiRect2d| crosses_ui(start, point, *r, None);
++        layout.focusables.iter().any(|(_, _, r)| hit(r))
++            || layout.tab_rects.iter().any(|(_, _, _, r)| hit(r))
 +            || layout.draw_order.iter().rev().any(|id| {
 +                // Disabled and non-focusable controls are still painted. Their
 +                // visible region consumes world input, but an empty panel does not.
-+                if !layout.rects.get(id).is_some_and(|r| r.contains(point)) {
++                if !layout.rects.get(id).is_some_and(|r| {
++                    crosses_ui(start, point, *r, layout.clip_rects.get(id).copied())
++                }) {
 +                    return false;
-+                }
-+                if let Some(&[x, y, w, h]) = layout.clip_rects.get(id) {
-+                    if !(UiRect2d { x, y, w, h }).contains(point) {
-+                        return false;
-+                    }
 +                }
 +                tree.find(id).is_some_and(|node| {
 +                    matches!(
@@ -930,8 +1095,20 @@ index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb
 +        let world = f.world.as_mut().ok_or("world_input is disabled")?;
 +        if matches!(event, Cancel | Leave) {
 +            world.cancel(matches!(event, Leave));
++            if matches!(event, Cancel) {
++                if let Some(tree) = &mut self.ui_tree {
++                    if tree.has_focused_line_edit() {
++                        tree.focused_id = None;
++                    }
++                }
++            }
 +            return Ok(());
 +        }
++        let previous = if world.pan.is_some() || !world.stroke.anchors.is_empty() {
++            world.pointer
++        } else {
++            None
++        };
 +        if let Move { position } = event {
 +            if !position.into_iter().all(f32::is_finite) {
 +                world.cancel(true);
@@ -956,7 +1133,7 @@ index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb
 +            world.cancel(false);
 +            return Ok(());
 +        }
-+        if self.world_ui_hit(px) {
++        if self.world_ui_hit(px, previous) {
 +            self.fixed
 +                .as_mut()
 +                .unwrap()
