@@ -141,7 +141,7 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 
 ### 交付
 
-2026-12-28 · stage: merge · PLAN-004 r1。prepared、landed、canonical_verified。主仓快进到 `c1c2caf`，引擎本地 `2fc5db3ce` 和远端 `6381012db`，复审代码一致。原始版本见[独立复审](../../reviews/004-builder-hud.md)，交付复验、归档与清理见[交付报告](../../reports/004-builder-hud.md)。T-06 待清理回执。
+2026-12-28 · stage: merge · PLAN-004 r1。prepared、landed、canonical_verified。主仓快进到 `c1c2caf`，引擎本地 `2fc5db3ce` 和远端 `6381012db`，复审代码一致。原始版本见[独立复审](../../reviews/004-builder-hud.md)，交付复验、归档与清理见[交付报告](../../reports/004-builder-hud.md)。归档 `9bba66c`。184 个链接及锚点检查通过。三棵工作树经 wt-guard、提交归属和干净性检查后移除，三个分支已删除。保留供 PLAN-005 回归的旧测试源、二进制、截图及原始记录，见具名保留登记。自动审批按策略拒绝移除空父目录 D:/autostack/.wt/autustry-004，T-06 仅剩此项。
 
 ## 10. 待澄清事项
 
