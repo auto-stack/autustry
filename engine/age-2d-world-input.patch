@@ -1,0 +1,1034 @@
+diff --git a/crates/autographics-auto-driver/src/bin/age-2d-window.rs b/crates/autographics-auto-driver/src/bin/age-2d-window.rs
+index aa6e41a4e0b896b42e81446609d7059dc0a928c2..15d9e42511e335efcb499b37d4e8334ceae6bf97 100644
+--- a/crates/autographics-auto-driver/src/bin/age-2d-window.rs
++++ b/crates/autographics-auto-driver/src/bin/age-2d-window.rs
+@@ -8,7 +8,7 @@ use std::sync::Arc;
+ use agp::assets::PckAssetSource;
+ use agp::input2d::{default_gamepad_backend, GamepadBackend};
+ use agp::renderer::{GpuDevice, WindowTarget};
+-use autographics_auto_driver::window2d::{Game2dAction, Window2dSession};
++use autographics_auto_driver::window2d::{Game2dAction, Window2dSession, WorldPointer};
+ use winit::application::ApplicationHandler;
+ use winit::dpi::LogicalSize;
+ use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
+@@ -147,10 +147,14 @@ fn finish_fixed(session: &Window2dSession, args: &CliArgs) -> Result<(), String>
+         }
+         if args.window {
+             if let Some(path) = &args.report {
+-                let report = serde_json::json!({
++                let mut report = serde_json::json!({
+                     "fixed": fixed,
+                     "ui_actions_triggered": session.ui_actions_triggered,
+                 });
++                if session.has_world_input() {
++                    let c = &session.cam;
++                    report["camera_rect"] = serde_json::json!([c.left, c.top, c.width, c.height]);
++                }
+                 write_json(path, &report)?;
+             }
+         }
+@@ -186,6 +190,7 @@ impl ApplicationHandler for Window2dApp {
+             ));
+         let window = Arc::new(event_loop.create_window(attrs).expect("create window"));
+         let size = window.inner_size();
++        self.session.world_resize([size.width, size.height]);
+         let gpu = GpuDevice::new().expect("GpuDevice");
+         let target = WindowTarget::new(&gpu, Arc::clone(&window), size.width.max(1), size.height.max(1))
+             .expect("WindowTarget");
+@@ -197,6 +202,45 @@ impl ApplicationHandler for Window2dApp {
+ 
+     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
+         let before = self.session.fixed_clock_state();
++        if self.session.has_world_input() {
++            use WorldPointer as P;
++            let pointer = match &event {
++                WindowEvent::Focused(false) | WindowEvent::CursorLeft { .. }
++                    | WindowEvent::ScaleFactorChanged { .. } => {
++                    let _ = self.session.world_pointer(P::Leave);
++                    None
++                }
++                WindowEvent::CursorMoved { position, .. } => {
++                    self.cursor_pos = [position.x as f32, position.y as f32];
++                    if self.focused { self.session.ui_hover(self.cursor_pos); }
++                    Some(P::Move { position: self.cursor_pos })
++                }
++                WindowEvent::MouseInput { state, button, .. } => match (button, state) {
++                    (MouseButton::Left, ElementState::Pressed) => Some(P::LeftDown),
++                    (MouseButton::Left, ElementState::Released) => Some(P::LeftUp),
++                    (MouseButton::Middle, ElementState::Pressed) => Some(P::MiddleDown),
++                    (MouseButton::Middle, ElementState::Released) => Some(P::MiddleUp),
++                    (MouseButton::Right, ElementState::Pressed) => Some(P::Cancel),
++                    _ => return,
++                },
++                WindowEvent::MouseWheel { delta, .. } => Some(P::Wheel { lines: match delta {
++                    MouseScrollDelta::LineDelta(_, y) => *y,
++                    MouseScrollDelta::PixelDelta(p) => p.y as f32 / 120.0,
++                }}),
++                WindowEvent::KeyboardInput { event, .. }
++                    if event.physical_key == PhysicalKey::Code(KeyCode::Escape) => Some(P::Cancel),
++                _ => None,
++            };
++            if let Some(input) = pointer {
++                if self.focused {
++                    if let Err(e) = self.session.world_pointer(input) { eprintln!("{e}"); }
++                    if before != self.session.fixed_clock_state() {
++                        self.last_tick = std::time::Instant::now();
++                    }
++                }
++                return;
++            }
++        }
+         match event {
+             WindowEvent::CloseRequested => event_loop.exit(),
+             WindowEvent::Focused(focused) => self.focused = focused,
+@@ -385,6 +429,7 @@ impl ApplicationHandler for Window2dApp {
+             }
+             WindowEvent::Resized(size) => {
+                 self.session.viewport = [size.width.max(16), size.height.max(16)];
++                self.session.world_resize([size.width, size.height]);
+                 if let (Some(gpu), Some(target)) = (&self.gpu, &mut self.target) {
+                     let _ = target.handle_resize(gpu, size.width, size.height);
+                 }
+diff --git a/crates/autographics-auto-driver/src/window2d/fixed.rs b/crates/autographics-auto-driver/src/window2d/fixed.rs
+index 14dff97b24a06424ec20aab55dfb96230a427563..10c2b3eb89313ad3bbbeadce24b4ae7654c06800 100644
+--- a/crates/autographics-auto-driver/src/window2d/fixed.rs
++++ b/crates/autographics-auto-driver/src/window2d/fixed.rs
+@@ -8,6 +8,11 @@ use std::{
+     time::Duration,
+ };
+ 
++#[path = "world_input.rs"]
++mod world_input;
++pub use world_input::{WorldInputConfig, WorldPointer};
++use world_input::WorldController;
++
+ const STEP: Duration = Duration::from_nanos(16_666_667);
+ const CAP: u32 = 4;
+ const MODE: &str = "fixed_v1";
+@@ -22,6 +27,8 @@ pub struct Simulation2dConfig {
+     pub keys: BTreeMap<String, String>,
+     #[serde(default)]
+     pub initial: State,
++    #[serde(default)]
++    pub world_input: Option<WorldInputConfig>,
+ }
+ 
+ #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+@@ -175,6 +182,7 @@ impl Schedule {
+ 
+ pub(super) struct FixedSimulation {
+     cfg: Simulation2dConfig,
++    world: Option<WorldController>,
+     vm: FixedVm,
+     command_hook: String,
+     tick_hook: String,
+@@ -266,6 +274,9 @@ impl FixedSimulation {
+             stop_tick: 0,
+         };
+         Ok(Some(Self {
++            world: cfg.world_input.as_ref()
++                .map(|config| WorldController::new(config, &cfg.commands))
++                .transpose()?,
+             cfg: cfg.clone(),
+             vm,
+             command_hook: b.on_fixed_command.clone().unwrap(),
+@@ -329,6 +340,9 @@ impl FixedSimulation {
+             }
+             Input::ResetSession => {
+                 self.schedule = Schedule::new(self.schedule.session + 1);
++                if let Some(world) = &mut self.world {
++                    world.cancel(true);
++                }
+                 self.state = self.cfg.initial.clone();
+                 self.error = None;
+                 self.recording.stop_tick = 0;
+@@ -520,6 +534,17 @@ impl FixedSimulation {
+ }
+ 
+ impl Window2dSession {
++    pub(super) fn world_visuals(&self) -> Option<(
++        &super::WorldDisplayConfig,
++        [i32; 2],
++        &State,
++        &[[i32; 2]],
++    )> {
++        let fixed = self.fixed.as_ref()?;
++        let world = fixed.world.as_ref()?;
++        Some((world.config.display.as_ref()?, world.config.footprint, &fixed.state, world.preview()))
++    }
++
+     pub fn is_fixed(&self) -> bool {
+         self.fixed.is_some()
+     }
+@@ -576,7 +601,12 @@ impl Window2dSession {
+             .fixed
+             .as_mut()
+             .ok_or("action requires simulation.mode = fixed_v1")?;
+-        let result = f.action(action);
++        let result = if let Game2dAction::WorldPointer { event } = action {
++            self.world_pointer(*event)
++        } else {
++            f.action(action)
++        };
++        let f = self.fixed.as_mut().unwrap();
+         if let Err(e) = &result {
+             f.record_rejection(e.clone());
+         }
+diff --git a/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs b/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs
+index aeb115363cd2dd0392036f3d15f7e5a9a54ddcf9..301e1fa9e6042a13e8652a3450af3f9914109fd1 100644
+--- a/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs
++++ b/crates/autographics-auto-driver/src/window2d/fixed_replay_tests.rs
+@@ -65,6 +65,281 @@ fn load(change: impl FnOnce(&mut Value), src: &str) -> Result<Window2dSession, S
+     result
+ }
+ 
++fn camera_probe() -> Window2dSession {
++    load(
++        |p| {
++            p["simulation"]["world_input"] = json!({
++                "bounds":[-8,-8,24,24],"footprint":[2,2],"command":"add2",
++                "min_zoom":0.5,"max_zoom":4
++            });
++            p["base_viewport"] = json!([320, 240]);
++            p["stretch_mode"] = json!("canvas_items");
++            p["stretch_aspect"] = json!("keep");
++            p["ui_tree"] = json!({"skin":{"modals":["dialog"]},"root":{
++                "id":"root","anchor":"full_rect","kind":{"type":"panel"},
++                "children":[
++                    {"id":"button","anchor":"center","min_size":[50,30],"focus_mode":"all",
++                     "kind":{"type":"button","label":"Hold","action_id":"pause"}},
++                    {"id":"dialog","visible":false,"kind":{"type":"panel"}}
++                ]
++            }});
++        },
++        SCRIPT,
++    )
++    .unwrap()
++}
++
++fn cursor(x: f32, y: f32) -> WorldPointer {
++    WorldPointer::Move { position: [x, y] }
++}
++
++fn point(s: &mut Window2dSession, inputs: &[WorldPointer]) {
++    for &event in inputs {
++        s.run_fixed_action(&A::WorldPointer { event }).unwrap();
++    }
++}
++
++#[test]
++fn world_camera_zoom_and_pick_after_resize() {
++    use WorldPointer::*;
++    for [width, height] in [[320, 240], [640, 480], [960, 480]] {
++        let mut s = camera_probe();
++        s.world_resize([width, height]);
++        let (w, h) = (width as f32, height as f32);
++        let (x, y) = (w * 0.32, h * 0.27);
++        let anchor = [
++            s.cam.left + x / w * s.cam.width,
++            s.cam.top + y / h * s.cam.height,
++        ];
++        point(&mut s, &[cursor(x, y), Wheel { lines: 1.0 }]);
++        assert!(((anchor[0] - s.cam.left) / s.cam.width * w - x).abs() <= 1.0);
++        assert!(((anchor[1] - s.cam.top) / s.cam.height * h - y).abs() <= 1.0);
++        point(&mut s, &[LeftDown, LeftUp]);
++        s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++        let r = s.fixed_report().unwrap();
++        let arg = (anchor[1].floor() as i32 + 128) * 256 + anchor[0].floor() as i32 + 128;
++        assert_eq!(r.trace[0].commands.len(), 1);
++        assert_eq!(r.trace[0].commands[0].arg, Some(arg));
++        point(&mut s, &[Wheel { lines: 100.0 }]);
++        assert!((s.cam.height - 1.5).abs() < 0.001);
++        point(&mut s, &[Wheel { lines: -100.0 }]);
++        assert!((s.cam.height - 12.0).abs() < 0.001);
++    }
++}
++
++#[test]
++fn world_camera_pan_clamps_and_cancels() {
++    use WorldPointer::*;
++    let mut s = camera_probe();
++    point(
++        &mut s,
++        &[cursor(20., 20.), MiddleDown, cursor(60., 60.), MiddleUp],
++    );
++    assert_eq!([s.cam.left, s.cam.top], [-1., -1.]);
++    for _ in 0..3 {
++        point(
++            &mut s,
++            &[cursor(10., 10.), MiddleDown, cursor(310., 220.), MiddleUp],
++        );
++    }
++    assert_eq!([s.cam.left, s.cam.top], [-8., -8.]);
++    point(
++        &mut s,
++        &[
++            cursor(10., 10.),
++            MiddleDown,
++            Leave,
++            cursor(310., 220.),
++            MiddleUp,
++        ],
++    );
++    assert_eq!([s.cam.left, s.cam.top], [-8., -8.]);
++    let r = s.fixed_report().unwrap();
++    assert_eq!(
++        serde_json::to_value(r.recording).unwrap()["events"],
++        json!([])
++    );
++}
++
++#[test]
++fn world_drag_deduplicates_stages_and_replays() {
++    use WorldPointer::*;
++    let mut s = camera_probe();
++    point(
++        &mut s,
++        &[
++            cursor(300., 40.),
++            LeftDown,
++            cursor(50., 40.),
++            cursor(300., 40.),
++        ],
++    );
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    assert!(s.fixed_report().unwrap().trace[0].commands.is_empty());
++    point(&mut s, &[LeftUp, LeftUp]);
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    let r = s.fixed_report().unwrap();
++    assert_eq!(r.trace[1].commands.len(), 4);
++    for (i, x) in [7, 5, 3, 1].into_iter().enumerate() {
++        assert_eq!(
++            r.trace[1].commands[i],
++            FixedCommand {
++                action: "add2".into(),
++                arg: Some(129 * 256 + 128 + x),
++                session: 1,
++                target_tick: 2,
++                seq: i as u64 + 1
++            }
++        );
++    }
++    assert_eq!(r.state["q"], 10);
++    let mut replay = camera_probe();
++    replay.replay_fixed(r.recording).unwrap();
++    assert_eq!(r.trace, replay.fixed_report().unwrap().trace);
++}
++
++#[test]
++fn world_drag_ui_cancel_and_legacy_isolation() {
++    use WorldPointer::*;
++    let mut s = camera_probe();
++    point(&mut s, &[LeftDown, cursor(30., 40.), LeftUp]);
++    for cancel in [Cancel, Leave, cursor(160., 120.)] {
++        point(
++            &mut s,
++            &[
++                cursor(30., 40.),
++                LeftDown,
++                cancel,
++                cursor(150., 40.),
++                LeftUp,
++            ],
++        );
++    }
++    point(&mut s, &[cursor(30., 40.), LeftDown]);
++    s.world_resize([640, 240]);
++    point(
++        &mut s,
++        &[
++            cursor(200., 40.),
++            LeftUp,
++            cursor(20., 40.),
++            LeftDown,
++            cursor(200., 40.),
++            LeftUp,
++        ],
++    );
++    s.ui_tree.as_mut().unwrap().set_visible("dialog", true);
++    point(
++        &mut s,
++        &[cursor(240., 40.), Wheel { lines: 1. }, LeftDown, LeftUp],
++    );
++    s.ui_tree.as_mut().unwrap().set_visible("dialog", false);
++    point(
++        &mut s,
++        &[
++            cursor(320., 120.),
++            Wheel { lines: 1. },
++            LeftDown,
++            cursor(240., 40.),
++            LeftUp,
++        ],
++    );
++    assert_eq!(s.cam.height, 6.0);
++    assert!(s.fixed_report().unwrap().paused);
++    s.run_fixed_action(&A::SingleStep).unwrap();
++    assert!(s.fixed_report().unwrap().trace[0].commands.is_empty());
++    point(&mut s, &[cursor(250., 40.), LeftDown]);
++    s.run_fixed_action(&A::ResetSession).unwrap();
++    point(&mut s, &[cursor(280., 40.), LeftUp]);
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    assert!(s.fixed_report().unwrap().trace[1].commands.is_empty());
++    let mut old = probe();
++    assert!(!old.has_world_input());
++    assert!(old.world_pointer(LeftDown).is_err());
++    assert!(load(
++        |p| p["simulation"]["world_input"] = json!({
++            "bounds":[0,0,129,8],"footprint":[2,2],"command":"add2","min_zoom":0.5,"max_zoom":4
++        }),
++        SCRIPT
++    )
++    .err()
++    .unwrap()
++    .contains("world_input"));
++}
++
++#[test]
++fn world_camera_letterbox_preserves_access_to_edges() {
++    use WorldPointer::*;
++    let mut s = camera_probe();
++    s.world_resize([960, 480]);
++    for _ in 0..3 {
++        point(
++            &mut s,
++            &[cursor(165., 25.), MiddleDown, cursor(790., 25.), MiddleUp],
++        );
++    }
++    point(
++        &mut s,
++        &[
++            cursor(159., 25.),
++            LeftDown,
++            LeftUp,
++            cursor(161., 25.),
++            LeftDown,
++            LeftUp,
++        ],
++    );
++    for _ in 0..5 {
++        point(
++            &mut s,
++            &[cursor(790., 25.), MiddleDown, cursor(165., 25.), MiddleUp],
++        );
++    }
++    point(
++        &mut s,
++        &[
++            cursor(799., 25.),
++            LeftDown,
++            LeftUp,
++            cursor(800., 25.),
++            LeftDown,
++            LeftUp,
++        ],
++    );
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    let r = s.fixed_report().unwrap();
++    let xs = r.trace[0]
++        .commands
++        .iter()
++        .map(|c| c.arg.unwrap() % 256 - 128)
++        .collect::<Vec<_>>();
++    assert_eq!(xs, [-8, 23]);
++}
++
++#[test]
++fn world_drag_disabled_button_blocks_world_until_hidden() {
++    use WorldPointer::*;
++    let mut s = camera_probe();
++    s.ui_tree = Some(
++        serde_json::from_value(json!({"root":{
++            "id":"disabled","anchor":"center","min_size":[80,40],"focus_mode":"all",
++            "kind":{"type":"button","label":"Hold","disabled":true,"action_id":"pause"}
++        }}))
++        .unwrap(),
++    );
++    point(
++        &mut s,
++        &[cursor(160., 120.), Wheel { lines: 1.0 }, LeftDown, LeftUp],
++    );
++    assert_eq!(s.cam.height, 6.0);
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    assert!(s.fixed_report().unwrap().trace[0].commands.is_empty());
++    s.ui_tree.as_mut().unwrap().set_visible("disabled", false);
++    point(&mut s, &[LeftDown, LeftUp]);
++    s.run_fixed_action(&A::AdvanceTicks { steps: 1 }).unwrap();
++    assert_eq!(s.fixed_report().unwrap().trace[1].commands.len(), 1);
++}
++
+ fn probe() -> Window2dSession {
+     load(|_| {}, SCRIPT).unwrap()
+ }
+diff --git a/crates/autographics-auto-driver/src/window2d/mod.rs b/crates/autographics-auto-driver/src/window2d/mod.rs
+index 824b53600ae5612b7c13ccb748a75d1e2eb5adc6..7a85d2b2b71633fc0e37556a53d50f8b575353cb 100644
+--- a/crates/autographics-auto-driver/src/window2d/mod.rs
++++ b/crates/autographics-auto-driver/src/window2d/mod.rs
+@@ -113,7 +113,9 @@ pub use shadows::*;
+ mod render;
+ mod schema;
+ mod fixed;
+-pub use fixed::{FixedCommand, FixedRecording, FixedReport, Simulation2dConfig};
++mod world_display;
++pub use world_display::WorldDisplayConfig;
++pub use fixed::{FixedCommand, FixedRecording, FixedReport, Simulation2dConfig, WorldInputConfig, WorldPointer};
+ mod script;
+ pub(crate) mod script3_host;
+ mod script_cmd;
+@@ -1604,6 +1606,7 @@ impl Window2dSession {
+         session.dispatch_node_scripts("ready", "", 0)?;
+         session.refresh_trades();
+         session.rebuild_meadow();
++        session.init_world_input()?;
+         Ok(session)
+     }
+ 
+diff --git a/crates/autographics-auto-driver/src/window2d/render.rs b/crates/autographics-auto-driver/src/window2d/render.rs
+index 9f44c4b720f0ca631f53767c58ae144486fbbece..90cfd3d79d5f3d9ccbf151ebdbf63f3eb6ce4589 100644
+--- a/crates/autographics-auto-driver/src/window2d/render.rs
++++ b/crates/autographics-auto-driver/src/window2d/render.rs
+@@ -69,6 +69,7 @@ impl Window2dSession {
+                     .map_err(|e| format!("MultiMesh2dPipeline: {e}"))?,
+             );
+         }
++        let ents = self.with_world_visuals(ents, &renderer)?;
+         let trampler = ppos_opt.map(|[x, y]| {
+             let pressure = (1.0 - self.player_elev.z / 0.45).clamp(0.0, 1.0);
+             [x, y, 0.9, 0.32 * pressure]
+diff --git a/crates/autographics-auto-driver/src/window2d/schema.rs b/crates/autographics-auto-driver/src/window2d/schema.rs
+index 0bb6e0cd5be82741bd8b0b18919f1fe4e43ca4ca..5f4d3100e119a9d8ce275859711f5925e858e64a 100644
+--- a/crates/autographics-auto-driver/src/window2d/schema.rs
++++ b/crates/autographics-auto-driver/src/window2d/schema.rs
+@@ -744,6 +744,7 @@ pub struct Joint2dSceneSpec {
+ #[derive(Clone, Debug, Deserialize)]
+ #[serde(tag = "op", rename_all = "snake_case")]
+ pub enum Game2dAction {
++    WorldPointer { event: WorldPointer },
+     QueueCommand(FixedCommand),
+     AdvanceTicks { steps: u64 },
+     Pause,
+diff --git a/crates/autographics-auto-driver/src/window2d/script.rs b/crates/autographics-auto-driver/src/window2d/script.rs
+index 1addc1073b03cabf521123bca3a1a7650fe45ee2..4ae280d6051eef8847fa8c14979798b2d092ed84 100644
+--- a/crates/autographics-auto-driver/src/window2d/script.rs
++++ b/crates/autographics-auto-driver/src/window2d/script.rs
+@@ -45,6 +45,7 @@ impl Window2dSession {
+             match action {
+                 Game2dAction::AdvanceTicks { .. } | Game2dAction::QueueCommand(_)
+                 | Game2dAction::Pause | Game2dAction::Resume | Game2dAction::SingleStep
++                | Game2dAction::WorldPointer { .. }
+                 | Game2dAction::ResetSession => return Err("action requires simulation.mode = fixed_v1".into()),
+                 Game2dAction::Move { dx, dy, steps, dt } => {
+                     for _ in 0..*steps {
+diff --git a/crates/autographics-auto-driver/src/window2d/world_display.rs b/crates/autographics-auto-driver/src/window2d/world_display.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d28a5ced7ba567bcdad734b94e524c7e0435834
+--- /dev/null
++++ b/crates/autographics-auto-driver/src/window2d/world_display.rs
+@@ -0,0 +1,107 @@
++//! Project committed occupancy and transient drag anchors into the existing
++//! entity pass. Neither the tile map nor the simulation is mutated here.
++
++use super::{frame_uv, TileMapV2Entity, TileMapV2Renderer, Window2dSession};
++use serde::Deserialize;
++use std::ops::Bound::{Included, Unbounded};
++
++#[derive(Clone, Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct WorldDisplayConfig {
++    pub owner_prefix: String,
++    pub atlas: String,
++    pub built_rect: [u32; 4],
++    pub preview_rect: [u32; 4],
++}
++
++impl WorldDisplayConfig {
++    pub fn validate(&self) -> Result<(), String> {
++        if self.owner_prefix.trim().is_empty() || self.atlas.trim().is_empty() {
++            return Err("world display requires owner_prefix and atlas".into());
++        }
++        for [x, y, w, h] in [self.built_rect, self.preview_rect] {
++            if w == 0 || h == 0 || x.checked_add(w).is_none() || y.checked_add(h).is_none() {
++                return Err("world display requires valid nonempty atlas rectangles".into());
++            }
++        }
++        Ok(())
++    }
++}
++
++impl Window2dSession {
++    pub(super) fn with_world_visuals(
++        &self,
++        mut entities: Vec<TileMapV2Entity>,
++        renderer: &TileMapV2Renderer,
++    ) -> Result<Vec<TileMapV2Entity>, String> {
++        let Some((display, footprint, state, preview)) = self.world_visuals() else {
++            return Ok(entities);
++        };
++        let [w, h] = *renderer
++            .atlas_sizes()
++            .get(&display.atlas)
++            .ok_or_else(|| format!("unknown world display atlas {}", display.atlas))?;
++        for rect in [display.built_rect, display.preview_rect] {
++            frame_uv(rect, w, h, false).map_err(|e| format!("world display: {e}"))?;
++        }
++
++        let grid = self.map.projection();
++        let width = footprint[0] as f32 * grid.tile_w;
++        let height = footprint[1] as f32 * grid.tile_h;
++        let mut draw = |[x, y]: [i32; 2], ghost: bool| {
++            let [cx, cy] = self.map.cell_to_world(x, y, 0.0);
++            let left = cx - grid.tile_w * 0.5;
++            let top = cy - grid.tile_h * 0.5;
++            if left + width <= self.cam.left
++                || left >= self.cam.left + self.cam.width
++                || top + height <= self.cam.top
++                || top >= self.cam.top + self.cam.height
++            {
++                return;
++            }
++            entities.push(TileMapV2Entity {
++                atlas: display.atlas.clone(),
++                rect: if ghost {
++                    display.preview_rect
++                } else {
++                    display.built_rect
++                },
++                world_pos: [left + width * 0.5, top + height * 0.5],
++                size: [width, height],
++                // Preview goes above all committed entities, still below UI.
++                foot_y: if ghost { f32::MAX } else { top + height },
++                flip_x: false,
++                color: if ghost {
++                    [1.0, 1.0, 1.0, 0.65]
++                } else {
++                    [1.0; 4]
++                },
++            });
++        };
++
++        // Seek directly to the occupancy keys. Every cell carries its anchor's
++        // one-based token, so only the matching anchor emits a sprite.
++        let prefix = display.owner_prefix.as_str();
++        for (key, &token) in state.range::<str, _>((Included(prefix), Unbounded)) {
++            let Some(suffix) = key.strip_prefix(prefix) else {
++                break;
++            };
++            if token <= 0
++                || (suffix.starts_with('0') && suffix.len() != 1)
++                || !suffix.bytes().all(|b| b.is_ascii_digit())
++            {
++                continue;
++            }
++            if let Ok(cell) = suffix.parse::<u16>() {
++                let code = i32::from(cell);
++                if code + 1 == token {
++                    draw([code % 256 - 128, code / 256 - 128], false);
++                }
++            }
++        }
++        for &anchor in preview {
++            draw(anchor, true);
++        }
++        Ok(entities)
++    }
++}
+diff --git a/crates/autographics-auto-driver/src/window2d/world_input.rs b/crates/autographics-auto-driver/src/window2d/world_input.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb3fa2040d645e00fa4a921fcd74f1bb2a662855
+--- /dev/null
++++ b/crates/autographics-auto-driver/src/window2d/world_input.rs
+@@ -0,0 +1,394 @@
++//! Opt-in presentation controller. Only released construction anchors enter the simulation.
++use super::super::{
++    compute_stretch_viewport, TileMapV2Camera, UiTree2d, Window2dSession, WorldDisplayConfig,
++};
++use super::{FixedCommand, FixedSimulation, Input};
++use agp::gameplay2d::{ControlKind2d, UiRect2d};
++use serde::Deserialize;
++use std::collections::BTreeSet;
++
++#[derive(Clone, Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct WorldInputConfig {
++    /// Half-open cell bounds. The fixed_v1 argument packs two signed byte coordinates.
++    pub bounds: [i32; 4],
++    pub footprint: [i32; 2],
++    pub command: String,
++    pub min_zoom: f32,
++    pub max_zoom: f32,
++    pub display: Option<WorldDisplayConfig>,
++}
++
++#[derive(Clone, Copy, Debug, Deserialize)]
++#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
++pub enum WorldPointer {
++    Move { position: [f32; 2] },
++    LeftDown,
++    LeftUp,
++    MiddleDown,
++    MiddleUp,
++    Wheel { lines: f32 },
++    Cancel,
++    Leave,
++}
++
++#[derive(Default)]
++struct Stroke {
++    last: Option<[i32; 2]>,
++    anchors: Vec<[i32; 2]>,
++    seen: BTreeSet<[i32; 2]>,
++}
++
++impl Stroke {
++    fn extend(&mut self, cell: [i32; 2], stride: [i32; 2]) {
++        let from = self.last.unwrap_or(cell);
++        let dx = (cell[0] - from[0]) / stride[0];
++        let dy = (cell[1] - from[1]) / stride[1];
++        let steps = dx.abs().max(dy.abs());
++        if self.anchors.is_empty() {
++            self.last = Some(cell);
++            self.seen.insert(cell);
++            self.anchors.push(cell);
++        }
++        for i in 1..=steps {
++            // Integer nearest-point interpolation. Neither the frame rate nor a long
++            // jump between two cursor samples should leave gaps in a straight row.
++            let offset = |d: i32| d.signum() * ((i * d.abs() + steps / 2) / steps);
++            let next = [
++                from[0] + offset(dx) * stride[0],
++                from[1] + offset(dy) * stride[1],
++            ];
++            self.last = Some(next);
++            if self.seen.insert(next) {
++                self.anchors.push(next);
++            }
++        }
++    }
++}
++
++pub(super) struct WorldController {
++    pub(super) config: WorldInputConfig,
++    zoom: f32,
++    pointer: Option<[f32; 2]>,
++    pan: Option<[f32; 2]>,
++    stroke: Stroke,
++}
++
++impl WorldController {
++    pub(super) fn new(config: &WorldInputConfig, commands: &[String]) -> Result<Self, String> {
++        let [l, t, r, b] = config.bounds;
++        let [w, h] = config.footprint;
++        if l < -128
++            || t < -128
++            || r > 128
++            || b > 128
++            || l >= r
++            || t >= b
++            || w < 1
++            || h < 1
++            || w > r - l
++            || h > b - t
++            || !(0.0 < config.min_zoom
++                && config.min_zoom <= 1.0
++                && config.max_zoom >= 1.0
++                && config.max_zoom.is_finite())
++            || !commands.contains(&config.command)
++        {
++            return Err("invalid world_input bounds, footprint, zoom or command".into());
++        }
++        if let Some(display) = &config.display {
++            display.validate()?
++        }
++        Ok(Self {
++            config: config.clone(),
++            zoom: 1.0,
++            pointer: None,
++            pan: None,
++            stroke: Stroke::default(),
++        })
++    }
++
++    pub(super) fn preview(&self) -> &[[i32; 2]] {
++        &self.stroke.anchors
++    }
++
++    pub(super) fn cancel(&mut self, leave: bool) {
++        self.stroke = Stroke::default();
++        self.pan = None;
++        if leave {
++            self.pointer = None;
++        }
++    }
++
++    fn clamp(&self, cam: &mut TileMapV2Camera, tile: [f32; 2], visible: [f32; 4]) {
++        let [left, top, right, bottom] = self.config.bounds;
++        let fit = |v: f32, span: f32, min: f32, max: f32| {
++            if span >= max - min {
++                (min + max - span) * 0.5
++            } else {
++                v.clamp(min, max - span)
++            }
++        };
++        // The map fills the physical target. Only its unobscured portion
++        // must fit: clamping the entire target strands cells behind black bars.
++        let [x, y, w, h] = visible;
++        let dx = x * cam.width;
++        let dy = y * cam.height;
++        cam.left = fit(
++            cam.left + dx,
++            w * cam.width,
++            left as f32 * tile[0],
++            right as f32 * tile[0],
++        ) - dx;
++        cam.top = fit(
++            cam.top + dy,
++            h * cam.height,
++            top as f32 * tile[1],
++            bottom as f32 * tile[1],
++        ) - dy;
++    }
++}
++
++impl FixedSimulation {
++    fn send_stroke(&mut self) -> Result<(), String> {
++        let control = self.world.as_mut().unwrap();
++        let stroke = std::mem::take(&mut control.stroke);
++        if stroke.anchors.is_empty() {
++            return Ok(());
++        }
++        let action = control.config.command.clone();
++        let session = self.schedule.session;
++        let target_tick = self
++            .schedule
++            .clock
++            .tick()
++            .checked_add(1)
++            .ok_or("world tick overflow")?;
++        let seq = self.schedule.last_seq;
++        seq.checked_add(stroke.anchors.len() as u64)
++            .ok_or("world sequence overflow")?;
++        for (i, [x, y]) in stroke.anchors.into_iter().enumerate() {
++            self.submit(Input::QueueCommand(FixedCommand {
++                session,
++                target_tick,
++                seq: seq + i as u64 + 1,
++                action: action.clone(),
++                arg: Some((y + 128) * 256 + x + 128),
++            }))?;
++        }
++        Ok(())
++    }
++}
++
++impl Window2dSession {
++    fn world_visible_fraction(&self) -> [f32; 4] {
++        let [w, h] = self.viewport.map(|v| v.max(1) as f32);
++        let [x, y, rw, rh] = compute_stretch_viewport(
++            self.base_viewport,
++            self.viewport,
++            self.stretch_mode,
++            self.stretch_aspect,
++        )
++        .render_rect_px;
++        let l = (x / w).max(0.0);
++        let t = (y / h).max(0.0);
++        [
++            l,
++            t,
++            ((x + rw) / w).min(1.0) - l,
++            ((y + rh) / h).min(1.0) - t,
++        ]
++    }
++
++    pub fn has_world_input(&self) -> bool {
++        self.fixed.as_ref().is_some_and(|f| f.world.is_some())
++    }
++
++    pub(in crate::window2d) fn init_world_input(&mut self) -> Result<(), String> {
++        let Some(world) = self.fixed.as_ref().and_then(|f| f.world.as_ref()) else {
++            return Ok(());
++        };
++        let grid = self.map.projection();
++        let c = &self.cam;
++        if grid.layout != agp::render2d::GridLayout::Square
++            || ![c.left, c.top, c.width, c.height]
++                .into_iter()
++                .all(f32::is_finite)
++            || [c.width, c.height].into_iter().any(|size| {
++                size <= 0.0
++                    || !(size / world.config.min_zoom).is_finite()
++                    || size / world.config.max_zoom < 0.0001
++            })
++        {
++            return Err("world_input requires square grid and finite camera".into());
++        }
++        let visible = self.world_visible_fraction();
++        world.clamp(&mut self.cam, [grid.tile_w, grid.tile_h], visible);
++        Ok(())
++    }
++
++    pub fn world_resize(&mut self, size: [u32; 2]) {
++        let Some(world) = self.fixed.as_mut().and_then(|f| f.world.as_mut()) else {
++            return;
++        };
++        world.cancel(true);
++        if size.contains(&0) {
++            return;
++        }
++        let grid = self.map.projection();
++        let center = self.cam.left + self.cam.width * 0.5;
++        self.viewport = size;
++        self.cam.width = self.cam.height * (size[0] as f32 / size[1] as f32);
++        self.cam.left = center - self.cam.width * 0.5;
++        let visible = self.world_visible_fraction();
++        let world = self.fixed.as_ref().unwrap().world.as_ref().unwrap();
++        world.clamp(&mut self.cam, [grid.tile_w, grid.tile_h], visible);
++    }
++
++    fn world_ui_hit(&self, px: [f32; 2]) -> bool {
++        let Some(tree) = &self.ui_tree else {
++            return false;
++        };
++        if tree.active_modal().is_some() || tree.has_focused_line_edit() {
++            return true;
++        }
++        let (vp, point) = self.logical_ui_viewport_and_point(px);
++        let layout = tree.compute_layout(vp);
++        UiTree2d::hit_test(&layout, point).is_some()
++            || layout
++                .tab_rects
++                .iter()
++                .any(|(_, _, _, r)| r.contains(point))
++            || layout.draw_order.iter().rev().any(|id| {
++                // Disabled and non-focusable controls are still painted. Their
++                // visible region consumes world input, but an empty panel does not.
++                if !layout.rects.get(id).is_some_and(|r| r.contains(point)) {
++                    return false;
++                }
++                if let Some(&[x, y, w, h]) = layout.clip_rects.get(id) {
++                    if !(UiRect2d { x, y, w, h }).contains(point) {
++                        return false;
++                    }
++                }
++                tree.find(id).is_some_and(|node| {
++                    matches!(
++                        node.kind,
++                        ControlKind2d::Button { .. }
++                            | ControlKind2d::Slider { .. }
++                            | ControlKind2d::CheckBox { .. }
++                            | ControlKind2d::LineEdit { .. }
++                            | ControlKind2d::ItemSlot { .. }
++                            | ControlKind2d::ScrollContainer { .. }
++                    )
++                })
++            })
++    }
++
++    pub fn world_pointer(&mut self, event: WorldPointer) -> Result<(), String> {
++        use WorldPointer::*;
++        let f = self.fixed.as_mut().ok_or("world_input requires fixed_v1")?;
++        let world = f.world.as_mut().ok_or("world_input is disabled")?;
++        if matches!(event, Cancel | Leave) {
++            world.cancel(matches!(event, Leave));
++            return Ok(());
++        }
++        if let Move { position } = event {
++            if !position.into_iter().all(f32::is_finite) {
++                world.cancel(true);
++                return Err("invalid pointer position".into());
++            }
++            world.pointer = Some(position);
++        }
++        let Some(px) = world.pointer else {
++            return Ok(());
++        };
++        let [w, h] = self.viewport.map(|n| n as f32);
++        let [l, t, rw, rh] = compute_stretch_viewport(
++            self.base_viewport,
++            self.viewport,
++            self.stretch_mode,
++            self.stretch_aspect,
++        )
++        .render_rect_px;
++        if !(l.max(0.0)..(l + rw).min(w)).contains(&px[0])
++            || !(t.max(0.0)..(t + rh).min(h)).contains(&px[1])
++        {
++            world.cancel(false);
++            return Ok(());
++        }
++        if self.world_ui_hit(px) {
++            self.fixed
++                .as_mut()
++                .unwrap()
++                .world
++                .as_mut()
++                .unwrap()
++                .cancel(false);
++            match event {
++                LeftDown => {
++                    self.ui_click_controls(px)?;
++                }
++                Wheel { lines } => {
++                    self.ui_scroll(px, lines);
++                }
++                _ => {}
++            }
++            return Ok(());
++        }
++        let visible = self.world_visible_fraction();
++        let f = self.fixed.as_mut().unwrap();
++        f.check_running()?;
++        let world = f.world.as_mut().unwrap();
++        let grid = self.map.projection();
++        let tile = [grid.tile_w, grid.tile_h];
++        let cam = &mut self.cam;
++        let uv = [px[0] / w, px[1] / h];
++        let point = [cam.left + uv[0] * cam.width, cam.top + uv[1] * cam.height];
++        match event {
++            MiddleDown => {
++                world.cancel(false);
++                world.pan = Some(px);
++            }
++            MiddleUp => world.pan = None,
++            Move { .. } if world.pan.is_some() => {
++                let before = world.pan.replace(px).unwrap();
++                cam.left += (before[0] - px[0]) / w * cam.width;
++                cam.top += (before[1] - px[1]) / h * cam.height;
++                world.clamp(cam, tile, visible);
++            }
++            Wheel { lines } if world.pan.is_none() && world.stroke.anchors.is_empty() => {
++                if !lines.is_finite() {
++                    return Err("invalid wheel delta".into());
++                }
++                let zoom = (world.zoom * 1.25f32.powf(lines.clamp(-32.0, 32.0)))
++                    .clamp(world.config.min_zoom, world.config.max_zoom);
++                if zoom != world.zoom {
++                    let ratio = world.zoom / zoom;
++                    cam.width *= ratio;
++                    cam.height *= ratio;
++                    cam.left = point[0] - uv[0] * cam.width;
++                    cam.top = point[1] - uv[1] * cam.height;
++                    world.zoom = zoom;
++                    world.clamp(cam, tile, visible);
++                }
++            }
++            LeftDown | Move { .. } if world.pan.is_none() => {
++                if matches!(event, LeftDown) {
++                    world.cancel(false)
++                } else if world.stroke.anchors.is_empty() {
++                    return Ok(());
++                }
++                let [x, y] = grid.world_to_cell(point[0], point[1], 0.0);
++                let [l, t, r, b] = world.config.bounds;
++                if !(l..r).contains(&x) || !(t..b).contains(&y) {
++                    world.cancel(false);
++                } else {
++                    world.stroke.extend([x, y], world.config.footprint);
++                }
++            }
++            LeftUp => f.send_stroke()?,
++            _ => {}
++        }
++        Ok(())
++    }
++}
