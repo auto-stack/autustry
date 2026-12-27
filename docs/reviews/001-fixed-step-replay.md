@@ -2,7 +2,7 @@
 
 2026-12-27 · review_scope: final · verdict: pass
 
-独立复审者为 Codex 子代理 `/root/independent`，主会话整理记录。复审者未参与实现，独立执行下列三组重放，其余检查复用冻结证据。没有重新编译。依据[计划](../plans/001-fixed-step-replay.md)在 Autustry `6f86bd96dca1b51ff92142ebfc1fb5dceef2a27f` 的语义快照，计划 blob `b3e0fcf64f507d521abf75cd0206a32df4835923`。
+独立复审者为 Codex 子代理 `/root/independent`，主会话整理记录。复审者未参与实现，独立执行下列三组重放，其余检查复用冻结证据。没有重新编译。依据[计划](../plans/archived/001-fixed-step-replay.md)在 Autustry `6f86bd96dca1b51ff92142ebfc1fb5dceef2a27f` 的语义快照，计划 blob `b3e0fcf64f507d521abf75cd0206a32df4835923`。
 
 ## 覆盖的提交
 

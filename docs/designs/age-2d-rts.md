@@ -1,6 +1,6 @@
 # Autustry 技术设计 · Auto 模拟与 AGE 2D
 
-**设计稿 r1 · 2026-12-27**　[路线与依赖](../roadmaps/autustry.md) · [首项实施计划](../plans/001-fixed-step-replay.md) · [现有样例及实测](../architecture.md)
+**设计稿 r1 · 2026-12-27**　[路线与依赖](../roadmaps/autustry.md) · [首项实施计划](../plans/archived/001-fixed-step-replay.md) · [现有样例及实测](../architecture.md)
 
 ## 1. 项目目标和证据边界
 
@@ -47,7 +47,7 @@ flowchart LR
 
 | 能力 | 现状与限制 | 计划增加的通用接口和可见结果 |
 | --- | --- | --- |
-| E01 · P0 固定步 | [PLAN-001 实现](fixed-step-replay.md)新增显式 fixed_v1 逐步更新与精确推进。旧模式下， D 下 `window2d/mod.rs::step_fixed` 已有桌面定步。离屏 `script.rs::run_script` 分多条路径，`ScriptStep` 只在一批结束时派发一次 update | 可选的逐步 Auto 回调与精确推进 N 步。暂停、失焦、追帧和单步可观察。旧项目保留原义 |
+| E01 · P0 固定步 | [PLAN-001](fixed-step-replay.md) 已合入 auto-ui 本地 master（`9c8769f87`），提供显式 `fixed_v1` 逐步更新与精确推进。旧模式下，D 下 `window2d/mod.rs::step_fixed` 已有桌面定步。离屏 `script.rs::run_script` 分多条路径，`ScriptStep` 只在一批结束时派发一次 update | 可选的逐步 Auto 回调与精确推进 N 步。暂停、失焦、追帧和单步可观察。旧项目保留原义 |
 | E02 · P0 输入记录 | [固定步驱动](fixed-step-replay.md)已实现按会话、目标步分桶和提交录制。底层  P 下 `core/events.rs::ActionQueue` 有会话和序号，仅提供全量 drain。现有窗口会立即分发部分操作 | 按目标步暂存语义命令。拒绝陈旧会话、重复和迟到命令。报告能定位首次分歧或脚本失败 |
 | E03 · P0 脚本数据交换 | D 下 `window2d/script_cmd.rs::build_script3_shared` 复制节点状态并扫描地图占用范围内的碰撞格。每次高频调用都可能承担这项成本 | 独立的只读查询视图、分块碰撞缓存、批量读写及失效通知。空步不反复扫全图。先测已有 List 与宿主接口，再决定是否扩展 VM |
 | E04 · P0 世界输入 | D 下 `bin/age-2d-window.rs` 将未被 UI 消费的滚轮交给快捷栏，右键映射为道具。已有[拾取补丁](../../engine/age-2d-tile-click.patch)仅覆盖地面高度 0、可见层已有格子 | 可选策略相机输入配置。统一指针按下、移动、释放、取消、滚轮与捕获。区分空白可建格、空洞和越界，首帧命中 UI 后禁止向世界漏点 |

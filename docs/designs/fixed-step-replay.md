@@ -1,10 +1,10 @@
 # AGE 2D 固定步录制与回放
 
-适用版本为 [PLAN-001](../plans/001-fixed-step-replay.md) 的 Windows 驱动。示例是一个只更新整数状态的 Auto 节点。没有 `simulation` 的项目保持原来的窗口、UI、定时器、手柄和 `script_step` 行为。新模式使用 `age.game2d/2`，不支持将旧的即时世界更新和固定步写入同一场景。
+适用版本为 [PLAN-001](../plans/archived/001-fixed-step-replay.md) 的 Windows 驱动。示例是一个只更新整数状态的 Auto 节点。没有 `simulation` 的项目保持原来的窗口、UI、定时器、手柄和 `script_step` 行为。新模式使用 `age.game2d/2`，不支持将旧的即时世界更新和固定步写入同一场景。
 
 ## 运行探针
 
-从含 `auto-ui`、`auto-lang`、`autustry` 的同级目录启动 PowerShell。构建使用驱动目录的 Cargo 配置。使用引擎提交 `9c8769f87` 与 auto-lang `65a33ebc6`。也可在干净的 auto-ui `c1de06bdd` 上依次应用 [拾取补丁](../../engine/age-2d-tile-click.patch) 和 [固定步补丁](../../engine/age-2d-fixed-step.patch)，后者包含与语言版本匹配的驱动锁文件。已有这些修改的分支无需再次应用。脚本示例见 [probe.at](../../tests/fixed-step/probe.at)，控制绑定见 [project.json](../../tests/fixed-step/project.json)。
+从含 `auto-ui`、`auto-lang`、`autustry` 的同级目录启动 PowerShell。构建使用驱动目录的 Cargo 配置。使用已合入 auto-ui 本地 master 的引擎提交 `9c8769f87` 与 auto-lang `65a33ebc6`。也可在干净的 auto-ui `c1de06bdd` 上依次应用 [拾取补丁](../../engine/age-2d-tile-click.patch) 和 [固定步补丁](../../engine/age-2d-fixed-step.patch)，后者包含与语言版本匹配的驱动锁文件。已有这些修改的分支无需再次应用。脚本示例见 [probe.at](../../tests/fixed-step/probe.at)，控制绑定见 [project.json](../../tests/fixed-step/project.json)。
 
 ```powershell
 Push-Location .\auto-ui\crates\autographics-auto-driver

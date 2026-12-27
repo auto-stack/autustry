@@ -1,6 +1,7 @@
 ---
 plan_id: PLAN-001
-status: reviewed
+status: archived
+delivered: true
 feature_name: age2d-fixed-step-replay
 author: [codex]
 created_at: 2026-12-27
@@ -19,7 +20,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-本计划属于 Autustry 仓库。它对应[路线 S1](../roadmaps/autustry.md#s1) 中的 E01、E02 以及 E12 的逐步观测部分。实现和最终复审已完成，Autustry 本地 main 已接收引擎补丁、验证器和文档。auto-ui 默认分支整合状态见 §9。已有运行数据只用作对照。此计划不改游戏关卡、内容、渲染器、网络或存档格式。
+本计划属于 Autustry 仓库。它对应[路线 S1](../../roadmaps/autustry.md#s1) 中的 E01、E02 以及 E12 的逐步观测部分。实现和最终复审已完成，Autustry 已将引擎补丁、验证器和文档推到远端 main。引擎改动已合入 auto-ui 本地 master，交付与保留记录见 §9。已有运行数据只用作对照。此计划不改游戏关卡、内容、渲染器、网络或存档格式。
 
 ## 1. 目标
 
@@ -43,7 +44,7 @@ touched_goals: []
 <a id="baseline"></a>
 ## 4. 需求分析与背景调查
 
-依据[技术设计 §2–3](../designs/age-2d-rts.md)、[历史样例](../architecture.md)、[回放工具](../../tools/verify.py)和[格子拾取补丁](../../engine/age-2d-tile-click.patch)。设计与计划已推送至 origin/main `6f86bd9`，用户已授权执行 PLAN-001。
+依据[技术设计 §2–3](../../designs/age-2d-rts.md)、[历史样例](../../architecture.md)、[回放工具](../../../tools/verify.py)和[格子拾取补丁](../../../engine/age-2d-tile-click.patch)。设计与计划已推送至 origin/main `6f86bd9`，用户已授权执行 PLAN-001。
 
 ### 现状
 
@@ -76,7 +77,7 @@ win 比另两条脚本多推进 40 次，终局后样例不再生产。三条回
 
 ### 规范增量
 
-以下 SD 对应[技术设计](../designs/age-2d-rts.md)中 E01、E02、E12。接口名为拟新增名。
+以下 SD 对应[技术设计](../../designs/age-2d-rts.md)中 E01、E02、E12。接口名为拟新增名。
 
 | ID | 契约位置与入口 | 当前行为 → 拟交付行为 | 验收 |
 | --- | --- | --- | --- |
@@ -196,11 +197,15 @@ python .\autustry\tools\verify_fixed_window.py --player $player
 | --- | --- | --- |
 | 2026-12-27 | stage: new · PLAN-001 · r1 | outcome: pass · next: work / T-01。已完成方案与旧样例基线核查。此处 pass 仅指计划已写成，尚无实现审批、独立复审或新接口验收结论 |
 
-**2026-12-27 · stage: review · scope: final · outcome: pass**　独立复审覆盖 AC-01 至 AC-05、SD-01 至 SD-04。基线与 §8 相同，复审提交 `995cc09`。V04、V06、V08 独立重放 10/10，见[复审记录](../reviews/001-fixed-step-replay.md)。
+**2026-12-27 · stage: review · scope: final · outcome: pass**　独立复审覆盖 AC-01 至 AC-05、SD-01 至 SD-04。基线与 §8 相同，复审提交 `995cc09`。V04、V06、V08 独立重放 10/10，见[复审记录](../../reviews/001-fixed-step-replay.md)。
 
-**2026-12-27 · Autustry 合并核对**　本地 main 已快进到 `ff91768`。在独立索引中从 auto-ui 基线按次序应用两份补丁，生成的树与 `9c8769f87` 完全一致。合并后 20 个回放用例和 13 个 Rust 目标均通过。所有 V01–V09 均有证据。详见[执行报告与实测时间](../reports/001-fixed-step-replay.md)。原样的七区目录、重生成的七区 PCK 以及十区开发快照的区别见报告。
+**2026-12-27 · Autustry 合并核对**　本地 main 已快进到 `ff91768`。在独立索引中从 auto-ui 基线按次序应用两份补丁，生成的树与 `9c8769f87` 完全一致。合并后 20 个回放用例和 13 个 Rust 目标均通过。所有 V01–V09 均有证据。详见[执行报告与实测时间](../../reports/001-fixed-step-replay.md)。原样的七区目录、重生成的七区 PCK 以及十区开发快照的区别见报告。
 
-**保留事项**　auto-ui 主检出已有重叠开发工作，未将其合并或覆盖。暂保留 reviewed 状态、独立工作树与现场证据，待引擎分支同主检出协调、确认合并结果后再统一归档。工作树和保留路径见 §8。
+**2026-12-27 · stage: merge · r1 · delivered**　T-01 至 T-08 共 8/8。先推送 Autustry `ee56985` 并确认远端 main，随后将 auto-ui 本地 master 从 `c1de06bdd` 快进到 `9c8769f87`。重叠的 8 处开发改动已合并，13 个目标路径核验通过。已核对 E01、E02、E12 与 S1 的交付记录。
+
+**合并后检查**　驱动 168 项、回放 20 项和旧样例 10 项的结果，WindRest Haven 七区与十区的原始失败、同输入对照和补充验证，见[验证报告](../../reports/001-fixed-step-replay.md#引擎合并与-windrest-haven-复测)。本次归档范围为引擎固定步、命令和回放。
+
+**保留事项 · WindRest 兼容对照**　负责人为 PLAN-001 执行者。原版测试坐标、战斗接口和区数断言仍与项目不匹配，旧运行器源码仍需适配。保留 §8 的独立工作树、原始证据与 `merge-20261227` 中的对照构建。待 age-examples 维护者确认修订或替代基线并复测后，按工作树保护流程清理。
 
 ## 10. 原始待澄清事项与结论
 
