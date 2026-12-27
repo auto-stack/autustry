@@ -7,6 +7,7 @@ Autustry 是使用 **Auto + AGE 2D** 的工厂自动化与即时战略项目。�
 | [技术设计](docs/designs/age-2d-rts.md) | Auto 管理哪些规则，AGE 2D 的 13 项能力有哪些基础和缺口 |
 | [阶段路线](docs/roadmaps/autustry.md) | 各阶段能交付什么、依赖什么、怎样判断完成 |
 | [PLAN-001](docs/plans/001-fixed-step-replay.md) | 如何让窗口和回放逐步执行相同的 Auto 命令 |
+| [固定步使用说明](docs/designs/fixed-step-replay.md) | 如何启用 `fixed_v1`、录制、回放和诊断错误 |
 | [基线调查](docs/architecture.md) | 当前样例实测了什么，哪些结论仍待验证 |
 
 本仓自有代码、文档与资源采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。第三方组件及补丁涉及的上游代码保留其原有声明。独立的 Auto 和 AGE 工程保持原许可。当前仓库未包含 Mindustry 的代码或游戏素材。
