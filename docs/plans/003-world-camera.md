@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-003
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: world-camera
 author: [codex]
 created_at: 2026-12-27
 updated_at: 2026-12-27
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 6
 depends_on: [PLAN-002]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -72,7 +72,7 @@ SD-01 · 在 `docs/designs/age-2d-rts.md` §3 更新 E04、E05 的接口、启�
 - [x] T-02 work · 依赖 T-01。接入指针、UI、拖建与队列，补 V02。AC-02。
 - [x] T-03 work · 依赖 T-02。接入场景及可视反馈，验证 V03，准备 SD-01。AC-02。
 - [x] T-04 work · 依赖 T-02。引擎集成与 V04 兼容复测。AC-03。
-- [ ] T-05 review · 依赖 T-03、T-04。独立复审 AC-01 至 AC-04。
+- [x] T-05 review · 依赖 T-03、T-04。独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 依赖 T-05。合入与归档。AC-04。
 
 ## 9. 复审记录
@@ -149,6 +149,12 @@ AC-03 通过。基线是 PLAN-001 手柄修复时的兼容集，age-examples `c9
 #### 交接
 
 执行契约为 `b7b2bce:docs/plans/003-world-camera.md` 的 §1–8，完整原文件 SHA-256 为 `92cbefc0e4285d7103573a604823820c9e3048d4c7fefdf0d706b334c8b9be58`，仅更新执行状态、任务勾选和证据。T-05 须独立复审 AC-01 至 AC-04 与 SD-01。T-06 另行合入、归档和清理。
+
+### 最终复审
+
+2026-12-27 · stage: review · PLAN-003 r1 · review_scope: final · outcome: pass · next: merge。独立复审者 `camera_final` 按交接提交 `88f6d4d` 核查了 Autustry `f65b958` 和 auto-ui `70454d075`。AC-01 至 AC-03、AC-04 复审部分和 SD-01 通过。复审者独立核算了录制、逐步状态、截图、PCK、修复前后反例和两轮兼容集，未重新构建。T-05 完成。正式复审记录在实施分支的文档提交 `61af505a35e52d7b6f565879432ac4799264da59`，可用 `git show 61af505:docs/reviews/003-world-camera.md` 查看。T-06 尚未执行，后续合入时补仓内相对链接、归档、发布报告并清理。
+
+额外体力对照在 wind-live/compatibility.md。独立的 restore-combat-stamina.patch（SHA-256 `3e61f6146337d12452865d9fb8e2911c6e67f1e3b847012140d7804d0f7cfbcd`）仅在隔离目录试验，保留新版法力机制。原交易和战斗 HUD 专项均通过，前者日志跨度约 296 秒，后者外层 187.9819 秒。原在研版、叠加 PLAN-003 版、再恢复体力的版本各自目录及包的 9 张图和除播放器身份外的 19 个字段均相同。补丁未合入任一仓库，未改变本计划的受审提交或原始兼容性结论。
 
 ## 10. 待澄清事项
 
