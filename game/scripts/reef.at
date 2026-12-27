@@ -1,0 +1,267 @@
+// Autustry / Tidal station. AGE Script3 owns the state between calls.
+// Only the numeric fields below are authoritative. KV is a HUD/report mirror.
+fn read(key str) int {
+    return state.get_i32(node2d.self_id(), key, 0)
+}
+
+fn write(key str, value int) int {
+    return state.set_i32(node2d.self_id(), key, value)
+}
+
+fn cell(field str, i int) int {
+    let k = field + i.str()
+    return read(k.to(str))
+}
+
+fn store_cell(field str, i int, value int) int {
+    let k = field + i.str()
+    return write(k.to(str), value)
+}
+
+// 9 by 5 platform at world (3,3). 0 = deck, 1..4 = east, south, west, north.
+fn x(i int) int {
+    return 3 + i % 9
+}
+
+fn y(i int) int {
+    return 3 + i / 9
+}
+
+fn belt(i int, direction int) Str {
+    let d = store_cell("dir", i, direction)
+    var tile = 9 + d
+    var extra = "".clone()
+    if i == 21 {
+        if d == 0 {
+            extra = "node_spawn|gap|reef|640|0|32|32|6.5|5.5|1|1|3;".clone()
+        } else {
+            extra = "node_free|gap;".clone()
+        }
+    }
+    if i == 24 {
+        tile = 22 + d
+        if d == 4 {
+            extra = "kv_set|next|码头;kv_set|route|gun;".clone()
+        } else {
+            extra = "kv_set|next|炮塔;kv_set|route|dock;".clone()
+        }
+    }
+    return extra + "set_tile|1|" + x(i).str() + "|" + y(i).str() + "|" + tile.str() + ";"
+}
+
+fn reset_station() Str {
+    var out = "node_free|drone;node_free|flash;".clone()
+    for i in 0..45 {
+        let id = cell("box", i)
+        if id > 0 {
+            out = out + "node_free|ore" + id.str() + ";"
+        }
+        let empty = store_cell("box", i, 0)
+        var d = 0
+        if i >= 18 && i <= 26 && i != 21 {
+            d = 1
+        }
+        if i == 6 || i == 15 {
+            d = 4
+        }
+        out = out + belt(i, d)
+    }
+    // Mode is paused (0), running (1), victory (2) or defeat (3).
+    let a = write("mode", 0)
+    let b = write("tick", 0)
+    let c = write("mined", 0)
+    let e = write("ammo", 0)
+    let f = write("shipped", 0)
+    let g = write("kills", 0)
+    let h = write("waves", 0)
+    let j = write("jam", 0)
+    return out + "kv_set|phase|待部署;kv_set|toggle|启动生产;kv_set|tick|0;kv_set|mined|0;kv_set|ammo|0;kv_set|shipped|0;kv_set|kills|0;kv_set|waves|0;kv_set|hull|2;kv_set|leaks|0;kv_set|transit|0;kv_set|alert|海域平静;kv_set|tip|点击标记处铺带或按 3 补线，再按 1 启动。首波前记得给炮塔补弹。"
+}
+
+fn on_ready(ctx str) Str {
+    return reset_station()
+}
+
+fn switch_route() Str {
+    if cell("dir", 24) == 1 {
+        return belt(24, 4) + "kv_set|tip|正在向北供弹。炮塔最多装 3 箱，装满后切回码头。"
+    }
+    return belt(24, 1) + "kv_set|tip|正在向东装船。留意下一波来袭和弹药余量。"
+}
+
+fn on_action(ctx str) Str {
+    if ctx.contains("event=ui_action:key_4;") {
+        return reset_station()
+    }
+    if read("mode") >= 2 {
+        return "".clone()
+    }
+    if ctx.contains("event=ui_action:key_1;") {
+        if read("mode") == 1 {
+            let paused = write("mode", 0)
+            return "kv_set|phase|已暂停;kv_set|toggle|继续生产;kv_set|tip|产线和敌机已暂停，可继续调整输送带。".clone()
+        }
+        let active = write("mode", 1)
+        return "timer_start|factory|0.32;kv_set|phase|运转中;kv_set|toggle|暂停生产;kv_set|tip|货箱会沿箭头移动。让一部分矿石抵达蓝色炮塔。".clone()
+    }
+    if ctx.contains("event=ui_action:key_2;") || ctx.contains("event=tile_click:9,5;") {
+        return switch_route()
+    }
+    if ctx.contains("event=ui_action:key_3;") {
+        return belt(21, 1) + "kv_set|tip|主线中段已铺好。按 1 启停，按 2 切换分流器。"
+    }
+    if ctx.contains("event=tile_click:") {
+        for i in 0..45 {
+            let point = "event=tile_click:" + x(i).str() + "," + y(i).str() + ";"
+            if ctx.contains(point.to(str)) {
+                var d = (cell("dir", i) + 1) % 5
+                if d == 0 && cell("box", i) > 0 {
+                    d = 1
+                }
+                return belt(i, d) + "kv_set|tip|输送带已更新。载货格只能转向，清空后才能拆除。"
+            }
+        }
+    }
+    return "".clone()
+}
+
+// 45 = blocked, 46 = dock, 47 = magazine. No wrap across platform edges.
+fn destination(i int) int {
+    let d = cell("dir", i)
+    if d == 1 {
+        if i == 26 { return 46 }
+        if i % 9 != 8 { return i + 1 }
+    }
+    if d == 2 && i < 36 { return i + 9 }
+    if d == 3 && i % 9 != 0 { return i - 1 }
+    if d == 4 {
+        if i == 6 { return 47 }
+        if i >= 9 { return i - 9 }
+    }
+    return 45
+}
+
+fn move_box(id int, target int) Str {
+    return "node_tween|ore" + id.str() + "|" + x(target).str() + ".5|" + y(target).str() + ".5|0.23;"
+}
+
+// Reserve only cells empty at the start of the pulse. Lower index wins a merge.
+// A jam keeps the actual box in place. No cargo is dropped or teleported.
+fn transport(tick int) Str {
+    var out = "".clone()
+    let me = node2d.self_id()
+    var cargo List<int> = []
+    var reserved List<int> = []
+    for i in 0..45 {
+        let k = "box" + i.str()
+        cargo.push(state.get_i32(me, k.to(str), 0))
+        reserved.push(0)
+    }
+    for i in 0..45 {
+        if cargo[i] > 0 {
+            let dest = destination(i)
+            if dest < 45 && cell("dir", dest) != 0 && cargo[dest] == 0 && reserved[dest] == 0 {
+                reserved.set(dest, i + 1)
+            }
+            if dest == 46 || (dest == 47 && read("ammo") < 3) {
+                reserved.set(i, -dest)
+            }
+        }
+    }
+    // Each reservation has a unique source and a unique, initially empty target.
+    for i in 0..45 {
+        let reservation = reserved[i]
+        if reservation < 0 {
+            out = out + "node_free|ore" + cargo[i].str() + ";"
+            cargo.set(i, 0)
+            let freed = store_cell("box", i, 0)
+            if reservation == -46 {
+                let count = write("shipped", read("shipped") + 1)
+            } else {
+                let count = write("ammo", read("ammo") + 1)
+            }
+        }
+        if reservation > 0 {
+            let source = reservation - 1
+            let id = cargo[source]
+            cargo.set(source, 0)
+            cargo.set(i, id)
+            let filled = store_cell("box", i, id)
+            let freed = store_cell("box", source, 0)
+            out = out + move_box(id, i)
+        }
+    }
+    if tick % 4 == 1 && cargo[18] == 0 && cell("dir", 18) > 0 {
+        let id = write("mined", read("mined") + 1)
+        let loaded = store_cell("box", 18, id)
+        cargo.set(18, id)
+        out = out + "node_spawn|ore" + id.str() + "|reef|512|0|32|32|2.5|5.5|1|1|4;" + move_box(id, 18)
+    }
+    var transit = 0
+    for id in cargo {
+        if id > 0 { transit = transit + 1 }
+    }
+    return out + "kv_set|transit|" + transit.str() + ";"
+}
+
+fn defense(tick int) Str {
+    if tick > 96 {
+        return "kv_set|alert|海域安全，完成装船;".clone()
+    }
+    let clock = tick % 32
+    if clock == 21 {
+        return "node_spawn|drone|reef|544|0|32|32|14.4|2.5|1|1|5;kv_set|alert|敌机接近  /  检查弹药;".clone()
+    }
+    if clock > 21 {
+        let x10 = 144 - (clock - 21) * 4
+        return "node_tween|drone|" + (x10 / 10).str() + "." + (x10 % 10).str() + "|2.5|0.29;"
+    }
+    if clock == 0 {
+        let wave = write("waves", read("waves") + 1)
+        if read("ammo") > 0 {
+            let spent = write("ammo", read("ammo") - 1)
+            let hit = write("kills", read("kills") + 1)
+            return "timer_start|clear_flash|0.50;node_free|drone;node_spawn|flash|reef|608|0|32|32|10.4|2.5|1.3|1.3|6;kv_set|alert|敌机已击落;".clone()
+        }
+        return "timer_start|clear_flash|0.50;node_free|drone;node_spawn|flash|reef|608|0|32|32|9.5|2.5|1.5|1.5|6;kv_set|alert|缺少弹药，站体受损;".clone()
+    }
+    if clock >= 3 && clock < 21 {
+        return "kv_set|alert|下波倒计时  " + (32 - clock).str() + " 步;"
+    }
+    return "".clone()
+}
+
+fn on_timer(ctx str) Str {
+    if ctx.contains("event=timer:clear_flash;") {
+        return "node_free|flash;".clone()
+    }
+    if !ctx.contains("event=timer:factory;") || read("mode") != 1 {
+        return "".clone()
+    }
+    let tick = write("tick", read("tick") + 1)
+    let freight = transport(tick)
+    let battle = defense(tick)
+    let leaks = read("waves") - read("kills")
+    var out = freight + battle + "kv_set|tick|" + tick.str() + ";kv_set|mined|" + read("mined").str()
+    out = out + ";kv_set|shipped|" + read("shipped").str() + ";kv_set|ammo|" + read("ammo").str()
+    out = out + ";kv_set|waves|" + read("waves").str() + ";kv_set|kills|" + read("kills").str()
+    out = out + ";kv_set|leaks|" + leaks.str() + ";kv_set|hull|" + (2 - leaks).str() + ";"
+    if leaks >= 2 {
+        let defeat = write("mode", 3)
+        return out + "kv_set|phase|矿站失守;kv_set|alert|站体耐久耗尽;kv_set|toggle|任务结束;kv_set|tip|两波敌机突破防线。按 4 重试，提前切换金框给炮塔供弹。"
+    }
+    if read("waves") == 3 && read("shipped") >= 12 {
+        let victory = write("mode", 2)
+        return out + "kv_set|phase|任务完成;kv_set|alert|航道安全;kv_set|toggle|任务结束;kv_set|tip|航道已清空，货船顺利离港。按 4 可重新部署。"
+    }
+    if cell("dir", 18) == 0 || (cell("box", 18) > 0 && cell("box", 19) > 0) {
+        let jam = write("jam", 1)
+        out = out + "kv_set|tip|入口堵塞，采矿机停止出货。检查缺口、箭头方向或已满的炮塔。"
+    } else {
+        if read("jam") == 1 {
+            let flowing = write("jam", 0)
+            out = out + "kv_set|tip|产线恢复。按 2 切换分流方向。"
+        }
+    }
+    return out + ";timer_start|factory|0.32"
+}

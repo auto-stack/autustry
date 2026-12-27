@@ -1,0 +1,33 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Autustry  /  潮汐矿站",
+  "tilemap": "reef.tilemap.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "player": {
+    "atlas": "reef", "rect": [576, 0, 32, 32],
+    "spawn": [7.5, 5.5], "size": [1, 1], "radius": 0.3,
+    "speed": 0, "jump_impulse": 0
+  },
+  "camera": {
+    "left": 0, "top": 0, "width": 20, "height": 11.25,
+    "clear_color": [0.03, 0.14, 0.18, 1]
+  },
+  "ui_tree_file": "hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "Reef",
+        "script": "scripts/reef.at",
+        "typed_ffi": true,
+        "on_ready": "on_ready",
+        "on_ui_action": "on_action",
+        "on_tile_click": "on_action",
+        "on_timer": "on_timer"
+      }
+    ]
+  }
+}

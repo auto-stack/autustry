@@ -1,0 +1,326 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 32,
+  "atlases": [
+    {
+      "id": "reef",
+      "path": "art/reef.png",
+      "width": 832,
+      "height": 32
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "deep",
+      "atlas": "reef",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "ripple",
+      "atlas": "reef",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 3,
+      "name": "current",
+      "atlas": "reef",
+      "rect": [
+        64,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 4,
+      "name": "foam",
+      "atlas": "reef",
+      "rect": [
+        96,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 5,
+      "name": "reef",
+      "atlas": "reef",
+      "rect": [
+        128,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 6,
+      "name": "shoal",
+      "atlas": "reef",
+      "rect": [
+        160,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 7,
+      "name": "atoll",
+      "atlas": "reef",
+      "rect": [
+        192,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 8,
+      "name": "rock",
+      "atlas": "reef",
+      "rect": [
+        224,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 9,
+      "name": "deck",
+      "atlas": "reef",
+      "rect": [
+        256,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 10,
+      "name": "east",
+      "atlas": "reef",
+      "rect": [
+        288,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 11,
+      "name": "south",
+      "atlas": "reef",
+      "rect": [
+        320,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 12,
+      "name": "west",
+      "atlas": "reef",
+      "rect": [
+        352,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 13,
+      "name": "north",
+      "atlas": "reef",
+      "rect": [
+        384,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 14,
+      "name": "rig",
+      "atlas": "reef",
+      "rect": [
+        416,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 15,
+      "name": "dock",
+      "atlas": "reef",
+      "rect": [
+        448,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 16,
+      "name": "gun",
+      "atlas": "reef",
+      "rect": [
+        480,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 17,
+      "name": "cargo",
+      "atlas": "reef",
+      "rect": [
+        512,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 18,
+      "name": "drone",
+      "atlas": "reef",
+      "rect": [
+        544,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 19,
+      "name": "clear",
+      "atlas": "reef",
+      "rect": [
+        576,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 20,
+      "name": "burst",
+      "atlas": "reef",
+      "rect": [
+        608,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 21,
+      "name": "target",
+      "atlas": "reef",
+      "rect": [
+        640,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 22,
+      "name": "deposit",
+      "atlas": "reef",
+      "rect": [
+        672,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 23,
+      "name": "gold_e",
+      "atlas": "reef",
+      "rect": [
+        704,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 24,
+      "name": "gold_s",
+      "atlas": "reef",
+      "rect": [
+        736,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 25,
+      "name": "gold_w",
+      "atlas": "reef",
+      "rect": [
+        768,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 26,
+      "name": "gold_n",
+      "atlas": "reef",
+      "rect": [
+        800,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    }
+  ]
+}
