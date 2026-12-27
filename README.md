@@ -7,6 +7,7 @@ Autustry 是使用 **Auto + AGE 2D** 的工厂自动化与即时战略项目。�
 | [技术设计](docs/designs/age-2d-rts.md) | Auto 管理哪些规则，AGE 2D 的 13 项能力有哪些基础和缺口 |
 | [阶段路线](docs/roadmaps/autustry.md) | 各阶段能交付什么、依赖什么、怎样判断完成 |
 | [PLAN-001](docs/plans/archived/001-fixed-step-replay.md) | 如何让窗口和回放逐步执行相同的 Auto 命令 |
+| [PLAN-002](docs/plans/002-world-grid.md) | 世界坐标、地图查询与跨分块占地事务 |
 | [固定步使用说明](docs/designs/fixed-step-replay.md) | 如何启用 `fixed_v1`、录制、回放和诊断错误 |
 | [PLAN-001 验证报告](docs/reports/001-fixed-step-replay.md) | 固定步、回放与 WindRest Haven 兼容性证据及适用版本 |
 | [基线调查](docs/architecture.md) | 当前样例实测了什么，哪些结论仍待验证 |
