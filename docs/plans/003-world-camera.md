@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-003
-status: executing
+status: execution_done
 delivered: false
 feature_name: world-camera
 author: [codex]
 created_at: 2026-12-27
 updated_at: 2026-12-27
 plan_revision: 1
-current_step: 0
+current_step: 4
 total_steps: 6
 depends_on: [PLAN-002]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -68,16 +68,87 @@ SD-01 · 在 `docs/designs/age-2d-rts.md` §3 更新 E04、E05 的接口、启�
 
 ## 8. 执行步骤
 
-- [ ] T-01 work · 建立 world_input 配置，通用相机与 V01。AC-01。
-- [ ] T-02 work · 依赖 T-01。接入指针、UI、拖建与队列，补 V02。AC-02。
-- [ ] T-03 work · 依赖 T-02。接入场景及可视反馈，验证 V03，准备 SD-01。AC-02。
-- [ ] T-04 work · 依赖 T-02。引擎集成与 V04 兼容复测。AC-03。
+- [x] T-01 work · 建立 world_input 配置，通用相机与 V01。AC-01。
+- [x] T-02 work · 依赖 T-01。接入指针、UI、拖建与队列，补 V02。AC-02。
+- [x] T-03 work · 依赖 T-02。接入场景及可视反馈，验证 V03，准备 SD-01。AC-02。
+- [x] T-04 work · 依赖 T-02。引擎集成与 V04 兼容复测。AC-03。
 - [ ] T-05 review · 依赖 T-03、T-04。独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 依赖 T-05。合入与归档。AC-04。
 
 ## 9. 复审记录
 
 2026-12-27 · stage: new · PLAN-003 r1 · outcome: pass · next: work。按用户指令进入执行。§5–8 为首轮执行边界，V01 至 V04 待实测。
+
+### 执行记录
+
+2026-12-27 · stage: work · PLAN-003 r1 · outcome: pass · next: review。T-01 至 T-04 完成。AC-01、AC-02、AC-03 和 SD-01 有实测证据。
+
+- §4 的两棵实施工作树均在 `plan-003-world-camera`。Autustry 起点 `b7b2bce36e0bf61ef0bdb9ac8cc55681da699b0b`，受测提交 `f65b958ddcdc45a94818d6267b6431af71aeae70`。auto-ui 起点 `4f4f618188015c49a2459924c06376df792d7bba`，受测提交 `70454d07542cbf0a685bfa00b869536f82ad281d`。场景、SD-01 和补丁在实施分支。用 `git show f65b958:docs/designs/world-camera.md` 查看操作和重现步骤。九文件驱动补丁的 SHA-256 为 `7acce5b6eca2d283c736907d2f3c6627db2bb464e7cc62f8d17f7b2738787f8b`。补丁反向检查、Git 空白检查、三个 Rust 文件的 rustfmt 检查与 87 个链接检查通过。
+- 隔离目录采用 §4 所列路径。clean 为独立引擎，gate 为在研引擎快照叠加本计划的代码。现有窗口导入行和补丁上下文不同，按文件三方合并，保留开发中的窗口和渲染代码。仅在隔离副本中将 Cargo 依赖改指同版 auto-lang `65a33ebc6a268b282bf71817cfd798f08f6b1d2b` 的绝对路径。未改动 auto-ui 或 age-examples 的主检出。
+- 在驱动目录执行 `cargo build --locked --offline -j 5 --bin age-2d-window --bin age-2d-studio`、`cargo test --locked --offline -j 5 --lib --no-run`。独立版最终构建 66.8174 和 35.9824 秒，叠加版 327.1222 和 119.9750 秒。叠加版播放器构建后只有一处测试路径修订，核对 688 个引擎输入，仅 fixed_replay_tests.rs 变化。已重新编译测试。保留 build-times.txt、wind-gate/before-pan-test 和 wind-gate/engine-at-test.json。构建独立计时，不作为验证用例。
+- 独立播放器 SHA-256 为 `6c0e8d1c82765d840815ac287358916123e3947dcd425d536a14c59e6f9514e3`，叠加播放器为 `1e15cb3a78f0a9759873580ad98bd784fc8c66b91381a3f74d6b17f01789e991`。本机实施树 out 目录留有独立版可执行文件和场景，未纳入版本库。
+
+#### V01、V02 · 驱动
+
+`cargo test` 生成的驱动测试程序逐条执行 `--exact window2d::tests::fixed_replay_tests::<用例>`。计时含进程和临时项目准备、清理。两套全部通过。原始记录见 clean-nine/times.txt、wind-gate/checks-native/result.json。
+
+| 用例 | 独立版秒 | 叠加版秒 |
+| --- | ---: | ---: |
+| world_camera_letterbox_preserves_access_to_edges | 0.5124 | 0.2600 |
+| world_camera_pan_clamps_and_cancels | 0.2626 | 1.0441 |
+| world_camera_startup_matches_window_and_validates_atlas | 0.5175 | 0.6171 |
+| world_camera_zoom_and_pick_after_resize | 1.5545 | 0.5726 |
+| world_drag_deduplicates_stages_and_replays | 0.7713 | 0.5987 |
+| world_drag_disabled_button_blocks_world_until_hidden | 0.6706 | 0.2905 |
+| world_drag_sparse_pointer_does_not_cross_ui | 0.6669 | 0.3206 |
+| world_drag_text_focus_blocks_until_cancel | 0.6976 | 0.3826 |
+| world_drag_ui_cancel_and_legacy_isolation | 0.9905 | 0.5530 |
+
+实测反例在 before 和 old-edge。禁用按钮漏发了 x=8，留黑时只能平移到 x=0，宽屏首次拾取得到 x=2，稀疏移动跨按钮提交六个锚点，文本框空动作触发未知命令。修正后，独立控制脚本在 gate-edge 和 after-gate 分别观察到禁用按钮零提交、最左格 −2、宽屏 x=1、跨按钮零提交、退出文本框后一次提交。合计 6.4908 秒。整段检测启用后，新增的中键测试曾误将穿过按钮的斜线当作空白路径而失败。保留取消断言，增加绕行控制，仍要求相机到达 (−8,−8)。
+
+#### V03 · 实机和回放
+
+`python -B tools/prepare_camera.py --out <camera>` 后，执行实施树 world-camera.md 的两条验证命令。证据目录以 window、frames 开头。下列为最终版本，秒数包含子进程，外层含 Python 启动。无全局鼠标操作。
+
+| 版本 | V03.window | 窗口外层 | V03.frames | V03.pck | 截图与包外层 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| clean-gate | 3.6345 | 4.2417 | 1.3359 | 1.8730 | 3.6586 |
+| gate | 6.5537 | 8.0066 | 1.2730 | 5.0371 | 7.1206 |
+
+两版窗口均为 800×800 物理像素，右移 50 像素后在 (200,200) 缩放，漂移 0 像素。独立版第 47 步提交四座，重播至 72 步。叠加版第 51 步提交四座，重播至 76 步。差异来自窗口投递时刻，分别对比各自录制与完整轨迹。跨步按住和取消不扣款，五帧验证候选及已建各增加四个四边形，地形分块无重建。独立版 built.png 与文档图片字节一致。
+
+早期模拟消息分次投递时，真实光标在窗口外导致系统插入离窗事件，拖建按预期取消。见 window-v4/window.log。现用连续消息模拟每个手势，单测离窗、失焦和右键取消，另在脚本中跨步保持预览。首轮截图外层耗时 11.4333 秒超限，最终两版保持原断言和 10 秒上限通过。
+
+兼容入口复跑结果如下。未修改历史测试。
+
+| 程序和选择 | 证据目录 | 结果和外层秒数 |
+| --- | --- | --- |
+| verify_world.py，含 map_probe、Studio 和 PCK | world-clean-gate | 9/9，4.6987。独立 map_probe 编译 2.1449 秒 |
+| verify_fixed.py，v02、v04、v06 | fixed-step-j_qjhocz | 14/14，4.4798 |
+| verify_fixed.py，--pack 和 v07 | fixed-step-whqcf5sm | 6/6 加 v02.bulk，4.5749。打包 0.3700 秒包含在内 |
+| verify_fixed_window.py，v06、v08 | fixed-window-1pjp1av_ | 2/2，6.3873。故障冻结于第 2 步，正常场景 56 步 |
+
+并发构建期间 v07 的旧包回放先后耗时 24.5756 秒和外层 10.1233 秒，均记为超限。保留 fixed-step-kmk3g5cb、fixed-step-cu6j15bu。负载下降后同命令和输入完整通过。
+
+#### V04 · WindRest Haven
+
+AC-03 通过。基线是 PLAN-001 手柄修复时的兼容集，age-examples `c9a64b7203fd454ca5ff6c983422494eaa0e5554` 的七区项目和本轮开跑时冻结的十区项目。原脚本、既有超时、用例名和图像断言保留。旧脚本耗时独立记账，不按新用例拆减。专用测试目录中旧脚本要求的 release 路径放入已核对哈希的 debug 产物。运行前核查全机进程，固化输入并分开调度两批 51 项。未停止其他开发任务。
+
+- 本机 wind-gate 目录内用 `python -B -u rustsuite.py native` 运行窗口与 Studio 179/179，包含手柄热重载、原 170 项和新增 9 项。16 个固定步用例单独计时，其余 163 项单线程含 ignored，合计子进程 239.3769 秒。独立旧运行器 `rustsuite.py runner-unit` 为 84/84，503.6812 秒。旧运行器在 windrest 执行，只依赖这两版间未改变的 AGP，核对同一测试程序、输入及完整结果后沿用。
+- 首轮 windrest 运行 `python -B -u game.py 3` 为 51/51，1754.1156 秒。最终 wind-gate 重新执行全部 51 项，1418.2981 秒，无重试。含 P7–P17 两版各 33 项、W2D 18/19/22/23/25、交叉验证、双战斗模式、锻造、装备、掉落、职业、生成一致性和 8 组旧入口的 19 张截图。旧版本 7/7 区、201 条命令，目录与包 15 个字段和 6 张图相同。在研版 10/10 区、331 条命令，20 个字段和 9 张图相同。两版共 15 张图和 PLAN-001 参考图逐字节相同，历史字段仅播放器和在研项目身份变化。
+- `python -B audit_final.py` 在 wind-gate 通过。输入清单 clean-sources.json 共 400 文件、current-sources.json 共 578 文件，SHA-256 分别为 `01287090b4becd12931d50d72fa180df4ff863ce4a6399552ae14daeb569a198` 和 `14b9436daf14d91404bfc9fa033db8b9d32abed072ec4828143e05eae819b851`。engine-at-test.json 为 `846bf511efa9eba1ba85a14002802add68f3d0e387eca662397e2729f4cdb73e`。audit-final.json 为 `1015afff1744ad2e1465748886ae15d10768dc724f2943f6f6ed7e6115fa62c8`。此时主检出已有 15 个登记文件变化，未将其混入原始快照。
+
+#### 补充验证 · 开跑后发生的在研变化
+
+另取后续工作树验证，结果与 V04 的 51 项分列。21:36 的 wind-followup 快照中，12 个敌人的前摇值尚未同步，且 battle_hud.png 尚未写入。生成检查、目录加载及交易在该副本失败。已用 wind-sync 独立副本定位，未写回开发目录。
+
+21:47 再取 wind-live 快照（584 文件）及同时期 auto-ui，包含战斗 HUD。recent 目录叠加本计划，plain 为完全相同的在研源码去掉本计划。两边均另建 debug 播放器。叠加版 verify_field.py 通过，198.7814 秒。verify_w2d_25.py 含验证链通过，72.8595 秒。目录与包对照通过，91.6210 秒。V03.window 2.7234 秒，外层 2.9779 秒。V03.frames 1.2332 秒，V03.pck 1.5077 秒，外层 3.0947 秒。
+
+该补充版 verify_trades.py 第 125 行体力断言在叠加版和未叠加版都失败，预期 48，实际 51。对比 window2d/sword_flow.rs，新增法力逻辑时删去了原有 work_cost 和命中扣费，配置的战斗消耗为 3。与本计划无关。保留现有测试、开发中的战斗代码和对照日志，不把补充版计入基准全量通过数。是否继续保留该体力规则归 WindRest 战斗设计决定。
+
+#### 交接
+
+执行契约为 `b7b2bce:docs/plans/003-world-camera.md` 的 §1–8，完整原文件 SHA-256 为 `92cbefc0e4285d7103573a604823820c9e3048d4c7fefdf0d706b334c8b9be58`，仅更新执行状态、任务勾选和证据。T-05 须独立复审 AC-01 至 AC-04 与 SD-01。T-06 另行合入、归档和清理。
 
 ## 10. 待澄清事项
 
