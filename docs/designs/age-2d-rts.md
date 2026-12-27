@@ -76,7 +76,7 @@ flowchart LR
 
 ### 世界网格与施工命令
 
-[PLAN-002](../plans/002-world-grid.md) 的[地图源](../../tests/world/map.json)声明一个左上角为 (−2,−2)、长宽各 20 格的测试世界。[准备器](../../tools/prepare_world.py)同时写出 `age.tilemap/2` 的 ground、ore 两层与 `project.json` 的模拟初值。AGE 负责读取地图和坐标投影，[Auto](../../src/world.at) 负责解释地形和占地。外部图层本身不参与固定步指纹。更改地图后须重新生成整个目录，验证器会拒绝陈旧输入。
+[PLAN-002](../plans/archived/002-world-grid.md) 的[地图源](../../tests/world/map.json)声明一个左上角为 (−2,−2)、长宽各 20 格的测试世界。[准备器](../../tools/prepare_world.py)同时写出 `age.tilemap/2` 的 ground、ore 两层与 `project.json` 的模拟初值。AGE 负责读取地图和坐标投影，[Auto](../../src/world.at) 负责解释地形和占地。外部图层本身不参与固定步指纹。更改地图后须重新生成整个目录，验证器会拒绝陈旧输入。
 
 **坐标与占地**　`autustry.world/1` 使用单位正方格，x 向右、y 向下，范围左闭右开。两轴各限 −128 至 127，发令前先检查两轴，再令 `arg = (y + 128) * 256 + (x + 128)`。锚点是左上格。例子中 (−1,−1) 的编码为 32639，它和右、下、右下三格分属四个 AGE 分块。四个 `owner/<格编码>` 都保存 32640，等于锚点编码加一。0 或键缺失表示空地。此编号可在拆除后重用。
 

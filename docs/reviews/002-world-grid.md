@@ -7,7 +7,7 @@
 ## 复审基线
 
 - 实施树 `D:/autostack/.wt/autustry-002/autustry`，分支 `plan-002-world-grid`。共同基线 `751ceb3d54100c64c9d998de46a7d58df122e506`，reviewed_commit 为 `ae409706da0d70da84139cb570acf17b731728c6`。进入与写结论前分支、HEAD 稳定且工作树干净。此后的复审提交仅增加本文。
-- [共享计划](../plans/002-world-grid.md)以主检出 `38675e3d8e5680483962c0e7bef6ad58de06eba9` §9 交接为准。对照立项 blob `03126d65ca9777e24a463f2fef0120d9df64a3c5`，§5–8 除 T-01 至 T-04 勾选外一致。实施代码 `92d3812`，测试 `8009c3a`，至被审提交只增加设计和运行文档。
+- [共享计划](../plans/archived/002-world-grid.md)以主检出 `38675e3d8e5680483962c0e7bef6ad58de06eba9` §9 交接为准。对照立项 blob `03126d65ca9777e24a463f2fef0120d9df64a3c5`，§5–8 除 T-01 至 T-04 勾选外一致。实施代码 `92d3812`，测试 `8009c3a`，至被审提交只增加设计和运行文档。
 - 依据本机 `auto-plan-review/SKILL.md` 和 `auto-plan-work/references/test-discipline.md`，SHA-256 前缀分别为 `190740984be4`、`a23c4162be67`。本次只读核算实施留存数据，未构建、未启动产品测试或统一回归，资源等待 0 秒。
 
 ## 实际入口和验收

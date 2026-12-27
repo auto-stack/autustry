@@ -1,7 +1,7 @@
 ---
 plan_id: PLAN-002
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: world-grid
 author: [codex]
 created_at: 2026-12-27
@@ -20,7 +20,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-[路线 S2](../roadmaps/autustry.md#s2) 从世界定义开始。交付一个可独立运行的方格地图、Auto 权威占地规则和 AGE 回放验证。沿用 [PLAN-001](archived/001-fixed-step-replay.md) 的时序。
+[路线 S2](../../roadmaps/autustry.md#s2) 从世界定义开始。交付一个可独立运行的方格地图、Auto 权威占地规则和 AGE 回放验证。沿用 [PLAN-001](001-fixed-step-replay.md) 的时序。
 
 ## 1. 目标
 
@@ -36,8 +36,8 @@ Windows x64，Auto Script3，AGE 2D 的 TileMapV2、fixed_v1 与 Studio PCK，Py
 
 ## 4. 需求分析与背景调查
 
-- 用户授权启动 PLAN-002。Autustry 本地与远端 main 均为 `cbe7b5d`，没有同号文件或分支。按[技术设计 §3–4](../designs/age-2d-rts.md)落实 S2 世界定义及 E06 的游戏侧占地。保留旧样例和所有既有测试。
-- [固定步契约](../designs/fixed-step-replay.md)来自 auto-ui 本地 `9c8769f87`。驱动 `window2d/fixed.rs` 绑定项目与脚本，外部 tilemap 不进入指纹。`fixed_vm.rs` 允许本节点整数状态，禁止即时更改世界。复用 [验证器](../../tools/verify_fixed.py) 的真实播放器入口。
+- 用户授权启动 PLAN-002。Autustry 本地与远端 main 均为 `cbe7b5d`，没有同号文件或分支。按[技术设计 §3–4](../../designs/age-2d-rts.md)落实 S2 世界定义及 E06 的游戏侧占地。保留旧样例和所有既有测试。
+- [固定步契约](../../designs/fixed-step-replay.md)来自 auto-ui 本地 `9c8769f87`。驱动 `window2d/fixed.rs` 绑定项目与脚本，外部 tilemap 不进入指纹。`fixed_vm.rs` 允许本节点整数状态，禁止即时更改世界。复用 [验证器](../../../tools/verify_fixed.py) 的真实播放器入口。
 - 新代码在 `D:/autostack/.wt/autustry-002/autustry` 的 `plan-002-world-grid`，计划在主检出单写。证据归 `D:/autostack/plan-artifacts/plan-002/autustry-world/`。本次不改引擎仓，不推送 Autustry。
 
 ## 5. 详细设计
@@ -116,7 +116,11 @@ SD-01 · `docs/designs/age-2d-rts.md` §4 现有世界规则仅为设计，补�
 
 ### 最终复审
 
-2026-12-27 · stage: review · PLAN-002 r1 · review_scope: final · outcome: pass · next: merge。T-05 完成。[本地复审记录](file:///D:/autostack/.wt/autustry-002/autustry/docs/reviews/002-world-grid.md)由独立复审者 `world_final` 写入实施分支，亦可用 `git show 84596d5:docs/reviews/002-world-grid.md` 查看。被审提交 `ae409706da0d70da84139cb570acf17b731728c6`，其后 `84596d548064a756289c00cdbfb058885ec8ff55` 仅新增复审文档。AC-01 至 AC-03、SD-01 及 AC-04 复审部分通过。独立复算 47 个正常步和 1 个故障步，未另行构建。T-06 仍需合入、发布报告、将复审链接改为仓内相对路径、归档及清理。此时实现仍在实施分支。
+2026-12-27 · stage: review · PLAN-002 r1 · review_scope: final · outcome: pass · next: merge。T-05 完成。[最终复审记录](../../reviews/002-world-grid.md)由独立复审者 `world_final` 写入实施分支，亦可用 `git show 98f2133:docs/reviews/002-world-grid.md` 查看。被审提交 `ae409706da0d70da84139cb570acf17b731728c6`，其后 `84596d548064a756289c00cdbfb058885ec8ff55` 仅新增复审文档。AC-01 至 AC-03、SD-01 及 AC-04 复审部分通过。独立复算 47 个正常步和 1 个故障步，未另行构建。T-06 仍需合入、发布报告、将复审链接改为仓内相对路径、归档及清理。此时实现仍在实施分支。
+
+### 合入与归档
+
+2026-12-27 · stage: merge · PLAN-002 r1。用户已授权合入及推送。prepared、landed、canonical_verified 完成。对照复审后的四个提交逐项验证补丁等价，主线快进到 `98f2133d0ceb8c9900cddaa0734067197e165b45`，SD-01、实现与测试和复审基线一致。[交付报告](../../reports/002-world-grid.md)记录提交映射、合入门禁和未覆盖范围。已归档，待核查清理。
 
 ## 10. 待澄清事项
 
