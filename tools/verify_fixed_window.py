@@ -79,6 +79,11 @@ class Window:
             if ping(self.hwnd, 0, 0, 0, 2, timeout_ms, None):
                 break
         self.delay(0.25, "initial redraw")
+        # The first swapchain presentation can block for pipeline creation
+        # after the initial WM_NULL response. Wait through that frame as well.
+        while not ping(self.hwnd, 0, 0, 0, 2, 100, None):
+            self.check("first presentation")
+        self.delay(0.15, "first presentation complete")
 
     def owned(self, hwnd):
         pid = w.DWORD()
