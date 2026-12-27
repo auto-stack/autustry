@@ -7,7 +7,7 @@ author: [codex]
 created_at: 2026-12-27
 updated_at: 2026-12-27
 plan_revision: 1
-current_step: 0
+current_step: 3
 total_steps: 6
 depends_on: [PLAN-003]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -66,9 +66,9 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 
 ## 8. 执行步骤
 
-- [ ] T-01 work · 场景、工具配置、Auto 判定及 V01，AC-01。
-- [ ] T-02 work · 依赖 T-01 接线。指针、试算与资源 HUD，AC-02。
-- [ ] T-03 work · 依赖 T-01、T-02。窗口、截图、包回放与 SD-01，AC-02。
+- [x] T-01 work · 场景、工具配置、Auto 判定及 V01，AC-01。
+- [x] T-02 work · 依赖 T-01 接线。指针、试算与资源 HUD，AC-02。
+- [x] T-03 work · 依赖 T-01、T-02。窗口、截图、包回放与 SD-01，AC-02。
 - [ ] T-04 work · 依赖上述实现。兼容性和 V03、V04，AC-03。
 - [ ] T-05 review · 依赖 T-03、T-04。独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 依赖 T-05。合入、归档与清理。
@@ -76,6 +76,32 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 ## 9. 复审记录
 
 2026-12-27 · stage: new · PLAN-004 r1 · outcome: pass · next: work。用户已授权实施，按 §1–8 执行。验收待实测。
+
+### 实施与交互验证
+
+2026-12-27 · stage: work · PLAN-004 r1 · outcome: in_progress · next: V04。T-01 至 T-03、AC-01、AC-02 和 SD-01 的实施完成。T-04 等待游戏长回归。契约为 `7b54d2e:docs/plans/004-builder-hud.md`，文件 SHA-256 为 `c9068d5b7de8a1520d611f970f8a34a34335f458f16b78a34901aa04b2d2857b`。§1–8 正文未变，仅登记任务进度。
+
+- 实施分支均为 `plan-004-builder-hud`，两棵工作树和证据根见 §4。Autustry `9f764e9` 为脚本和演示，`fa1462c` 为 V01，`87e43fe`、`d478017` 为窗口和脚本验证，`3f1ad6b` 为 README、设计 E04/E09、docs/designs/builder-hud.md、两张实机图与配套补丁。SD-01 已包含余额含义、命令顺序与复现命令。沿用自有 Breakwater 资产，旧启动器和测试保持原样。
+- auto-ui `0f2c5b686` 与 `2fc5db3ce0c790ef4191737b5e23f9014eb5983f` 为可选面板、输入、权威试算、绘制和测试。为读取下步队列，在 AGP 的 core/events.rs 给 Queue 增加只读 iter。新增配置未启用时不绘制面板，不输出 builder 字段。补丁 SHA-256 为 `3e0be03ea3dba6f1c22553368abb3d8f4d25e6b1dc1337a6345eeb24be71a3d5`，已在两个临时索引分别从本地 `70454d075` 和远端 `33f6b8636` 正向应用，比对 13 个 blob 均与 HEAD 相同，反向检查也通过。
+- Auto 依赖 `65a33ebc6a`，age-examples `c9a64b7` 及冻结在研树。Windows 调试构建复用 PLAN-003 的 target，隔离副本只重定位 Cargo 同级路径。clean-driver 第一次编译 100.9723 秒，因窗口退出时汇总预览需要可变会话而失败。改传可变借用后 37.1623 秒通过。早期截图探查 smoke1 在并发构建下耗时 21.2180 秒，超出单项预算，仅作诊断。完成输入和队列调整后，独立窗口与 Studio 构建 22.8011 秒。重新用 Cargo JSON 解析探针依赖 13.9388 秒，rustc 编译 map_probe 2.1566 秒。构建与用例分开计时。
+- 独立播放器 SHA-256 为 `9f5ce5cc6e2a846fb04f2ce3de7c0cc6c079e5c677db51606b921a6f57051817`。实施树 out 目录的播放器与脚本生成的五个文件均逐字节核对。check_launch.py 通过 launch-builder.cmd 实际启动并向该子窗口发出建造、取消和拆除手势，含退出 3.5924 秒。未纳入版本库。
+- 叠加测试仅在副本进行。以在研快照和旧测试快照各自为一方，以 `70454d075` 为基线，叠加同一批 PLAN-004 文件。schema.rs 的 Game2dReport 插入点冲突，保留角色、装备、战利品、锻造等字段及新增可选 builder。构建前后校验输入。叠加版播放器 SHA-256 为 `461a2f6395de12c940709ff4bcce54584f12078e7acde387885f96e5ee0c1874`。
+
+#### V01、V02
+
+下表为 game4.py 调用实施树验证器的实测秒数，含 Python 启动、子进程和清理。命令、脚本及程序散列、逐例计时和原始输出位于 validation1、overlay-check 的 receipt.json、对应子目录和日志。所有用例均通过。
+
+| 项目 | 独立版 | 在研叠加版 | 观测 |
+| --- | ---: | ---: | --- |
+| verify_builder_rules.py | 2.0633 | 2.3278 | 40 步、98 条命令，包含拒绝、占地、拆除、余额下限、重置 |
+| verify_builder.py input | 2.9138 | 3.0418 | 七组输入，含侧栏拦截、取消、越界和水、等待中的占地与退款、未来步排除、合金与资金不足 |
+| verify_builder.py frames | 4.2897 | 5.1308 | 7 张实际渲染帧，比对图集、占地颜色、余额区、取消、拆除与 5/7 比例条，两版七图逐字节相同 |
+| verify_builder.py replay | 2.8230 | 3.3377 | 目录与隔离 PCK 的指针输入和录制重播均为 5 步 18 条，余额 71 和 22，设施 13，版本 15，末次空地拆除返回 7 |
+| verify_builder_window.py | 3.7852 | 3.8892 | 实际子窗口，独立版 1280×880、54 步，仅 6 条命令。四条传送带留存，从非锚点拆除钻机，余额 92 和 24，重播逐步相同 |
+
+#### V03
+
+在独立版复跑历史脚本，使用原相机和地图输入、重新编译的地图探针。validation1 中 camera 为 2.8476 秒，包含帧及隔离包。drag 为 2.8470 秒，窗口建成 4 座，重播至第 72 步，锚点漂移 0 像素。world 为 9/9、3.9535 秒。fixed 为 14/14、4.8608 秒。pack 为 v07 六项及 v02.bulk、4.4257 秒。fixed-window 为 2/2、6.5943 秒，故障冻结于第 2 步，正常用例 57 步。以上均为外层耗时。
 
 ## 10. 待澄清事项
 
