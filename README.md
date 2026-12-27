@@ -9,11 +9,16 @@ Autustry 是使用 **Auto + AGE 2D** 的工厂自动化与即时战略项目。�
 | [PLAN-001](docs/plans/archived/001-fixed-step-replay.md) | 如何让窗口和回放逐步执行相同的 Auto 命令 |
 | [PLAN-002](docs/plans/archived/002-world-grid.md) | 世界坐标、地图查询与跨分块占地事务 |
 | [PLAN-002 验证报告](docs/reports/002-world-grid.md) | 世界网格、施工事务及隔离 PCK 的交付依据 |
+| [PLAN-003](docs/plans/003-world-camera.md) · [地图交互演示](docs/designs/world-camera.md) | 平移、锚定缩放、拖建、取消和回放 |
 | [固定步使用说明](docs/designs/fixed-step-replay.md) | 如何启用 `fixed_v1`、录制、回放和诊断错误 |
 | [PLAN-001 验证报告](docs/reports/001-fixed-step-replay.md) | 固定步、回放与 WindRest Haven 兼容性证据及适用版本 |
 | [基线调查](docs/architecture.md) | 当前样例实测了什么，哪些结论仍待验证 |
 
 本仓自有代码、文档与资源采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。第三方组件及补丁涉及的上游代码保留其原有声明。独立的 Auto 和 AGE 工程保持原许可。当前仓库未包含 Mindustry 的代码或游戏素材。
+
+## 地图与施工演示 · Breakwater
+
+使用支持 PLAN-003 的 AGE 播放器运行 [launch-camera.cmd](launch-camera.cmd)。中键拖动平移，滚轮缩放，左键拖建，右键取消，R 重置。见[运行说明](docs/designs/world-camera.md)。
 
 ## 历史验证样例 · 潮汐矿站
 
