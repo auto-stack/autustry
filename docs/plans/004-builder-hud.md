@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-004
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: builder-hud
 author: [codex]
 created_at: 2026-12-27
 updated_at: 2026-12-27
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 6
 depends_on: [PLAN-003]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -70,7 +70,7 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 - [x] T-02 work · 依赖 T-01 接线。指针、试算与资源 HUD，AC-02。
 - [x] T-03 work · 依赖 T-01、T-02。窗口、截图、包回放与 SD-01，AC-02。
 - [x] T-04 work · 依赖上述实现。兼容性和 V03、V04，AC-03。
-- [ ] T-05 review · 依赖 T-03、T-04。独立复审 AC-01 至 AC-04。
+- [x] T-05 review · 依赖 T-03、T-04。独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 依赖 T-05。合入、归档与清理。
 
 ## 9. 复审记录
@@ -134,6 +134,10 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 ### 工作交接
 
 2026-12-27 · stage: work · PLAN-004 r1 · outcome: pass · next: review。T-01 至 T-04、AC-01 至 AC-03 及 SD-01 的实施与验证已完成。Autustry `3f1ad6b0040bfd6a204c55076fd86ae4ddf5eda9`、auto-ui `2fc5db3ce0c790ef4191737b5e23f9014eb5983f` 两棵实施树均干净。T-05 须独立复审 AC-01 至 AC-04 和设计增量。T-06 的合入、发布、归档与清理未执行。
+
+### 独立复审
+
+2026-12-27 · stage: review · PLAN-004 r1 · review_scope: final · outcome: pass · next: merge。独立复审者 `/root/builder_final` 按交接 `2e305b2` 复核 Autustry `3f1ad6b`、auto-ui `2fc5db3ce`，AC-01 至 AC-03、AC-04 复审部分及 SD-01 通过，T-05 完成。复算 38 份报告，检查实际日志与画面，未重新构建或运行产品。无阻断项。正式复审为实施树的独立文档提交 `2aa1255e4f39d805f572a6fc3e40d6619c576839`，可用 `git show 2aa1255:docs/reviews/004-builder-hud.md` 查看。实施树的 143 个相对链接与锚点检查通过。T-06 待正式合入、补仓内相对链接、发布、归档和清理。合入时一并区分 E02 中的全量 drain 消费与只读 Queue::iter()。本轮未发布本计划。
 
 ## 10. 待澄清事项
 
