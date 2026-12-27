@@ -92,3 +92,49 @@ Rust 发现共 157 个测试。逐项运行已构建二进制的 `--exact <完�
 - 旧 W2D25 生成检查 0.920146 在加载播放器前失败。见上文对照。首个 v02.bulk 0.560160 误拒未使用的标准库 ListPush，改为检查入口可达函数并保留全部导入校验，复跑 1.158413 通过。
 - 无截图优化前 V02/V04/V06 外层分别为 10.018324、9.936846、4.981372，脚本内分别为 9.802812、9.745460、4.790137。V07 验证断言通过，但脚本 23.895957，外层 24.095343，超时。错误内容项曾耗时 9.941770。去掉无截图固定回放里的设备和离屏目标创建后，按相同断言复测，整组降到 4.554691。
 - 初次 Rust 固定步检查 4.761735，6 通过，重复节点测试在构造 JSON 时下标越界，改为追加数组后重新编译复测。首轮窗口 V08 2.650654 未等到首帧呈现，关闭时命令尚未进入目标步，测试改为先等待子窗口消息循环与首帧，然后验证实际录制和重放。原始失败与最新通过记录均留存。
+
+## 合并后核对
+
+Autustry 本地 main 于 2026-12-27 从 `6f86bd9` 快进到 `ff91768`，含复审文档提交 `995cc09`。合并后执行以下检查。
+
+- 在单独的 Git 索引中从 `c1de06bdd` 先后应用本仓的两个补丁，耗时 0.407051 秒。结果与引擎提交 `9c8769f87` 的 Git 树均为 `eefd5ef4fac501e4dac84e886ebf334e014f20d9`，逐文件无差异。冻结二进制、依赖、输入和测试与复审时一致。
+- 13:59:37 与 13:59:50 检查全机无其他测试或编译占用，等待 0。使用已准备的 dev/test 文件。合并后 `python -B tools/verify_fixed.py --player <player> --studio <studio> --pack` 一次执行全部 20 个用例及打包，20/20，0 跳过，打包 0.8513554 秒，含打包脚本 8.2954988 秒，外层 8.4597007 秒。13 项 Rust 目标复测全部通过，144 项未选，发现 0.072796 秒，测试 11.314817 秒，外层 11.525852 秒。清理未拆分。其余旧脚本与窗口使用同一版本既有证据。
+- 开发版快照另跑 v02.bulk 通过，0.2274889 秒，脚本 0.326314 秒，外层 0.430324 秒。保留两种引擎源代码的区别。标准补丁适用于文档指定的干净版本，主检出的未提交变动与标准补丁在 Cargo.lock、age-2d-window.rs、window2d/mod.rs、window2d/schema.rs 有上下文冲突。本地另备 `live-ui/age-2d-fixed-step-local.patch`，不含快照的绝对依赖路径，已在开发中主检出通过 `git apply --check`。没有修改该检出。待主检出的开发工作完成后，再将引擎分支整合到 auto-ui 默认分支并核对实际合并结果。
+
+| 合并后复测 | 秒 | 结果 |
+|---|---:|---|
+| `window2d::script_vm::fixed_vm::tests::fixed_replay_vm_isolates_calls_and_rejects_side_effects` | 0.3757534 | 通过 |
+| `window2d::script_vm::fixed_vm::tests::fixed_replay_vm_rejects_world_access_at_load` | 0.2475664 | 通过 |
+| `window2d::tests::fixed_replay_tests::fixed_replay_controls` | 0.4341292 | 通过 |
+| `window2d::tests::fixed_replay_tests::fixed_replay_fault_is_atomic` | 0.5384026 | 通过 |
+| `window2d::tests::fixed_replay_tests::fixed_replay_frame_pacing` | 0.6158290 | 通过 |
+| `window2d::tests::fixed_replay_tests::fixed_replay_overload` | 0.2326825 | 通过 |
+| `window2d::tests::fixed_replay_tests::fixed_replay_schema` | 0.3427779 | 通过 |
+| `window2d::tests::test_p15_typed_script3_ffi_coros_fx_and_save_load` | 0.9995560 | 通过 |
+| `window2d::tests::test_p8a_generic_kv_scene_nodes_raycast_and_sandbox` | 2.1306530 | 通过 |
+| `window2d::tests::test_p9_scripting35_timers_areas_projectiles_lights_particles_audio_i18n_and_platformer` | 0.8948022 | 通过 |
+| `window2d::tests::test_w2d19_adaptive_ui_layout_focus_click_and_multi_resolution` | 1.9381536 | 通过 |
+| `window2d::tests::test_w2d20_node_scripts_bidirectional_commands_ui_and_hot_reload_exports` | 2.3368453 | 通过 |
+| `window2d::tests::tile_click_routes_visible_grid_cells_after_ui` | 0.2272353 | 通过 |
+| `prepare.pack` | 0.851355400 | 通过 |
+| `v02.bulk` | 0.270158500 | 通过 |
+| `v02.single` | 0.248428100 | 通过 |
+| `v02.split` | 0.247287700 | 通过 |
+| `v02.zero` | 0.244159400 | 通过 |
+| `v02.replay` | 0.266397500 | 通过 |
+| `v04.late` | 0.241050500 | 通过 |
+| `v04.duplicate` | 0.248632900 | 通过 |
+| `v04.unknown` | 0.248527500 | 通过 |
+| `v04.stale` | 0.245219100 | 通过 |
+| `v04.swapped` | 0.267502600 | 通过 |
+| `v06.control-on` | 0.258811400 | 通过 |
+| `v06.control-off` | 0.261026600 | 通过 |
+| `v06.fault-on` | 0.278081500 | 通过 |
+| `v06.fault-off` | 0.246247400 | 通过 |
+| `v07.bulk` | 0.605441900 | 通过 |
+| `v07.single` | 0.642746900 | 通过 |
+| `v07.split` | 0.618367300 | 通过 |
+| `v07.zero` | 0.589843700 | 通过 |
+| `v07.replay` | 0.607385000 | 通过 |
+| `v07.wrong-content` | 0.594749800 | 通过 |
+| `verify_fixed.py` | 8.295498800 | 通过 |

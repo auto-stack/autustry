@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-001
-status: drafting
+status: reviewed
 feature_name: age2d-fixed-step-replay
 author: [codex]
 created_at: 2026-12-27
 updated_at: 2026-12-27
 plan_revision: 1
-current_step: 0
+current_step: 8
 total_steps: 8
 depends_on: []
 affects: [autustry, auto-ui/autographics-auto-driver, auto-ui/autographics-prototype]
@@ -19,7 +19,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-本计划属于 Autustry 仓库。它对应[路线 S1](../roadmaps/autustry.md#s1) 中的 E01、E02 以及 E12 的逐步观测部分。当前交付为计划稿，下面的新 API、实施项与验收结果均待实现。已有运行数据只用作对照。此计划不改游戏关卡、内容、渲染器、网络或存档格式。
+本计划属于 Autustry 仓库。它对应[路线 S1](../roadmaps/autustry.md#s1) 中的 E01、E02 以及 E12 的逐步观测部分。实现和最终复审已完成，Autustry 本地 main 已接收引擎补丁、验证器和文档。auto-ui 默认分支整合状态见 §9。已有运行数据只用作对照。此计划不改游戏关卡、内容、渲染器、网络或存档格式。
 
 ## 1. 目标
 
@@ -43,7 +43,7 @@ touched_goals: []
 <a id="baseline"></a>
 ## 4. 需求分析与背景调查
 
-依据[技术设计 §2–3](../designs/age-2d-rts.md)、[历史样例](../architecture.md)、[回放工具](../../tools/verify.py)和[格子拾取补丁](../../engine/age-2d-tile-click.patch)。本轮授权为编写设计、计划和采用 GPLv3。此处记录的后续改动范围是提案，不代表已修改引擎或批准发布二进制。
+依据[技术设计 §2–3](../designs/age-2d-rts.md)、[历史样例](../architecture.md)、[回放工具](../../tools/verify.py)和[格子拾取补丁](../../engine/age-2d-tile-click.patch)。设计与计划已推送至 origin/main `6f86bd9`，用户已授权执行 PLAN-001。
 
 ### 现状
 
@@ -129,19 +129,29 @@ win 比另两条脚本多推进 40 次，终局后样例不再生产。三条回
 
 ### 执行入口
 
-下面是后续工作阶段建议命令。以包含同级 `autustry`、`auto-ui`、`auto-lang` 和 `age-examples` 的根目录为起点。工作阶段应检查每个命令的退出码并归档输出。新测试前缀 `fixed_replay_` 由 T-05 加入，新验证器由 T-06 加入。旧样例中的 `--legacy` 会跳过格子测试，不能作为全面回归证据。
+下面列出准备命令和验证入口。WindRest 脚本只搜索名为 release 的目录，实测时使用临时目录中哈希一致的 dev 文件副本。详见 §9 的执行报告。以包含同级 `autustry`、`auto-ui`、`auto-lang` 和 `age-examples` 的根目录为起点。工作阶段应检查每个命令的退出码并归档输出。新测试前缀 `fixed_replay_` 由 T-05 加入，新验证器由 T-06 加入。旧样例中的 `--legacy` 会跳过格子测试，不能作为全面回归证据。
 
 ```powershell
 $ui = (Resolve-Path .\auto-ui).Path
 Push-Location .\auto-ui\crates\autographics-auto-driver
-cargo build --locked --release --bin age-2d-window --bin age-2d-studio
-cargo test --locked --release --lib -- fixed_replay_ tile_click_routes test_w2d19_adaptive_ui test_w2d20_node_scripts test_p8a_generic_kv test_p9_scripting35 test_p15_typed_script3
-$player = (Resolve-Path .\target\release\age-2d-window.exe).Path
-$studio = (Resolve-Path .\target\release\age-2d-studio.exe).Path
+cargo build --locked --bin age-2d-window --bin age-2d-studio
+if ($LASTEXITCODE) { throw "build failed" }
+$artifacts = cargo test --locked --lib --no-run --message-format=json
+if ($LASTEXITCODE) { throw "test preparation failed" }
+$exe = $artifacts | ForEach-Object { $_ | ConvertFrom-Json } |
+    Where-Object { $_.reason -eq 'compiler-artifact' -and $_.profile.test -and $_.executable } |
+    Select-Object -ExpandProperty executable -Last 1
+$env:RUST_MIN_STACK = "16777216"
+& $exe fixed_replay_ tile_click_routes test_w2d19_adaptive_ui test_w2d20_node_scripts test_p8a_generic_kv test_p9_scripting35 test_p15_typed_script3
+if ($LASTEXITCODE) { throw "AGE regression failed" }
+$player = (Resolve-Path .\target\debug\age-2d-window.exe).Path
+$studio = (Resolve-Path .\target\debug\age-2d-studio.exe).Path
 Pop-Location
 python .\autustry\tools\verify.py --player $player --studio $studio --pack
 python .\autustry\tools\verify_fixed.py --player $player --studio $studio --pack
-python .\age-examples\examples\2d\verify_w2d_25.py --auto-ui $ui --skip-chains
+python .\autustry\tools\verify_fixed_window.py --player $player
+# WindRest 另按报告中指定的临时副本执行，目录包含 dev 文件副本
+# python <copy>/examples/2d/verify_w2d_25.py --auto-ui <prepared-ui> --skip-chains
 ```
 
 务必逐项检查测试名、驱动文件身份、隔离包清单和实际执行的脚本。若分支尚无格子拾取改动，先对照补丁独立建立受检基线，不覆盖包含该能力的现有树。旧脚本、机器环境及图形适配器问题与新语义缺陷分别记录。
@@ -158,16 +168,27 @@ python .\age-examples\examples\2d\verify_w2d_25.py --auto-ui $ui --skip-chains
 
 ## 8. 执行步骤
 
-建议使用同一分支名 `plan-001-fixed-step`，在隔离的同级工作树中分别检出 Autustry 和 auto-ui，并提供匹配的 auto-lang 与 age-examples。拟用父目录 `D:\autostack\.wt\autustry-001`，实施前确认仓库现有工作树约定和实际路径。计划记录由 Autustry 主检出维护。当前未建分支、工作树或外部任务。若项目启用任务跟踪，按以下 ID、依赖、负责人和证据位置登记。
+建议使用同一分支名 `plan-001-fixed-step`，在隔离的同级工作树中分别检出 Autustry 和 auto-ui，并提供匹配的 auto-lang 与 age-examples。拟用父目录 `D:\autostack\.wt\autustry-001`，实施前确认仓库现有工作树约定和实际路径。计划记录由 Autustry 主检出维护。已建立上述独立工作树，auto-lang 和 age-examples 固定在下列提交。无外部任务跟踪器。若项目启用任务跟踪，按以下 ID、依赖、负责人和证据位置登记。
 
-- [ ] T-01 · work · 无前置。锁定两个仓库的提交、实际依赖与工作树补丁，核对播放器及 Studio 身份。用 `tools/verify.py` 保存原始基线与旧动作批次语义。V01、V09，AC-01。
-- [ ] T-02 · work · 依赖 T-01。在 D 下 `window2d/schema.rs`、`script_vm.rs`、`mod.rs`、`script_cmd.rs` 加入显式模式、两个钩子和装载检查，保持未启用路径不变。V01，AC-01、AC-04。
-- [ ] T-03 · work · 依赖 T-02。在 D 下拟新增 `window2d/fixed.rs`，接入 `mod.rs`。验证时钟累计、按步排队、重置、控制通道与拒绝原因。V02–V05，AC-02、AC-03。
-- [ ] T-04 · work · 依赖 T-03。接通 D 下 `bin/age-2d-window.rs`、`window2d/script.rs` 的共同单步函数，补齐单步隔离与发布、脚本异常传播、提交记录、逐步报告与首错记录。V02、V03、V06，AC-02、AC-04。
-- [ ] T-05 · work · 依赖 T-04。在 D 下 `window2d/tests.rs` 增加拟定 `fixed_replay_` 用例，覆盖正常、错误、暂停、重置和合成帧差。V01–V06，AC-01 至 AC-04。
-- [ ] T-06 · work · 依赖 T-04。在游戏仓新增 `tests/fixed-step/` 与 `tools/verify_fixed.py`，实现独立数学预期、分歧定位、项目与 PCK 对照。可与 T-05 分仓并行。V02、V04、V06、V07，AC-02 至 AC-05。
-- [ ] T-07 · work · 依赖 T-05、T-06。运行新旧验证器、指定 Cargo 用例及 WindRest Haven 回归。输出输入、环境、二进制、轨迹和未通过项。V01–V07、V09，AC-01 至 AC-05。
-- [ ] T-08 · review / merge · 依赖 T-07。独立重放异常命令和脚本错误，在真实窗口录制输入，核对旧项目与合并后产物，更新设计与 S1 记录。V04、V06、V08、V09，AC-01 至 AC-05。
+- [x] T-01 · work · 无前置。锁定两个仓库的提交、实际依赖与工作树补丁，核对播放器及 Studio 身份。用 `tools/verify.py` 保存原始基线与旧动作批次语义。V01、V09，AC-01。
+- [x] T-02 · work · 依赖 T-01。在 D 下 `window2d/schema.rs`、`script_vm.rs`、`mod.rs`、`script_cmd.rs` 加入显式模式、两个钩子和装载检查，保持未启用路径不变。V01，AC-01、AC-04。
+- [x] T-03 · work · 依赖 T-02。在 D 下拟新增 `window2d/fixed.rs`，接入 `mod.rs`。验证时钟累计、按步排队、重置、控制通道与拒绝原因。V02–V05，AC-02、AC-03。
+- [x] T-04 · work · 依赖 T-03。接通 D 下 `bin/age-2d-window.rs`、`window2d/script.rs` 的共同单步函数，补齐单步隔离与发布、脚本异常传播、提交记录、逐步报告与首错记录。V02、V03、V06，AC-02、AC-04。
+- [x] T-05 · work · 依赖 T-04。在 D 下 `window2d/tests.rs` 增加拟定 `fixed_replay_` 用例，覆盖正常、错误、暂停、重置和合成帧差。V01–V06，AC-01 至 AC-04。
+- [x] T-06 · work · 依赖 T-04。在游戏仓新增 `tests/fixed-step/` 与 `tools/verify_fixed.py`，实现独立数学预期、分歧定位、项目与 PCK 对照。可与 T-05 分仓并行。V02、V04、V06、V07，AC-02 至 AC-05。
+- [x] T-07 · work · 依赖 T-05、T-06。运行新旧验证器、指定 Cargo 用例及 WindRest Haven 回归。输出输入、环境、二进制、轨迹和未通过项。V01–V07、V09，AC-01 至 AC-05。
+- [x] T-08 · review / merge · 依赖 T-07。独立重放异常命令和脚本错误，在真实窗口录制输入，核对旧项目与合并后产物，更新设计与 S1 记录。V04、V06、V08、V09，AC-01 至 AC-05。
+
+### 执行记录
+
+- 2026-12-27 · work · r1 · 已核对远端计划与本地提交相同。工作树根目录 `D:\autostack\.wt\autustry-001`，分支 `plan-001-fixed-step`。Autustry 基线 `6f86bd9`，auto-ui `c1de06bdd` + 独立拾取补丁 `34a7fa716` + 锁文件同步 `ae4d72e51`，依赖 auto-lang `65a33ebc6`、age-examples `db40e275`。首次 locked 构建因路径依赖更新拒绝旧锁，已离线重算。测试使用 dev/test，日志在 `D:\autostack\plan-artifacts\plan-001\autustry-fixed-step`。
+
+### work 交接
+
+- stage: work · r1 · outcome: execution_done · T-01 至 T-07。冻结候选 auto-ui `9c8769f87920290835044d48b8a4c65df1186937`，Autustry `b2b908e44c1e7572d5a8a3a00d2654a13c5eefbd`，工作树与依赖同上。验收语义以远端计划 `6f86bd9` 的 SD-01 至 SD-04 与 AC-01 至 AC-05 为准。
+- 已用 dev 构建播放器与 Studio（`9AFEEF8C…` / `75CE6C67…`，完整哈希见现场 binaries.txt），测试二进制用 test profile 构建。WindRest 检查器硬编码 release 目录，使用 dev 原文件副本，逐份核实哈希。复审请用现场 `wind-ui\crates\autographics-auto-driver\target\release` 中的冻结文件。无截图的固定步回放已跳过 GPU 设备创建。验证工具按组独立运行，未运行所有 Rust 测试。
+- V01、V03、V05、V06 与 VM 约束见 native2.log，新增 7/7。V02、V04、V06 见 fixed-opt.log，14/14，600 步 q=602。V07 见 v07-opt.log，6/6 + 重复目录基准 1，含隔离包内容错配，包装器优化后 4.555 秒。V08 初测见 window2.log，2/2，按键与按钮回放目标 21、21、37、37，另测故障冻结。V09 见 native-legacy.log 6/6（共 157 项，本次合并覆盖 13，未测 144），baseline-legacy.log、new-legacy.log 各 10/10。WindRest db40e27 在未启用固定步的旧版即报生成结果过期，隔离副本运行自带 sync_auto_zones.py 后，新旧 W2D25 各通过 7 区与 201 条命令、6 张 PNG 逐一哈希相同，见 wind-base2.log、wind-new.log。跳过 W2D23/22 链。首轮失败、各项时间与额外 WIP 冒烟单列，不代替主线验收。
+- 下一步为独立复审及合并门禁。本次不授权覆盖 auto-ui 主检出其他团队正在开发的内容。
 
 ## 9. 复审记录
 
@@ -175,9 +196,15 @@ python .\age-examples\examples\2d\verify_w2d_25.py --auto-ui $ui --skip-chains
 | --- | --- | --- |
 | 2026-12-27 | stage: new · PLAN-001 · r1 | outcome: pass · next: work / T-01。已完成方案与旧样例基线核查。此处 pass 仅指计划已写成，尚无实现审批、独立复审或新接口验收结论 |
 
-新接口的 V01–V09 均未随本次文档编写执行。实施完成后，复审在同一份候选源码与依赖快照上独立核对，修正后重跑受影响用例。合并者检查实际合并产物，不复用过期结论。
+**2026-12-27 · stage: review · scope: final · outcome: pass**　独立复审覆盖 AC-01 至 AC-05、SD-01 至 SD-04。基线与 §8 相同，复审提交 `995cc09`。V04、V06、V08 独立重放 10/10，见[复审记录](../reviews/001-fixed-step-replay.md)。
 
-## 10. 待澄清事项
+**2026-12-27 · Autustry 合并核对**　本地 main 已快进到 `ff91768`。在独立索引中从 auto-ui 基线按次序应用两份补丁，生成的树与 `9c8769f87` 完全一致。合并后 20 个回放用例和 13 个 Rust 目标均通过。所有 V01–V09 均有证据。详见[执行报告与实测时间](../reports/001-fixed-step-replay.md)。原样的七区目录、重生成的七区 PCK 以及十区开发快照的区别见报告。
+
+**保留事项**　auto-ui 主检出已有重叠开发工作，未将其合并或覆盖。暂保留 reviewed 状态、独立工作树与现场证据，待引擎分支同主检出协调、确认合并结果后再统一归档。工作树和保留路径见 §8。
+
+## 10. 原始待澄清事项与结论
+
+前三项已分别通过独立拾取基线、受限整数桥和真实窗口录制确认。第四项仍属后续范围。
 
 | 问题 | 责任与解除条件 |
 | --- | --- |
