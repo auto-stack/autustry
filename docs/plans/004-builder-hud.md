@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-004
-status: executing
+status: execution_done
 delivered: false
 feature_name: builder-hud
 author: [codex]
 created_at: 2026-12-27
 updated_at: 2026-12-27
 plan_revision: 1
-current_step: 3
+current_step: 4
 total_steps: 6
 depends_on: [PLAN-003]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -69,7 +69,7 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 - [x] T-01 work · 场景、工具配置、Auto 判定及 V01，AC-01。
 - [x] T-02 work · 依赖 T-01 接线。指针、试算与资源 HUD，AC-02。
 - [x] T-03 work · 依赖 T-01、T-02。窗口、截图、包回放与 SD-01，AC-02。
-- [ ] T-04 work · 依赖上述实现。兼容性和 V03、V04，AC-03。
+- [x] T-04 work · 依赖上述实现。兼容性和 V03、V04，AC-03。
 - [ ] T-05 review · 依赖 T-03、T-04。独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 依赖 T-05。合入、归档与清理。
 
@@ -102,6 +102,38 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 #### V03
 
 在独立版复跑历史脚本，使用原相机和地图输入、重新编译的地图探针。validation1 中 camera 为 2.8476 秒，包含帧及隔离包。drag 为 2.8470 秒，窗口建成 4 座，重播至第 72 步，锚点漂移 0 像素。world 为 9/9、3.9535 秒。fixed 为 14/14、4.8608 秒。pack 为 v07 六项及 v02.bulk、4.4257 秒。fixed-window 为 2/2、6.5943 秒，故障冻结于第 2 步，正常用例 57 步。以上均为外层耗时。
+
+#### V04 · WindRest Haven
+
+首次验收在 wind/final 目录，来源为 PLAN-003 保留的 gate 源与当前在研快照，两者都叠加了 `2fc5db3ce` 相对 `70454d075` 的全部实现。登记的项目基线见 scope.json、current-sources.json、clean-sources.json 和 test-scope-source.json。旧一代与在研窗口的源码分别记录 691、700 项散列。旧测试中两条格挡规则已经由在研开发替换，另有 6 条新增和 13 条内容调整。分别按各自原始源码运行，未放宽断言。独立参考组 wind/reference 先对同输入执行 pair、field、trades，分别用时 137.80、266.20、555.49 秒，并行墙钟 557.83 秒。当前配置允许轻击消耗 0 点体力，保留原规则测试。
+
+准备使用离线锁定的 debug/test 构建。先检查全机负载，在独立目录与已有增量缓存上限流串行编译。其他开发任务继续运行，未结束他人进程。复用上轮测试的 wgpu-core codegen-units=4 链接设置。build-times.txt 中 runner 73.66 秒、runner-unit 56.37 秒、gate-native 77.43 秒、native 84.03 秒、driver 71.29 秒。源文件与二进制在运行前后核对，保留独立测试可执行文件和输出，不在用例中临时编译。下表记录本轮新跑的结果，各组有并行，耗时不相加。
+
+| 检查 | 外层秒数 | 结果 |
+| --- | ---: | --- |
+| rustsuite.py gate-native | 83.42 | 183/183，保留最初 170 项、9 项相机与全部 4 项建造测试 |
+| rustsuite.py native | 87.25 | 187/187，含在研基线 183 项及 4 项新测试。两套均实际执行手柄热重载 |
+| rustsuite.py runner-unit | 308.53 | 84/84，旧入口整套运行 |
+| game.py 4 | 767.04 | 51/51 首轮通过，含两版 W2D、双战斗入口、P7–P17、装备、锻造、掉落、职业、导出、目录与包。current-p17c 的 30 项链式检查全部通过，旧入口 8 组共 19 张截图 |
+| field.py | 157.85 | 城镇与战斗快捷栏、键鼠、手柄、拖放、拒绝、解绑、跨进程恢复和返回 |
+| audit_final.py | 13.29 | 核对源、实测日志、测试名、可执行文件、历史差异及同输入结果。见 audit-final.json、game/summary.json 和各组 result.json |
+
+新增 Rust 测试在旧代与在研版分别单独启动，计时含进程和临时文件清理。待发队列试算 0.1523 / 0.1399 秒，非法配置 0.1553 / 0.1697 秒，切换取消与重置 0.3217 / 0.2614 秒，工具卡片命中 0.0733 / 0.0750 秒。原有长测试仍按原标准执行。早期的 smoke1 另在正式独立版按原脚本复跑，含进程共 6.6007 秒、5 张图完全相同，见 smoke-final.log。
+
+七区为 201 条命令、15 字段、6 张图，十区为 331 条命令、20 字段、9 张图。每版均验证目录与隔离包，且与不含 PLAN-004 的同输入参考组逐张同散列，字段只差播放器身份。七区仍匹配所有历史画面。十区美术在先前开发中更新，较 PLAN-003 gate 差 8 张、较 PLAN-003 live 差 1 张，这两组差异在参考版与候选版完全一致。未改写历史对照图。
+
+#### 在研快照更新后的补测
+
+首次全量验收期间主检出仍在开发。audit-final.json 登记 12 个剑术学派相关文件。再次冻结时另有 verify_school.py，共 13 个变动文件及 AGE 的学派、技能、绘制与手柄等在研代码。另取 wind/school 下的 297 个游戏文件，同时制作不含本次改动的对照与叠加 PLAN-004 的副本。没有改写主检出。补测只覆盖受影响的运行路径，完整 51 项的基线仍为上一节的固定输入。
+
+等待其他 AGE 构建 73.86 秒。首个在研副本因 school_fx.rs 的 diamond 参数类型推断失败，耗时 82.98 秒。工作中的上游随后已明确参数类型，两份隔离副本都只同步此处 dx 和 dy 的 f32 标注。见 original-school_fx.rs、before-annotation.json 与 engine-bound.json。叠加版和对照版的离线 debug 构建分别为 42.65、90.22 秒。
+
+- 叠加与对照的 field 战斗 HUD 均通过，分别用时 187.11、161.39 秒。十区目录与隔离包分别为 70.29、82.42 秒，均为 331 条命令、20 个字段、9 张截图。除播放器身份外两版逐项相同。
+- 两版的首份在研 verify_school.py 都在直接编辑临时存档后未得到有效存档路径，分别于 120.09、110.79 秒触发 spell overlap isolated slot。旧脚本仍保留失败记录。开发者后续的原样验证脚本 SHA-256 为 `1efad628e0e2fbf5cceac4929a03127325440e273f8c6dbc66d9037f3757d2d6`。它改用训练目标获得技能点，并用游戏生成不带学派扩展的存档。两版分别用时 114.26、115.37 秒，鼠标、手柄、技能前置、30 点分配、冷却叠加、九种技能、渲染器切换和旧存档均通过。详见 wind/school/actual-comparison.json 和 checks/{app,control}。这两轮使用的是在研工程自带的长验证，未在本计划中删除断言。
+
+### 工作交接
+
+2026-12-27 · stage: work · PLAN-004 r1 · outcome: pass · next: review。T-01 至 T-04、AC-01 至 AC-03 及 SD-01 的实施与验证已完成。Autustry `3f1ad6b0040bfd6a204c55076fd86ae4ddf5eda9`、auto-ui `2fc5db3ce0c790ef4191737b5e23f9014eb5983f` 两棵实施树均干净。T-05 须独立复审 AC-01 至 AC-04 和设计增量。T-06 的合入、发布、归档与清理未执行。
 
 ## 10. 待澄清事项
 
