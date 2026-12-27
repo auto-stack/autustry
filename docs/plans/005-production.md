@@ -7,7 +7,7 @@ author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 0
+current_step: 3
 total_steps: 6
 depends_on: [PLAN-004]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -64,9 +64,9 @@ V01 在真实脚本上核对采矿拒绝与正例、逐段推进、争用、满�
 
 ## 8. 执行步骤
 
-- [ ] T-01 work · Auto 设施与物流、开局和空场，AC-01。
-- [ ] T-02 work · AGE 运输方向、物料与 HUD，AC-02。
-- [ ] T-03 work · V01、V02、场景入口和 SD-01，依赖前两项。
+- [x] T-01 work · Auto 设施与物流、开局和空场，AC-01。
+- [x] T-02 work · AGE 运输方向、物料与 HUD，AC-02。
+- [x] T-03 work · V01、V02、场景入口和 SD-01，依赖前两项。
 - [ ] T-04 work · V03、V04，AC-03。
 - [ ] T-05 review · 独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 正式合入、归档与清理。
@@ -74,6 +74,19 @@ V01 在真实脚本上核对采矿拒绝与正例、逐段推进、争用、满�
 ## 9. 复审记录
 
 2026-12-28 · stage: new · PLAN-005 r1 · outcome: pass · next: work。按已授权的 §1–8 实施。
+
+2026-12-28 · stage: work · PLAN-005 r1 · outcome: in_progress · next: V04。T-01 至 T-03 完成，覆盖 AC-01、AC-02、SD-01。契约 `0129afd:docs/plans/005-production.md` SHA-256 `413613a5e8902c3516ca40ed311f587c90df203bf3c45bb7a924d0fc4e117735`。范围限本计划工作和复审，尚未合入、归档或推送。
+
+- 工作树见 §4，分支均为 plan-005-production。Autustry `0129afd` → `cf996c01ad4d1753f0500e3395a420bd430e06a9`，auto-ui `2fc5db3ce` → `e65f5b1d15d0f185a101b1b3e229226d15da9848`。auto-lang `65a33ebc6a268b282bf71817cfd798f08f6b1d2b`，age-examples `c9a64b7203fd454ca5ff6c983422494eaa0e5554`。并行在研文件只在验证副本冻结。用 Git 临时索引分别从本地和远端 PLAN-004 基线检查引擎补丁正反应用，六文件内容相同，0.681 秒。补丁 SHA-256 `b92fbfd3a02f4ca43360e2374146d7912294de9a7595b8c13b66e9e90e0d1b88`。
+- 工作树内 docs/designs/production.md、age-2d-rts.md 的 E06、E07、物流、README 与实机图对应 SD-01。209 个相对链接和锚点可达。新开局与空场各 5 个文件逐字节匹配。运行 `launch-production.cmd` 和带 `--empty` 的命令，分别在 3.728、3.235 秒内找到自己的播放器窗口并正常关闭。第 282 步开采 8、在途 3、库存 5/16，实机图哈希 `30556215`，冻结开发版和干净版逐字节一致。
+- §4 的证据根目录中，`build5.py` 从冻结源码单独准备 debug 程序。仅在编译副本改依赖路径，复用前逐文件核对相同依赖。干净版构建 54.385 秒。执行 `python -B wrapper5.py clean validation1`，工具入口见工作树的 production.md。V01 五场 467 步。V02 增加连续 1,020 步自然饱和、双仓局部阻塞。实窗试验初稿因步进积压后恢复和暂停同帧及一次负载超时失败，最终按顺序请求重绘并保留实际推进断言。双仓 16/32 误报已在 `895c0092e` 实机重现，修正后状态灯由黄色恢复为青色，容量条维持真实比例。
+- V03 首轮原建造窗口最后命令在第 17 步提交并在同一步关窗，触发 `remove_at < stop` 断言。保留 `validation1/window.log`。负载下降后用同一程序、相同脚本和原断言连续通过，4.113 和 4.647 秒。V04 的长回归仍在执行。
+
+2026-12-28 · stage: work · PLAN-005 r1 · outcome: in_progress · next: V04。Autustry `bfea515c5f36dae1dd5b62f3e7761b10d4cf7ac7`。V03 的第二次整轮复现同一窗口竞态，仍是第 17 步。AGE 播放器在 RedrawRequested 推进固定步，键鼠释放和退出若同批处理，最后提交没有对应的步。测试原有手势、等待、验收代码、退款及回放逐字节保留，仅在关闭子窗口前追加三次有序重绘请求。负载下三次均回放至第 29 步，随后整轮通过。
+
+- `python -B wrapper5.py clean validation3` 及 `python -B attest5.py validation3`，18/18 通过，合计 65.058 秒，独立清单核验 0.369 秒。每项均为从外部进程开始到退出的墙钟秒数，含准备及收尾。证据 `validation3/receipt.json`、`autustry-acceptance.json`。调试播放器 SHA-256 `28363abac500098c4e331af95c94fa39b57521d2ab377cda2f3a976de8b82b1a`，Studio `4d7e49dadd15f096698e0ec53f48547ef0d8db62cd831b01110e6684d376dbc5`。
+- V01 miner 2.570。V02 packets 5.543、saturation 1.267、partial 3.604、route 4.945、exchange 3.525、live 4.813。17 张画面断言，目录与隔离 PCK 双端录制和回放，真实子窗口含 Q、F、拖建和暂停单步。
+- V03 原建造 rules 1.948、input 2.639、frames 4.188、replay 2.493、window 4.498。相机 camera 2.488、drag 2.822，地图 world 3.724，固定步 fixed 3.881、pack 4.033、fixed-window 6.076。使用上一阶段已编译的地图探针，未改判定。单独的 debug 构建、其他任务占用等待和历史长回归另计，见 `times.txt`。
 
 ## 10. 待澄清事项
 
