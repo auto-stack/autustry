@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-005
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: production
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 6
 depends_on: [PLAN-004]
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -68,7 +68,7 @@ V01 在真实脚本上核对采矿拒绝与正例、逐段推进、争用、满�
 - [x] T-02 work · AGE 运输方向、物料与 HUD，AC-02。
 - [x] T-03 work · V01、V02、场景入口和 SD-01，依赖前两项。
 - [x] T-04 work · V03、V04，AC-03。
-- [ ] T-05 review · 独立复审 AC-01 至 AC-04。
+- [x] T-05 review · 独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 正式合入、归档与清理。
 
 ## 9. 复审记录
@@ -95,6 +95,8 @@ V01 在真实脚本上核对采矿拒绝与正例、逐段推进、争用、满�
 - current-p17c 原始 Web 包两版均为超限失败，原版 280,985,526 字节，上限 268,435,456。独立副本仅排除 9 张未引用的 authoring/badger-king/art 源图，官方运行时清单 176 项相同，移除前后 Web 包共同 297 项大小和哈希逐个相同。首次镜像在中途遇到上述过期键序。同步后包 263,054,345 字节，原链 30 项通过，751.461 秒。受控汇总 51/51，原始失败照录，未更改游戏项目、上限和测试脚本。
 - 额外未固定的目录/包对照在两版的随机草地画面均有差异。固定随机输入仅由 `seed5.py`、`school5.py` 临时替换验证副本内的时间种子，构建后逐字节还原。最初单独固定草地，附加的 seed-school 比图 17/25 不同，原功能 5/5 通过。两边同时固定草地、掉落与锻造的种子为 42，七区 6、十区 9、剑术 25、草地 3、十二区 11 张图同输入合计 54/54 逐字节相同。原始西区 victory、gauntlets、equipped 随机结果另存。游戏与正式引擎未固定随机性。
 - 已开始的七区与十区游戏回归沿用 `895c0092e` 对应的冻结版本。至 `e65f5b1d1` 仅一行改变可选生产侧栏的满仓提示。所有 WindRest 项目均未启用此分支，详见 `wind/final/production-reachability.json`。三代原生、十二分区、三种子比图和 Autustry 全量均覆盖最终实现。裁定限已冻结的输入，后续其他开发不在本次结果内。 最终审计退出码 0，audit-final.json 哈希前缀 `269da713c64d`，verdict.json 哈希前缀 `778f22af9ec0`。审计时活动开发目录与冻结的十区快照相差 57 项。
+
+2026-12-28 · stage: review · PLAN-005 r1 · review_scope: final · outcome: pass · next: merge。独立复审者 `/root/production_review` 按交接 `619e660` 复核 Autustry `bfea515`、auto-ui `e65f5b1d1`，AC-01 至 AC-03、AC-04 的复审部分和 SD-01 通过，T-05 完成。复核 2,482 步、17 张生产线图和 54 张同输入兼容性图，独立重跑双仓反例和通过对照，外层 2.820 和 2.803 秒。实窗早期脚本一次 10.415 秒超限，修订后最终整轮该项 4.813 秒。复审未编译或重复跑长套。无阻断项。正式复审为实施树单文件文档提交 `126b24defa51ad63b869938cad1fd0cb8d1cdf47`，可用 `git show 126b24d:docs/reviews/005-production.md` 查看。实施树 224 个相对链接和锚点检查通过。T-06 待另行授权核对集成、正式合入、补齐仓内相对链接、归档、发布和清理。
 
 ## 10. 待澄清事项
 
