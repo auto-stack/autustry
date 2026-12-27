@@ -1,4 +1,17 @@
-# Autustry · 潮汐矿站
+# Autustry
+
+Autustry 是使用 **Auto + AGE 2D** 的工厂自动化与即时战略项目。工程工作从统一模拟步进、回放与地图交互开始。现有游戏目录保留为兼容性测试样例，后续设计以以下文档为准。
+
+| 文档 | 解决的问题 |
+| --- | --- |
+| [技术设计](docs/designs/age-2d-rts.md) | Auto 管理哪些规则，AGE 2D 的 13 项能力有哪些基础和缺口 |
+| [阶段路线](docs/roadmaps/autustry.md) | 各阶段能交付什么、依赖什么、怎样判断完成 |
+| [PLAN-001](docs/plans/001-fixed-step-replay.md) | 如何让窗口和回放逐步执行相同的 Auto 命令 |
+| [基线调查](docs/architecture.md) | 当前样例实测了什么，哪些结论仍待验证 |
+
+本仓自有代码、文档与资源采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。第三方组件及补丁涉及的上游代码保留其原有声明。独立的 Auto 和 AGE 工程保持原许可。当前仓库未包含 Mindustry 的代码或游戏素材。
+
+## 历史验证样例 · 潮汐矿站
 
 一座离岸矿站，一条运输线，两种用途。把矿石送进码头能完成订单，送进炮塔能击落无人机。玩家要在三波来袭中保住矿站，并装船至少 12 箱。
 
@@ -6,7 +19,7 @@
 
 ![AGE 2D 实机截图，矿石正在向码头输送，第一波无人机从右侧接近](docs/tidal-station.png)
 
-## 试玩
+### 试玩
 
 Windows 环境已有 AGE 播放器时，双击 [launch.cmd](launch.cmd)。默认查找同级仓库 `auto-ui/crates/autographics-auto-driver/target/release/age-2d-window.exe`，也可设置环境变量 `AGE_2D_WINDOW` 指向可执行文件。运行时只需要播放器和 [game](game) 目录。
 
@@ -20,9 +33,9 @@ Windows 环境已有 AGE 播放器时，双击 [launch.cmd](launch.cmd)。默认
 
 第一次试玩可以依次按 **3、2、1**，看到炮弹达到 **3 / 3** 后再按 **2**。每波耗弹一箱，漏防两次失败。还可以试着绕过红色标记，在下方铺一条支线。货箱挤满时矿机会停产，重新接通后自动恢复。
 
-## 构建播放器
+### 构建播放器
 
-开发时将 `autustry`、[auto-ui](https://github.com/auto-stack/auto-ui) 和 [auto-lang](https://github.com/auto-stack/auto-lang) 放到同一父目录。AGE 驱动通过相对路径依赖 Auto 编译器和 VM。验证环境与接口边界见[调研和路线](docs/architecture.md)。
+开发时将 `autustry`、[auto-ui](https://github.com/auto-stack/auto-ui) 和 [auto-lang](https://github.com/auto-stack/auto-lang) 放到同一父目录。AGE 驱动通过相对路径依赖 Auto 编译器和 VM。可在[技术设计](docs/designs/age-2d-rts.md)中查看接入边界。
 
 地图拾取使用新加的可选脚本钩子 `on_tile_click`。已具备此接口时直接构建。旧版仅使用 HUD 和数字键也能通关。若要在缺少该接口的兼容源码上启用地图编辑，可以从本仓根目录在 PowerShell 运行以下命令。补丁仅含 AGE 通用能力及其测试。
 
@@ -42,7 +55,7 @@ Pop-Location
 .\launch.cmd
 ```
 
-## 验证与打包
+### 验证与打包
 
 ```powershell
 python tools\verify.py --pack
@@ -53,4 +66,3 @@ python tools\verify.py --pack
 - [game/project.json](game/project.json) 配置 AGE 入口、固定镜头和 Auto Script3 事件。
 - [game/scripts/reef.at](game/scripts/reef.at) 管理运输、建造、波次及胜负。游戏包没有项目专属的 Rust 代码。
 - [tools/level.py](tools/level.py) 生成静态地图、图块定义和中文 HUD。[tools/sprites.py](tools/sprites.py) 使用 Pillow 生成原创图集。生成物已入库，运行游戏和验证无需安装 Pillow。
-- [docs/architecture.md](docs/architecture.md) 记录参考仓调研、与 WindRest Haven 的差异、实测数据和下一阶段建议。
