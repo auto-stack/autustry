@@ -11,15 +11,22 @@ Autustry 是使用 **Auto + AGE 2D** 的工厂自动化与即时战略项目。�
 | [PLAN-002 验证报告](docs/reports/002-world-grid.md) | 世界网格、施工事务及隔离 PCK 的交付依据 |
 | [PLAN-003](docs/plans/archived/003-world-camera.md) · [地图交互演示](docs/designs/world-camera.md) | 平移、锚定缩放、拖建、取消和回放 |
 | [PLAN-004](docs/plans/archived/004-builder-hud.md) · [建造与资源面板](docs/designs/builder-hud.md) | 切换工具、预览合法性、扣费和拆除退款 |
+| [PLAN-005](docs/plans/005-production.md) · [铜矿生产线](docs/designs/production.md) | 开采、逐段运输、仓满停机、出货和断线恢复 |
 | [固定步使用说明](docs/designs/fixed-step-replay.md) | 如何启用 `fixed_v1`、录制、回放和诊断错误 |
 | [PLAN-001 验证报告](docs/reports/001-fixed-step-replay.md) | 固定步、回放与 WindRest Haven 兼容性证据及适用版本 |
 | [基线调查](docs/architecture.md) | 当前样例实测了什么，哪些结论仍待验证 |
 
 本仓自有代码、文档与资源采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。第三方组件及补丁涉及的上游代码保留其原有声明。独立的 Auto 和 AGE 工程保持原许可。当前仓库未包含 Mindustry 的代码或游戏素材。
 
+## 生产线 · Breakwater
+
+Windows 下运行 [launch-production.cmd](launch-production.cmd)。一台钻机、七格传送带和一个仓库已经接通。按 F 卖出仓内的铜矿，按 Q 旋转下一次放置的方向。要从空场搭建，运行 `launch-production.cmd --empty`。播放器需要包含 PLAN-005 的扩展，详见[运行、构建与验证](docs/designs/production.md)。
+
+![AGE 实机画面，钻机将铜矿送往仓库，侧栏统计在途和库存](docs/production-line.png)
+
 ## 地图与施工演示 · Breakwater
 
-在 Windows 上双击 [launch-builder.cmd](launch-builder.cmd) 进入建造场景。点击右侧工具或按 1 至 4，依次选择钻机、传送带、仓库和拆除。移动到地图上可查看占地与施工条件，左键单击或拖动，右键取消。需含 PLAN-004 的 AGE 播放器，见[准备与验证](docs/designs/builder-hud.md)。当前只结算建造与拆除，设施暂不生产或运输。
+在 Windows 上双击 [launch-builder.cmd](launch-builder.cmd) 进入建造场景。点击右侧工具或按 1 至 4，依次选择钻机、传送带、仓库和拆除。移动到地图上可查看占地与施工条件，左键单击或拖动，右键取消。需含 PLAN-004 的 AGE 播放器，见[准备与验证](docs/designs/builder-hud.md)。这个独立的建造样例只结算建造和拆除。
 
 ![AGE 实机画面，沿岩石铺设传送带，侧栏显示 7 格中有 5 格可建](docs/builder-mixed.png)
 

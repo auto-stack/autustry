@@ -1,0 +1,712 @@
+diff --git a/crates/autographics-auto-driver/src/window2d/builder.rs b/crates/autographics-auto-driver/src/window2d/builder.rs
+index ff4c0c6ee1711ecc3222fab22f69e59edc8edca0..7b3f9ed90b464fdf6cdc296c1acd659ddca44b94 100644
+--- a/crates/autographics-auto-driver/src/window2d/builder.rs
++++ b/crates/autographics-auto-driver/src/window2d/builder.rs
+@@ -12,6 +12,14 @@ use std::collections::BTreeSet;
+ pub struct BuilderConfig {
+     pub tools: Vec<BuilderTool>,
+     pub remove_command: String,
++    #[serde(default)]
++    pub production: Option<ProductionConfig>,
++}
++
++#[derive(Clone, Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct ProductionConfig {
++    pub cargo_rect: [u32; 4],
+ }
+ 
+ #[derive(Clone, Debug, Deserialize)]
+@@ -52,6 +60,78 @@ pub struct BuilderHud {
+     pub total: usize,
+     pub atlas: String,
+     pub previews: Vec<Candidate>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub production: Option<ProductionView>,
++}
++
++#[derive(Clone, Debug, Serialize)]
++pub struct ProductionNode {
++    pub anchor: [i32; 2],
++    pub kind: i32,
++    pub direction: usize,
++    pub entry: usize,
++    pub cargo: i32,
++    pub blocked: i32,
++}
++
++#[derive(Clone, Debug, Serialize)]
++pub struct ProductionView {
++    pub nodes: Vec<ProductionNode>,
++    pub cargo_rect: [u32; 4],
++    pub direction: usize,
++    pub phase: i32,
++    pub mined: i32,
++    pub transit: i32,
++    pub stored: i32,
++    pub capacity: i32,
++    pub depot_size: i32,
++    pub shipped: i32,
++    pub recovered: i32,
++    pub paused: bool,
++}
++
++impl ProductionView {
++    fn read(state: &State, paused: bool, spec: &ProductionConfig) -> Result<Self, String> {
++        let get = |key: &str| state.get(key).copied().unwrap_or(0);
++        let required = |key: &str, max: i32| {
++            state
++                .get(key)
++                .copied()
++                .filter(|n| (0..=max).contains(n))
++                .ok_or_else(|| format!("invalid production field {key}"))
++        };
++        let mut nodes = Vec::new();
++        for i in 0..required("count", 65536)? {
++            let key = required(&format!("site/{i}"), 65535)?;
++            let kind = required(&format!("kind/{key}"), 3)?;
++            let dir = |field: &str| get(&format!("{field}/{key}")).rem_euclid(4) as usize;
++            if kind == 0 {
++                return Err(format!("production site {i} has no facility"));
++            }
++            nodes.push(ProductionNode {
++                anchor: [key % 256 - 128, key / 256 - 128],
++                kind,
++                direction: dir("dir"),
++                entry: dir("entry"),
++                cargo: get(&format!("cargo/{key}")),
++                blocked: get(&format!("blocked/{key}")),
++            });
++        }
++        Ok(Self {
++            nodes,
++            cargo_rect: spec.cargo_rect,
++            paused,
++            direction: required("direction", 3)? as usize,
++            phase: required("phase", 11)?,
++            mined: required("mined", i32::MAX)?,
++            transit: required("transit", i32::MAX)?,
++            stored: required("stored", i32::MAX)?,
++            capacity: required("capacity", i32::MAX)?,
++            depot_size: required("depot_size", i32::MAX)?.max(1),
++            shipped: required("shipped", i32::MAX)?,
++            recovered: required("recovered", i32::MAX)?,
++        })
++    }
+ }
+ 
+ pub(super) struct Builder {
+@@ -111,6 +191,23 @@ impl Builder {
+                 alloy: value(&format!("alloy_cost/{id}"))?,
+             });
+         }
++        if let Some(prod) = &spec.production {
++            if value("depot_size")? == 0 {
++                return Err("production requires a positive depot_size".into());
++            }
++            ProductionView::read(initial, false, prod)?;
++            if !["turn", "ship"]
++                .iter()
++                .all(|k| actions.iter().any(|s| s == k))
++                || cards[1].size != 1
++                || cards[0].size != 2
++                || cards[2].size != 2
++            {
++                return Err(
++                    "production needs turn and ship commands and drill, belt, depot tools".into(),
++                );
++            }
++        }
+         Ok(Self {
+             cards,
+             selected: 0,
+@@ -259,6 +356,27 @@ impl Window2dSession {
+             return Ok(None);
+         }
+         let previews = f.candidates(true)?;
++        let production = if let Some(spec) = f
++            .cfg
++            .world_input
++            .as_ref()
++            .and_then(|w| w.builder.as_ref())
++            .and_then(|b| b.production.as_ref())
++        {
++            let mut view = ProductionView::read(&f.state, f.schedule.paused, spec)?;
++            // Match the next placement even if a turn was just queued while paused.
++            if let Some(q) = f
++                .schedule
++                .pending
++                .get(&f.schedule.clock.tick().saturating_add(1))
++            {
++                let turns = q.iter().filter(|e| e.payload.action == "turn").count();
++                view.direction = (view.direction + turns) % 4;
++            }
++            Some(view)
++        } else {
++            None
++        };
+         let world = f.world.as_ref().unwrap();
+         let b = world.builder.as_ref().unwrap();
+         let valid = previews.iter().filter(|item| item.reason == 0).count();
+@@ -287,6 +405,7 @@ impl Window2dSession {
+             total: previews.len(),
+             atlas: world.config.display.as_ref().unwrap().atlas.clone(),
+             previews,
++            production,
+         }))
+     }
+ }
+diff --git a/crates/autographics-auto-driver/src/window2d/builder_hud.rs b/crates/autographics-auto-driver/src/window2d/builder_hud.rs
+index bbb1a5700ea97b4872d4cb0fa2b4f8a617e0a034..65504b9cbad2bfb9979e905f86ae4378e2ebc5eb 100644
+--- a/crates/autographics-auto-driver/src/window2d/builder_hud.rs
++++ b/crates/autographics-auto-driver/src/window2d/builder_hud.rs
+@@ -6,6 +6,10 @@ use agp::gameplay2d::{
+ };
+ use std::fmt::Display;
+ 
++#[path = "production_hud.rs"]
++mod production;
++pub(super) use production::{production_action, production_hit};
++
+ const WIDTH: f32 = 280.;
+ const AMBER: u32 = 0xffbf45;
+ const AQUA: u32 = 0x69e3da;
+@@ -150,6 +154,10 @@ impl Rail<'_> {
+         for x in [24., 32., 40.] {
+             self.block(x, 36., 5., 4., INSET);
+         }
++        if let Some(p) = &hud.production {
++            self.production(hud, p);
++            return;
++        }
+         self.text([62., 30., 198.], 24., WHITE, Left, "Construction");
+         self.block(16., 62., 248., 100., INSET);
+         self.block(140., 74., 1., 45., EDGE);
+@@ -294,6 +302,7 @@ impl Rail<'_> {
+             Some(6) => ("Not enough funds", "Remove structures for a refund."),
+             Some(7) if hud.valid > 0 => ("Empty ground", "Empty sites will be skipped."),
+             Some(7) => ("Nothing to remove", "Choose an existing structure."),
++            Some(9) => ("No ore in footprint", "Place the drill over copper."),
+             Some(8) => ("Not enough alloy", "Remove structures for a refund."),
+             _ => ("Invalid site", "Choose a different site."),
+         };
+@@ -366,6 +375,9 @@ pub(super) fn draw(
+     rail.block(0., 0., 3., height, 0x04101c);
+     rail.block(3., 0., 2., height, EDGE);
+     rail.header(hud);
++    if hud.production.is_some() {
++        return;
++    }
+     for index in 0..=hud.tools.len() {
+         rail.card(hud, index);
+     }
+diff --git a/crates/autographics-auto-driver/src/window2d/fixed.rs b/crates/autographics-auto-driver/src/window2d/fixed.rs
+index 45ded00bed301eb003c1eb2bbdb7213e4b3162e7..f9e87aa6e7c56ec647342f17ff10c1c85f384df6 100644
+--- a/crates/autographics-auto-driver/src/window2d/fixed.rs
++++ b/crates/autographics-auto-driver/src/window2d/fixed.rs
+@@ -10,7 +10,7 @@ use std::{
+ 
+ #[path = "builder.rs"]
+ mod builder;
+-pub use builder::{BuilderConfig, BuilderHud, BuilderTool};
++pub use builder::{BuilderConfig, BuilderHud, BuilderTool, ProductionView};
+ 
+ #[path = "world_input.rs"]
+ mod world_input;
+diff --git a/crates/autographics-auto-driver/src/window2d/production_hud.rs b/crates/autographics-auto-driver/src/window2d/production_hud.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..801165896bc801debcfd9ce3f854ae7222f18286
+--- /dev/null
++++ b/crates/autographics-auto-driver/src/window2d/production_hud.rs
+@@ -0,0 +1,263 @@
++//! Keep the production controls and their physical hit targets on the same grid.
++use super::super::fixed::ProductionView;
++use super::*;
++
++const PAUSE: [f32; 4] = [226., 11., 38., 34.];
++const DISPATCH: [f32; 4] = [16., 232., 248., 37.];
++const ROTATE: [f32; 4] = [16., 281., 248., 39.];
++
++fn tool(i: usize) -> [f32; 4] {
++    [16., 332. + 57. * i as f32, 248., 51.]
++}
++
++fn contains(layout: &Layout, px: [f32; 2], [x, y, w, h]: [f32; 4]) -> bool {
++    let [l, t, w, h] = layout.rect(x, y, w, h);
++    (l..l + w).contains(&px[0]) && (t..t + h).contains(&px[1])
++}
++
++pub(in crate::window2d) fn production_hit(viewport: [u32; 2], px: [f32; 2]) -> Option<usize> {
++    let layout = Layout::new(viewport);
++    (0..4).find(|&i| contains(&layout, px, tool(i)))
++}
++
++pub(in crate::window2d) fn production_action(
++    viewport: [u32; 2],
++    px: [f32; 2],
++    paused: bool,
++) -> Option<&'static str> {
++    let layout = Layout::new(viewport);
++    [
++        (PAUSE, if paused { "resume" } else { "pause" }),
++        (DISPATCH, "ship"),
++        (ROTATE, "turn"),
++    ]
++    .into_iter()
++    .find_map(|(rect, key)| contains(&layout, px, rect).then_some(key))
++}
++
++impl Rail<'_> {
++    fn face(&mut self, [x, y, w, h]: [f32; 4], rim: u32, fill: u32) {
++        self.block(x, y, w, h, rim);
++        self.block(x + 1., y + 1., w - 2., h - 2., fill);
++    }
++
++    fn compact_tool(&mut self, hud: &BuilderHud, i: usize, dir: usize) {
++        let [x, y, w, h] = tool(i);
++        let active = hud.selected == i;
++        let hovered = hud.hovered == Some(i);
++        let accent = if i == 3 { CORAL } else { AMBER };
++        let rim = if active {
++            accent
++        } else if hovered {
++            AQUA
++        } else {
++            EDGE
++        };
++        let fill = match (active, hovered, i) {
++            (true, _, 3) => 0x472a2f,
++            (true, _, _) => 0x392e20,
++            (_, true, _) => 0x1b4354,
++            _ => 0x142c40,
++        };
++        self.face([x, y, w, h], rim, fill);
++        if active {
++            self.block(x, y, 4., h, accent);
++        }
++        self.block(25., y + 5., 41., 41., INSET);
++        let title = if active { accent } else { WHITE };
++        if let Some(card) = hud.tools.get(i) {
++            let mut rect = card.rect;
++            if i == 1 {
++                rect[0] += rect[2] * dir as u32;
++            }
++            self.sprites.push(UiSpriteDraw {
++                node_id: "__builder_hud".into(),
++                atlas: hud.atlas.clone(),
++                rect,
++                dst_px: self.layout.rect(26., y + 6., 39., 39.),
++                color: [1.; 4],
++                clip_rect: None,
++            });
++            self.text([77., y + 15., 110.], 18., title, Left, &card.label);
++            self.coin(77., y + 28.);
++            self.ingot(129., y + 28.);
++            self.text(
++                [97., y + 36., 30.],
++                14.,
++                if card.funds > hud.funds { CORAL } else { AMBER },
++                Left,
++                card.funds,
++            );
++            self.text(
++                [150., y + 36., 31.],
++                14.,
++                if card.alloy > hud.alloy { CORAL } else { AQUA },
++                Left,
++                card.alloy,
++            );
++            self.text(
++                [171., y + 26., 44.],
++                14.,
++                LABEL,
++                Right,
++                format!("{0}×{0}", card.size),
++            );
++        } else {
++            self.hammer(24., y + 4.);
++            self.text([77., y + 15., 143.], 18., title, Left, "Remove");
++            self.text([77., y + 36., 143.], 14., LABEL, Left, "Full refund");
++        }
++        self.block(227., y + 13., 25., 25., if active { accent } else { EDGE });
++        self.text(
++            [227., y + 26., 25.],
++            15.,
++            if active { INSET } else { WHITE },
++            Center,
++            i + 1,
++        );
++    }
++
++    pub(super) fn production(&mut self, hud: &BuilderHud, p: &ProductionView) {
++        self.text([60., 28., 158.], 22., WHITE, Left, "Production");
++        self.face(PAUSE, if p.paused { AMBER } else { EDGE }, 0x193345);
++        if p.paused {
++            for i in 0..6 {
++                let d = i as f32;
++                self.block(240. + d * 2., 20. + d, 2., 16. - d * 2., AMBER);
++            }
++        } else {
++            for x in [239., 247.] {
++                self.block(x, 21., 4., 14., AQUA);
++            }
++        }
++        self.block(16., 55., 248., 36., INSET);
++        self.coin(26., 65.);
++        self.ingot(154., 65.);
++        self.text([52., 73., 85.], 19., AMBER, Left, hud.funds);
++        self.text([179., 73., 76.], 19., AQUA, Left, hud.alloy);
++        self.block(139., 62., 1., 22., EDGE);
++        self.text([18., 113., 110.], 14., LABEL, Left, "COPPER ORE");
++        let full = p.capacity > 0 && p.stored >= p.capacity;
++        let color = if full { AMBER } else { AQUA };
++        self.text(
++            [126., 113., 136.],
++            18.,
++            color,
++            Right,
++            format!("{} / {}", p.stored, p.capacity),
++        );
++        self.block(18., 132., 244., 8., EDGE);
++        if p.capacity > 0 {
++            self.block(
++                18.,
++                132.,
++                244. * (p.stored as f32 / p.capacity as f32).min(1.),
++                8.,
++                color,
++            );
++        }
++        for (x, y, label, value) in [
++            (18., 163., "Mined", p.mined),
++            (145., 163., "Moving", p.transit),
++            (18., 195., "Shipped", p.shipped),
++            (145., 195., "Salvage", p.recovered),
++        ] {
++            self.text([x, y, 77.], 14., LABEL, Left, label);
++            self.text([x + 68., y, 49.], 16., WHITE, Right, value);
++        }
++        let enabled = p.stored > 0;
++        self.face(
++            DISPATCH,
++            if enabled { AQUA } else { EDGE },
++            if enabled { 0x17504f } else { 0x142c40 },
++        );
++        self.text(
++            [30., 250., 170.],
++            16.,
++            if enabled { AQUA } else { LABEL },
++            Left,
++            format!("Ship ore  +{}", p.stored),
++        );
++        self.block(227., 239., 25., 23., if enabled { AQUA } else { EDGE });
++        self.text(
++            [227., 251., 25.],
++            15.,
++            if enabled { INSET } else { WHITE },
++            Center,
++            "F",
++        );
++        self.face(ROTATE, EDGE, 0x142c40);
++        self.text([30., 301., 93.], 15., LABEL, Left, "Output");
++        self.text(
++            [107., 301., 110.],
++            16.,
++            WHITE,
++            Right,
++            ["East", "South", "West", "North"][p.direction],
++        );
++        self.block(227., 289., 25., 23., EDGE);
++        self.text([227., 301., 25.], 15., WHITE, Center, "Q");
++        for i in 0..4 {
++            self.compact_tool(hud, i, p.direction);
++        }
++        let y = self.layout.viewport[1] as f32 / self.layout.scale - 136.;
++        if hud.total > 0 || (hud.reason.is_some() && hud.reason != Some(0)) {
++            self.preview(hud, y);
++            return;
++        }
++        let (headline, sub, status) = if p.paused {
++            ("Paused", "N step    O resume", AMBER)
++        } else if full || p.nodes.iter().any(|n| n.blocked == 3) {
++            ("Depot full", "Ship ore to restart the line.", AMBER)
++        } else if p.nodes.iter().any(|n| n.blocked == 1) {
++            ("Line disconnected", "Check the marked outputs.", CORAL)
++        } else if p.nodes.iter().any(|n| n.blocked == 2) {
++            ("Belt backed up", "Check downstream capacity.", AMBER)
++        } else if !p.nodes.iter().any(|n| n.kind == 1) {
++            ("No drills", "Place a drill on copper.", LABEL)
++        } else {
++            ("Mining copper", "Q turns the next placement.", AQUA)
++        };
++        self.block(5., y, 275., 136., INSET);
++        self.block(5., y, 275., 1., EDGE);
++        self.block(20., y + 20., 9., 9., status);
++        self.text([39., y + 24., 173.], 13., LABEL, Left, "LINE STATUS");
++        self.text([20., y + 54., 240.], 19., status, Left, headline);
++        self.text([20., y + 80., 244.], 14., WHITE, Left, sub);
++        self.text(
++            [20., y + 112., 240.],
++            13.,
++            LABEL,
++            Left,
++            format!("{} structures      R  reset", hud.count),
++        );
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn construction_and_logistics_buttons_use_disjoint_physical_pixels() {
++        for v in [[1024, 704], [1280, 880], [1300, 630]] {
++            let layout = Layout::new(v);
++            for i in 0..4 {
++                let [x, y, w, h] = tool(i);
++                let [l, t, w, h] = layout.rect(x, y, w, h);
++                assert_eq!(production_hit(v, [l + w / 2., t + h / 2.]), Some(i));
++                assert_eq!(production_hit(v, [l + w, t]), None);
++                assert_eq!(production_action(v, [l, t], false), None);
++            }
++            for (rect, action) in [(PAUSE, "pause"), (DISPATCH, "ship"), (ROTATE, "turn")] {
++                let [x, y, w, h] = rect;
++                let [l, t, _, _] = layout.rect(x, y, w, h);
++                assert_eq!(production_action(v, [l, t], false), Some(action));
++                assert_eq!(production_hit(v, [l, t]), None);
++            }
++        }
++        assert_eq!(
++            production_action([1024, 704], [990., 27.], true),
++            Some("resume")
++        );
++    }
++}
+diff --git a/crates/autographics-auto-driver/src/window2d/world_display.rs b/crates/autographics-auto-driver/src/window2d/world_display.rs
+index 146d254254a1f7a55be80fff5824363020ee8213..d78f69dcbb9719dc088f324ef66cb3796d50ddac 100644
+--- a/crates/autographics-auto-driver/src/window2d/world_display.rs
++++ b/crates/autographics-auto-driver/src/window2d/world_display.rs
+@@ -5,6 +5,15 @@ use super::{frame_uv, BuilderHud, Polygon2d, TileMapV2Entity, TileMapV2Renderer,
+ use serde::Deserialize;
+ use std::ops::Bound::{Included, Unbounded};
+ 
++const FLOW: [[f32; 2]; 4] = [[1., 0.], [0., 1.], [-1., 0.], [0., -1.]];
++
++// A held item stops at the belt centre. Turns travel along both half-cells
++// instead of cutting diagonally across the corner of an adjacent tile.
++fn belt_offset(phase: i32, entry: usize, direction: usize, stopped: bool) -> [f32; 2] {
++    let step = if stopped { 0 } else { phase - 6 };
++    FLOW[if step < 0 { entry } else { direction }].map(|d| d * step as f32 / 12.)
++}
++
+ #[derive(Clone, Debug, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub struct WorldDisplayConfig {
+@@ -76,6 +85,55 @@ impl Window2dSession {
+             });
+         };
+ 
++        if let Some((hud, prod)) = hud.and_then(|h| h.production.as_ref().map(|p| (h, p))) {
++            for node in &prod.nodes {
++                let card = &hud.tools[node.kind as usize - 1];
++                let mut rect = card.rect;
++                if node.kind == 2 {
++                    rect[0] += node.direction as u32 * rect[2];
++                }
++                draw(node.anchor, [card.size; 2], rect, false);
++            }
++            if let Some(tool) = hud.tools.get(hud.selected) {
++                let mut rect = tool.rect;
++                if hud.selected == 1 {
++                    rect[0] += prod.direction as u32 * rect[2];
++                }
++                for item in &hud.previews {
++                    draw(item.anchor, [item.size; 2], rect, true);
++                }
++            }
++            for node in &prod.nodes {
++                if node.cargo == 0 || node.kind == 3 {
++                    continue;
++                }
++                let [x, y] = self.map.cell_to_world(node.anchor[0], node.anchor[1], 0.);
++                let [dx, dy] = if node.kind == 1 {
++                    [0.5, 0.5]
++                } else {
++                    belt_offset(prod.phase, node.entry, node.direction, node.blocked != 0)
++                };
++                let pos = [x + dx * grid.tile_w, y + dy * grid.tile_h];
++                if pos[0] + grid.tile_w < self.cam.left
++                    || pos[0] - grid.tile_w > self.cam.left + self.cam.width
++                    || pos[1] + grid.tile_h < self.cam.top
++                    || pos[1] - grid.tile_h > self.cam.top + self.cam.height
++                {
++                    continue;
++                }
++                entities.push(TileMapV2Entity {
++                    atlas: display.atlas.clone(),
++                    rect: prod.cargo_rect,
++                    world_pos: pos,
++                    size: [grid.tile_w * 1.10, grid.tile_h * 1.10],
++                    foot_y: f32::MAX / 2.,
++                    flip_x: false,
++                    color: [1.; 4],
++                });
++            }
++            return Ok(entities);
++        }
++
+         // Seek directly to the occupancy keys. Every cell carries its anchor's
+         // one-based token, so only the matching anchor emits a sprite.
+         let prefix = display.owner_prefix.as_str();
+@@ -123,6 +181,95 @@ impl Window2dSession {
+         let grid = self.map.projection();
+         let sx = w / self.cam.width;
+         let sy = h / self.cam.height;
++        if let Some(p) = &hud.production {
++            let unit = grid.tile_w * sx;
++            let mut poly = |points: Vec<[f32; 2]>, fill_color| {
++                polys.push(Polygon2d {
++                    points,
++                    fill_color,
++                    outline_color: [0.; 4],
++                    outline_width: 0.,
++                })
++            };
++            let dark = [0.003, 0.012, 0.026, 0.96];
++            let mint = [0.08, 0.91, 0.72, 1.];
++            let yellow = [1., 0.59, 0.06, 1.];
++            let red = [1., 0.12, 0.04, 1.];
++            for (cell, kind, dir, cargo, blocked) in p
++                .nodes
++                .iter()
++                .map(|n| (n.anchor, n.kind, n.direction, n.cargo, n.blocked))
++                .chain(
++                    hud.previews
++                        .iter()
++                        .filter(|_| hud.selected == 0)
++                        .map(|n| (n.anchor, 1, p.direction, 0, 0)),
++                )
++            {
++                let [x, y] = self.map.cell_to_world(cell[0], cell[1], 0.);
++                let l = (x - grid.tile_w * 0.5 - self.cam.left) * sx;
++                let t = (y - grid.tile_h * 0.5 - self.cam.top) * sy;
++                if l > w || t > h || l + 2.0 * unit < 0. || t + 2.0 * unit < 0. {
++                    continue;
++                }
++                let side = if kind == 2 { 1. } else { 2. };
++                let cx = l + side * unit * 0.5;
++                let cy = t + side * unit * 0.5;
++                if kind == 1 {
++                    // Arrow is aligned to the actual output port, not the centre of the edge.
++                    let [dx, dy] = FLOW[dir];
++                    let a = cx + unit * (0.9 * dx - 0.5 * dy);
++                    let b = cy + unit * (0.9 * dy + 0.5 * dx);
++                    for (scale, color) in [(0.26, dark), (0.16, mint)] {
++                        let s = scale * unit;
++                        poly(
++                            vec![
++                                [a + s * dx, b + s * dy],
++                                [a - s * (dx + dy), b + s * (dx - dy)],
++                                [a + s * (dy - dx), b - s * (dx + dy)],
++                            ],
++                            color,
++                        );
++                    }
++                }
++                let mut bar = |x: f32, y: f32, w: f32, h: f32, color| {
++                    if w > 0. {
++                        poly(vec![[x, y], [x + w, y], [x + w, y + h], [x, y + h]], color)
++                    }
++                };
++                if kind == 3 {
++                    let fill = (cargo as f32 / p.depot_size as f32).clamp(0., 1.);
++                    bar(
++                        l + unit * 0.1,
++                        t + unit * 1.72,
++                        unit * 1.8,
++                        unit * 0.26,
++                        dark,
++                    );
++                    bar(
++                        l + unit * 0.16,
++                        t + unit * 1.78,
++                        unit * 1.68 * fill,
++                        unit * 0.14,
++                        if fill == 1. { yellow } else { mint },
++                    );
++                }
++                if blocked != 0 {
++                    let s = (unit * 0.56).clamp(9., 32.);
++                    let top = t - s * 0.55;
++                    bar(cx - s * 0.55, top - s * 0.05, s * 1.1, s * 1.1, dark);
++                    bar(
++                        cx - s * 0.44,
++                        top + s * 0.06,
++                        s * 0.88,
++                        s * 0.88,
++                        if blocked == 1 { red } else { yellow },
++                    );
++                    bar(cx - s * 0.07, top + s * 0.19, s * 0.14, s * 0.38, dark);
++                    bar(cx - s * 0.07, top + s * 0.68, s * 0.14, s * 0.14, dark);
++                }
++            }
++        }
+         for item in &hud.previews {
+             let [x, y] = self.map.cell_to_world(item.anchor[0], item.anchor[1], 0.);
+             let left = (x - grid.tile_w * 0.5 - self.cam.left) * sx;
+diff --git a/crates/autographics-auto-driver/src/window2d/world_input.rs b/crates/autographics-auto-driver/src/window2d/world_input.rs
+index 5070aaed0e11f703a8bdd47589d359fb56825c49..3c4cb53657168463e5802912a2b1362448d653ed 100644
+--- a/crates/autographics-auto-driver/src/window2d/world_input.rs
++++ b/crates/autographics-auto-driver/src/window2d/world_input.rs
+@@ -310,6 +310,24 @@ impl Window2dSession {
+                 .builder
+                 .iter()
+                 .flat_map(|b| b.cards.iter().map(|c| c.rect));
++            if let Some(prod) = world
++                .config
++                .builder
++                .as_ref()
++                .and_then(|spec| spec.production.as_ref())
++            {
++                let [x, y, w, h] = world.builder.as_ref().unwrap().cards[1].rect;
++                let strip = [
++                    x,
++                    y,
++                    w.checked_mul(4).ok_or("production belt atlas overflow")?,
++                    h,
++                ];
++                for rect in [strip, prod.cargo_rect] {
++                    frame_uv(rect, image.width, image.height, false)
++                        .map_err(|e| format!("production atlas: {e}"))?;
++                }
++            }
+             for rect in [display.built_rect, display.preview_rect]
+                 .into_iter()
+                 .chain(tools)
+@@ -453,9 +471,25 @@ impl Window2dSession {
+         if let Some(b) = &mut world.builder {
+             b.hovered = None;
+             if rail {
+-                let button = builder_hud::hit(self.viewport, px, b.cards.len());
++                let production = world
++                    .config
++                    .builder
++                    .as_ref()
++                    .is_some_and(|c| c.production.is_some());
++                let button = if production {
++                    builder_hud::production_hit(self.viewport, px)
++                } else {
++                    builder_hud::hit(self.viewport, px, b.cards.len())
++                };
+                 world.cancel(false);
+                 if matches!(event, LeftDown) {
++                    if production {
++                        if let Some(action) =
++                            builder_hud::production_action(self.viewport, px, f.schedule.paused)
++                        {
++                            return f.local(action);
++                        }
++                    }
+                     if let Some(index) = button {
+                         world.select_tool(index);
+                     }
