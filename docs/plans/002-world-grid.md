@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-002
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: world-grid
 author: [codex]
 created_at: 2026-12-27
 updated_at: 2026-12-27
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 6
 depends_on: [PLAN-001]
 affects: [autustry]
@@ -74,7 +74,7 @@ SD-01 · `docs/designs/age-2d-rts.md` §4 现有世界规则仅为设计，补�
 - [x] T-02 work · 依赖 T-01。实现 Auto 查询、预览、取消及 V02 / AC-02。
 - [x] T-03 work · 依赖 T-02。建拆事务、同步冲突、拒绝恢复及 V03 / AC-02。
 - [x] T-04 work · 依赖 T-03。隔离包、录制、反例、旧探针、SD-01 文档及 V04 / AC-03。
-- [ ] T-05 review · 依赖 T-04。独立复审 AC-01 至 AC-04。
+- [x] T-05 review · 依赖 T-04。独立复审 AC-01 至 AC-04。
 - [ ] T-06 merge · 依赖 T-05。合入、报告、归档和受保护清理。AC-04。
 
 ## 9. 复审记录
@@ -113,6 +113,10 @@ SD-01 · `docs/designs/age-2d-rts.md` §4 现有世界规则仅为设计，补�
 | verify_world.py | 3.5755137 | 9/9 通过，外层 3.6955026 秒。 |
 
 另跑 `python -B tools/verify_fixed.py --player <window> --case v02 --case v04 --case v06` 14/14，3.6627101 秒，外层 3.8347415 秒，证据 `fixed-step-72gd5pju`。同入口 `--pack --studio <studio> --case v07` 6/6，另复跑 v02.bulk，打包 0.3599323 秒计入总计 6.2418175 秒，外层 6.381911 秒，证据 `fixed-step-hfy1n2yr`。未改旧断言。51 个相对链接与锚点核查 0.0060622 秒，git diff --check、rustfmt --check 通过。未运行窗口 V08、WindRest Haven 或全引擎回归。
+
+### 最终复审
+
+2026-12-27 · stage: review · PLAN-002 r1 · review_scope: final · outcome: pass · next: merge。T-05 完成。[本地复审记录](file:///D:/autostack/.wt/autustry-002/autustry/docs/reviews/002-world-grid.md)由独立复审者 `world_final` 写入实施分支，亦可用 `git show 84596d5:docs/reviews/002-world-grid.md` 查看。被审提交 `ae409706da0d70da84139cb570acf17b731728c6`，其后 `84596d548064a756289c00cdbfb058885ec8ff55` 仅新增复审文档。AC-01 至 AC-03、SD-01 及 AC-04 复审部分通过。独立复算 47 个正常步和 1 个故障步，未另行构建。T-06 仍需合入、发布报告、将复审链接改为仓内相对路径、归档及清理。此时实现仍在实施分支。
 
 ## 10. 待澄清事项
 
