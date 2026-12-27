@@ -1,6 +1,6 @@
 # Breakwater · 地图交互演示
 
-[PLAN-003](../plans/003-world-camera.md) · [世界坐标与占地](age-2d-rts.md#世界网格与施工命令) · [可运行场景生成器](../../tools/prepare_camera.py)
+[PLAN-003](../plans/archived/003-world-camera.md) · [世界坐标与占地](age-2d-rts.md#世界网格与施工命令) · [可运行场景生成器](../../tools/prepare_camera.py)
 
 在 20×20 的海岸平台上建造设施。场景使用本仓既有的像素图集，启动时显示 16×16 格。初始预算 100，每座设施占 2×2 格，消耗 5。可以在平台或矿脉上建造，岩石和水面会拒绝施工。
 
@@ -22,7 +22,7 @@ Windows 桌面双击 [launch-camera.cmd](../../launch-camera.cmd)。第一次运
 
 ## 从源码准备
 
-引擎基线为含 [fixed_v1](fixed-step-replay.md) 的 auto-ui `4f4f61818`，配套 auto-lang `65a33ebc6a`。可直接使用已实现 PLAN-003 的引擎分支。若从上述干净基线构建，可先在其根目录执行 `git apply --check <补丁路径>`，再执行 `git apply <补丁路径>`，使用[驱动补丁](../../engine/age-2d-world-input.patch)。同级目录需要 auto-lang。驱动目录的 Cargo 配置设置了 Windows 栈大小。
+引擎基线为含 [fixed_v1](fixed-step-replay.md) 的 auto-ui `4f4f61818`，配套 auto-lang `65a33ebc6a`。已合入 auto-ui 本地 master `70454d075` 和远端 master `33f6b8636`，见[交付报告](../reports/003-world-camera.md)。已包含 world_input 的源码无需重复打补丁。若从上述干净基线构建，可先在其根目录执行 `git apply --check <补丁路径>`，再执行 `git apply <补丁路径>`，使用[驱动补丁](../../engine/age-2d-world-input.patch)。同级目录需要 auto-lang。驱动目录的 Cargo 配置设置了 Windows 栈大小。
 
 ```powershell
 # 在 Autustry 根目录运行。已有工具时跳过构建。

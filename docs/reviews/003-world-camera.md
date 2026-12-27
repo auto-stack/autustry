@@ -6,7 +6,7 @@
 
 ## 复审基线
 
-[共享计划](../plans/003-world-camera.md)以主检出 `88f6d4d0b4866aae4e3ca3e5cfa91fe72111ee50` 的 §9 为交接。与立项提交比对，§1–8 仅 T-01 至 T-04 勾选变化。立项文件 SHA-256 为 `92cbefc0e4285d7103573a604823820c9e3048d4c7fefdf0d706b334c8b9be58`。沿用 [PLAN-002](../plans/archived/002-world-grid.md) 的占地协议。
+[共享计划](../plans/archived/003-world-camera.md)以主检出 `88f6d4d0b4866aae4e3ca3e5cfa91fe72111ee50` 的 §9 为交接。与立项提交比对，§1–8 仅 T-01 至 T-04 勾选变化。立项文件 SHA-256 为 `92cbefc0e4285d7103573a604823820c9e3048d4c7fefdf0d706b334c8b9be58`。沿用 [PLAN-002](../plans/archived/002-world-grid.md) 的占地协议。
 
 两棵实施树位于 `D:/autostack/.wt/autustry-003/`，分支均为 `plan-003-world-camera`。开始和写结论前核实分支、共同祖先、提交与干净状态。后续复审提交只增加本文。
 

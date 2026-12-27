@@ -1,7 +1,7 @@
 ---
 plan_id: PLAN-003
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: world-camera
 author: [codex]
 created_at: 2026-12-27
@@ -20,7 +20,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按本轮指令启动[路线 S2](../roadmaps/autustry.md#s2) 的 E04、E05 与 E09 输入隔离。延续 [PLAN-002](archived/002-world-grid.md) 的世界坐标与建拆规则。
+按本轮指令启动[路线 S2](../../roadmaps/autustry.md#s2) 的 E04、E05 与 E09 输入隔离。延续 [PLAN-002](002-world-grid.md) 的世界坐标与建拆规则。
 
 ## 1. 目标
 
@@ -36,7 +36,7 @@ Windows x64，winit、Rust、AGE TileMapV2、Auto Script3，Python 标准库验�
 
 ## 4. 需求分析与背景调查
 
-- 基线 Autustry `7ba07c2`，[设计 §3–4](../designs/age-2d-rts.md)。[旧探针](../../tools/verify_world.py)依赖五文件目录和完整初值。采用独立可选场景，保留原始探针。
+- 基线 Autustry `7ba07c2`，[设计 §3–4](../../designs/age-2d-rts.md)。[旧探针](../../../tools/verify_world.py)依赖五文件目录和完整初值。采用独立可选场景，保留原始探针。
 - auto-ui 本地 `4f4f61818` 含 PLAN-001。bin/age-2d-window.rs 的固定步鼠标仅触发 UI，window2d/mod.rs 的 clicked_tile 以物理视口映射世界，UI 留黑只作裁剪，fixed.rs 只把按键或按钮转入本地队列。旧滚轮、背包和手柄输入需保持。
 - age-examples `c9a64b7`、auto-lang `65a33ebc6a`。开发中的窗口、角色渲染与样例在独立副本叠加核对。此次授权实施和验证，不直接改写这些主检出。工作树在 `D:/autostack/.wt/autustry-003/{autustry,auto-ui}`，分支均为 `plan-003-world-camera`。证据目录 `D:/autostack/plan-artifacts/plan-003/autustry-camera/`。
 
@@ -155,6 +155,10 @@ AC-03 通过。基线是 PLAN-001 手柄修复时的兼容集，age-examples `c9
 2026-12-27 · stage: review · PLAN-003 r1 · review_scope: final · outcome: pass · next: merge。独立复审者 `camera_final` 按交接提交 `88f6d4d` 核查了 Autustry `f65b958` 和 auto-ui `70454d075`。AC-01 至 AC-03、AC-04 复审部分和 SD-01 通过。复审者独立核算了录制、逐步状态、截图、PCK、修复前后反例和两轮兼容集，未重新构建。T-05 完成。正式复审记录在实施分支的文档提交 `61af505a35e52d7b6f565879432ac4799264da59`，可用 `git show 61af505:docs/reviews/003-world-camera.md` 查看。T-06 尚未执行，后续合入时补仓内相对链接、归档、发布报告并清理。
 
 额外体力对照在 wind-live/compatibility.md。独立的 restore-combat-stamina.patch（SHA-256 `3e61f6146337d12452865d9fb8e2911c6e67f1e3b847012140d7804d0f7cfbcd`）仅在隔离目录试验，保留新版法力机制。原交易和战斗 HUD 专项均通过，前者日志跨度约 296 秒，后者外层 187.9819 秒。原在研版、叠加 PLAN-003 版、再恢复体力的版本各自目录及包的 9 张图和除播放器身份外的 19 个字段均相同。补丁未合入任一仓库，未改变本计划的受审提交或原始兼容性结论。
+
+### 合入与归档
+
+2026-12-27 · stage: merge · PLAN-003 r1。按用户授权合入两个主分支。prepared、landed、canonical_verified 完成，Autustry 快进到 `2197db2`，auto-ui 本地 master 快进到 `70454d075`，远端 master 为 `33f6b8636`。受审版本和交付版本内容等价，见[复审](../../reviews/003-world-camera.md)和[交付报告](../../reports/003-world-camera.md)。T-06 待归档核查与工作树清理。
 
 ## 10. 待澄清事项
 
