@@ -1,6 +1,6 @@
 # Breakwater · 建造与资源面板
 
-[PLAN-004](../plans/004-builder-hud.md) · [生成场景](../../tools/prepare_builder.py) · [施工脚本](../../src/builder.at) · [相机与拖建](world-camera.md)
+[PLAN-004](../plans/archived/004-builder-hud.md) · [生成场景](../../tools/prepare_builder.py) · [施工脚本](../../src/builder.at) · [相机与拖建](world-camera.md)
 
 在 Windows 上运行 [launch-builder.cmd](../../launch-builder.cmd)。右侧面板显示已结算的资金、合金和设施总数。开局有 100 资金和 24 合金。点击工具或按数字键切换，移动指针预览，左键单击或拖动施工。可以在平台和矿脉上建造。钻机、传送带和仓库只用于建设与资源结算，暂不采矿、运输或存货。
 

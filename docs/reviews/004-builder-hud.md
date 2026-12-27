@@ -6,7 +6,7 @@
 
 ## 契约与基线
 
-[共享计划](../plans/004-builder-hud.md)的批准提交为 `7b54d2eac69ca6591e24ec7c80e259123927de5e`，文件 SHA-256 为 `c9068d5b7de8a1520d611f970f8a34a34335f458f16b78a34901aa04b2d2857b`。主检出交接提交为 `2e305b2ead4d8d7d05c8a4c157f9d0b3f88c1544`。比对 §1–8，只有 T-01 至 T-04 的勾选变化。依赖 [PLAN-003](../plans/archived/003-world-camera.md)。
+[共享计划](../plans/archived/004-builder-hud.md)的批准提交为 `7b54d2eac69ca6591e24ec7c80e259123927de5e`，文件 SHA-256 为 `c9068d5b7de8a1520d611f970f8a34a34335f458f16b78a34901aa04b2d2857b`。主检出交接提交为 `2e305b2ead4d8d7d05c8a4c157f9d0b3f88c1544`。比对 §1–8，只有 T-01 至 T-04 的勾选变化。依赖 [PLAN-003](../plans/archived/003-world-camera.md)。
 
 实施根为 `D:/autostack/.wt/autustry-004/`，分支均为 `plan-004-builder-hud`。已核实工作树归属、祖先关系和提交，开始与记录结论前均无未提交改动。本复审文档另行提交，不改变下列 reviewed_commit。
 

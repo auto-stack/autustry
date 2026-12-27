@@ -1,11 +1,11 @@
 ---
 plan_id: PLAN-004
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: builder-hud
 author: [codex]
 created_at: 2026-12-27
-updated_at: 2026-12-27
+updated_at: 2026-12-28
 plan_revision: 1
 current_step: 5
 total_steps: 6
@@ -20,7 +20,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按用户授权执行[路线 S2](../roadmaps/autustry.md#s2) 的建造界面与施工反馈，依赖[相机与拖建](archived/003-world-camera.md)。本轮实施和验证。合入本计划另行处理。
+按用户授权执行[路线 S2](../../roadmaps/autustry.md#s2) 的建造界面与施工反馈，依赖[相机与拖建](003-world-camera.md)。本轮实施和验证。合入本计划另行处理。
 
 ## 1. 目标
 
@@ -36,7 +36,7 @@ Auto Script3、AGE TileMapV2、Rust、winit、Python。沿用现有原创图集�
 
 ## 4. 需求分析与背景调查
 
-- [设计 E04、E05、E09](../designs/age-2d-rts.md) 与 [PLAN-003 接口](../designs/world-camera.md)。Autustry `a611f39` 中 tools/prepare_camera.py 仅用单一 2×2 设施，src/world.at 已支持占地回查，未在窗口暴露拆除。保留旧入口和基线。
+- [设计 E04、E05、E09](../../designs/age-2d-rts.md) 与 [PLAN-003 接口](../../designs/world-camera.md)。Autustry `a611f39` 中 tools/prepare_camera.py 仅用单一 2×2 设施，src/world.at 已支持占地回查，未在窗口暴露拆除。保留旧入口和基线。
 - auto-ui 本地 `70454d075`，远端 `33f6b8636`，驱动目录一致。window2d/world_input.rs 负责指针与释放，fixed.rs 负责命令和回放，world_display.rs 和 render.rs 负责画面。仅扩展新配置。在研 WindRest HUD、剑术与角色动画仍在主检出开发，隔离验证两版样例。age-examples `c9a64b7`，auto-lang `65a33ebc6a`。
 - 两棵工作树 D:/autostack/.wt/autustry-004/{autustry,auto-ui} 在 plan-004-builder-hud。证据 D:/autostack/plan-artifacts/plan-004/autustry-hud/。沿用 PLAN-003 具名保留的测试工具与 debug 缓存。
 
@@ -138,6 +138,10 @@ SD-01 · 在实施分支更新设计 E04/E09、新样例操作、数据结构、
 ### 独立复审
 
 2026-12-27 · stage: review · PLAN-004 r1 · review_scope: final · outcome: pass · next: merge。独立复审者 `/root/builder_final` 按交接 `2e305b2` 复核 Autustry `3f1ad6b`、auto-ui `2fc5db3ce`，AC-01 至 AC-03、AC-04 复审部分及 SD-01 通过，T-05 完成。复算 38 份报告，检查实际日志与画面，未重新构建或运行产品。无阻断项。正式复审为实施树的独立文档提交 `2aa1255e4f39d805f572a6fc3e40d6619c576839`，可用 `git show 2aa1255:docs/reviews/004-builder-hud.md` 查看。实施树的 143 个相对链接与锚点检查通过。T-06 待正式合入、补仓内相对链接、发布、归档和清理。合入时一并区分 E02 中的全量 drain 消费与只读 Queue::iter()。本轮未发布本计划。
+
+### 交付
+
+2026-12-28 · stage: merge · PLAN-004 r1。prepared、landed、canonical_verified。主仓快进到 `c1c2caf`，引擎本地 `2fc5db3ce` 和远端 `6381012db`，复审代码一致。原始版本见[独立复审](../../reviews/004-builder-hud.md)，交付复验、归档与清理见[交付报告](../../reports/004-builder-hud.md)。T-06 待清理回执。
 
 ## 10. 待澄清事项
 
