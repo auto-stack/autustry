@@ -17,6 +17,8 @@ from verify_fixed_window import (WM_CLOSE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUS
                                  WM_NCACTIVATE, WM_SETFOCUS, Window, remaining)
 from verify_world import cell
 
+WM_PAINT = 0x000F
+
 
 def exercise(win, out):
     # Route messages solely to the owned child, never move the desktop pointer.
@@ -62,6 +64,13 @@ def exercise(win, out):
             win.post(WM_RBUTTONUP, LEFT, last)
         win.post(WM_LBUTTONUP, 0, last)
         win.delay(0.20 if label == "remove drill" else 0.08, label)
+
+    # A busy window may dequeue button-up and close in a single batch.
+    # The player advances its fixed clock on redraw. Queue paints between
+    # these events so removal gets a tick even with automatic paint pending.
+    for _ in range(3):
+        win.post(WM_PAINT)
+        win.delay(0.08, "present removal")
 
 
 def launch(player, project, out, deadline, replay=False):
