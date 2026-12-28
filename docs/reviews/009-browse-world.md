@@ -18,7 +18,7 @@ touched_goals: []
 
 ## 冻结对象
 
-独立复审者 Codex `/root/r9pre` 做过只读预审，未参与实现或测试脚本开发。本次按主检出 `D:/autostack/autustry` 的 [PLAN-009](../plans/009-browse-world.md) 工作回执 `5e786251ba8d4c73d18e490411f1294bea4a1777` 终审，交接状态为 `execution_done`、6/8。对比批准快照与交接版 §1 至 §8，统一任务勾选后内容一致。主检出维护者负责 §9 及进度。本文单独提交，保留被审实现的版本号。
+独立复审者 Codex `/root/r9pre` 做过只读预审，未参与实现或测试脚本开发。本次按主检出 `D:/autostack/autustry` 的 [PLAN-009](../plans/archived/009-browse-world.md) 工作回执 `5e786251ba8d4c73d18e490411f1294bea4a1777` 终审，交接状态为 `execution_done`、6/8。对比批准快照与交接版 §1 至 §8，统一任务勾选后内容一致。主检出维护者负责 §9 及进度。本文单独提交，保留被审实现的版本号。
 
 两仓均在 `D:/autostack/.wt/autustry-009/` 下，分支 `plan-009-browse-world`。版本、工作区状态和祖先关系在审前、记录结论前复核。
 

@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-009
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: browse-world
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 7
+current_step: 8
 total_steps: 8
 depends_on: [PLAN-008]
 affects: [autustry, auto-ui]
@@ -36,7 +36,7 @@ Windows x64、Auto、AGE 2D、Rust dev/test、Python 生成数据与验证、Pil
 
 ## 4. 需求分析与背景调查
 
-- [上层 G3](../roadmaps/autustry-game.md)、[游戏层设计](../designs/autustry-game.md)、[E3 与 E4](../roadmaps/age-2d-runtime.md)、[引擎层设计](../designs/age-2d-runtime.md)、[上一阶段](../reports/008-client-menu.md)。
+- [上层 G3](../../roadmaps/autustry-game.md)、[游戏层设计](../../designs/autustry-game.md)、[E3 与 E4](../../roadmaps/age-2d-runtime.md)、[引擎层设计](../../designs/age-2d-runtime.md)、[上一阶段](../../reports/008-client-menu.md)。
 - 本机 E:/github/Mindustry `40da0047`。核对 MapPlayDialog、Control.playMap 与 playSector、World、Logic、DesktopInput、Renderer、选择反馈与 MapEditor。编辑器试玩也依赖开局，战役额外引入区域进度。G3 先走普通地图。
 - Autustry `92e2c0c` 的 client/menu.at 与 client/build.py 停在预览。auto-ui 本地 `2a0200f51` 的 window2d/mod.rs 预载分区，错误会阻断启动，switch_zone 尚有交换后失败路径。world_input.rs 的镜头依赖固定模式，普通 UI 回调不能直接复用其建造命令。冻结 auto-lang `b41693a6f` 与上一计划一致。
 - 两仓主检出及并行的 WindRest 开发、PLAN-1526 均独立。主 auto-ui 的未提交内容不进入计划。冻结兼容组合、实窗补充与现场未覆盖范围分别陈述。
@@ -83,7 +83,7 @@ Windows x64、Auto、AGE 2D、Rust dev/test、Python 生成数据与验证、Pil
 - [x] T-05 work · 补齐玩家入口、损坏与兼容对照，完成 V02 至 V05。
 - [x] T-06 work · 更新 SD-01 至 SD-03、路线与操作说明，核对 V06。
 - [x] T-07 review · 独立终审 V01 至 V06。
-- [ ] T-08 merge · 后续正式合入、归档与发布。
+- [x] T-08 merge · 后续正式合入、归档与发布。
 
 ## 9. 复审记录
 
@@ -270,6 +270,16 @@ review_scope: final · outcome: pass · next: merge。独立复审人 Codex /roo
 - reviewed_commit · Autustry `24d5efb692d3a99acbf7ef145893ab65ede8d338`，auto-ui `42a3350c34177de234754bf7b2f6093d19fed013`。后继 `bdeb2903b4d312b9aeadae3e6ff32a2f20a2d7b6` 仅增加复审报告。可用 `git show bdeb290:docs/reviews/009-browse-world.md` 核对。
 - 终审约 6 分 02 秒，独立核实冻结输入、程序、原始失败、修复前后效果、图片和兼容边界。复用了工作阶段实测，无新一轮构建。原始 7 项失败及两个附加反例仍保留。兼容审计相对 §8 证据根为 `wind/wind/land/audit-final.json`，摘要 `wind/report9.json`。三代库测试每代对应 13 个变更文件，驱动直接依赖 12 个，另 1 个 ui_layout.rs 在图形库 agp 的依赖中核实。
 - 运行 `python -B reviewcheck9.py work`，检查临时合并树用时 1.0070058 秒。加入复审报告后运行 `python -B reviewcheck9.py reviewed`，临时解包准备 0.4266591、检查 0.1282641、清理 0.0033829、合计 0.5583061 秒。通过 25 篇 Markdown、233 个内部链接、13 个测试和 4 个客户端 Python 文件。合并结果相对候选仅有本计划进度差异，尚未写入主线。
+
+### 2026-12-28 · stage: merge · PLAN-009 r1
+
+prepared · 批准快照、[终审](../../reviews/009-browse-world.md)及主线交付差异已核对。六项与三项 range-diff 均等价。发布与在研副本的命令、程序输入、实际时长和未选范围见[交付报告](../../reports/009-browse-world.md)。
+
+landed · 本地 auto-ui master `2a0200f51 → 42a3350c3`，远端 master `f98e575fb → 5cec99617`，Autustry main `0069acc → ec6ba4a`。原在研逻辑与已审变更分别核实，未将共享在研内容推入远端。
+
+canonical_verified · 交付树与受审临时合并一致。游戏脚本与世界数据代码分别为 `6de21535ca94`、`5a8b700b9627`。浏览验证为 `7b18bdaf9b1c`，Java 报告为 `ec8aa76934cc`。归档前底层和游戏设计分别为 `69cee315736e`、`9cff8d89475f`，总路线为 `497fda777139`。仅同步交付状态和引用。
+
+archived · 正式合入并完成 T-08，8/8。
 
 ## 10. 待澄清事项
 

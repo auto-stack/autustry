@@ -92,7 +92,7 @@ PLAN-007 的默认 `TextureRect` 在 160×80 的控件内居中绘制 76×76 的
 
 ## E3 与 E4 的浏览基线
 
-PLAN-009 使用 auto-ui `42a3350c3`。示例见 [world.py](../../client/world.py) 和[实窗及像素验收](../../tests/client/README.md)。普通分区通过显式声明启用浏览，既有数据保持默认行为。
+[PLAN-009](../reports/009-browse-world.md) 使用 auto-ui 本地 `42a3350c3`，远端 `5cec99617`。示例见 [world.py](../../client/world.py) 和[实窗及像素验收](../../tests/client/README.md)。普通分区通过显式声明启用浏览，既有数据保持默认行为。
 
 - **相机**　分区声明 `browse_camera: true`、`camera_bounds: [left, top, right, bottom]` 和 `spawn`。要求有限且非空的范围，不能同时使用固定模式建造镜头。共用 `window2d/browse.rs` 的平移、锚定和边界计算。先按物理像素与可见区域求等比视口，每格滚轮按 1.25 倍改变缩放并限制到 0.5 至 4 倍。先保留指针处的世界位置，再按边缘约束修正。视野超过地图时让该轴居中。
 - **事件**　普通左键仍走 UI 和原有 tile_click 回调。中键拖动，滚轮先检查 UI。按钮等交互控件、模态、文本输入、拖放和黑边阻断相应的世界输入。普通装饰面板不拦截，G3 在信息区放置不可聚焦的按钮接收事件。离窗、失焦、缩放因子变化、调整尺寸及换区清理拖动。脚本的 set_viewport 和 set_stretch_mode 对浏览镜头也调用 world_resize。固定步的建造命令队列保持独立。

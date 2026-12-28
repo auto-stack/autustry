@@ -4,7 +4,7 @@
 
 ## 启动
 
-在 Autustry 根目录执行。Python 3 和 Pillow 只用于生成自有图像、校验目录和导出项目。播放器、Studio 必须事先用匹配的 auto-ui 构建，本轮验证提交 `42a3350c3` 支持 `browse_camera`、可选地图和 `try_warp_zone`。旧播放器缺少这些能力。以下路径假定并排检出，显式设置了 `CARGO_TARGET_DIR` 时改用实际的 debug 目录。
+在 Autustry 根目录执行。Python 3 和 Pillow 只用于生成自有图像、校验目录和导出项目。播放器、Studio 必须事先用匹配的 auto-ui 构建，[本轮交付](../../docs/reports/009-browse-world.md)的上游 `5cec99617` 和本地 `42a3350c3` 支持 `browse_camera`、可选地图和 `try_warp_zone`。旧播放器缺少这些能力。以下路径假定并排检出，显式设置了 `CARGO_TARGET_DIR` 时改用实际的 debug 目录。
 
 ```powershell
 $bin = '../auto-ui/crates/autographics-auto-driver/target/debug'
