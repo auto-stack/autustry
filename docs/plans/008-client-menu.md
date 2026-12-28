@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-008
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: client-menu
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 8
 depends_on: [PLAN-007]
 affects: [autustry, auto-ui]
@@ -78,7 +78,7 @@ Auto、AGE 2D、Rust debug/dev/test、Python 和 Pillow 用于声明生成、自
 - [x] T-04 work · Auto 客户端菜单、设置与选图，V01。
 - [x] T-05 work · 驱动与 WindRest 兼容套件，V04。
 - [x] T-06 work · 汇总实测、更新 SD-01、SD-02 和路线，V05。
-- [ ] T-07 review · 独立复审两个仓库及验收。
+- [x] T-07 review · 独立复审两个仓库及验收。
 - [ ] T-08 merge · 后续授权后合入、归档和发布。
 
 ## 9. 复审记录
@@ -263,6 +263,19 @@ V03 表中 legacy-commit 是旧程序反例，v03-commit 是超时尝试，reche
 - V05 · 在 Autustry 用 `git merge-tree --write-tree` 计算主计划与分支合并结果，临时导出并运行 PLAN-006 证据的 `python -B docs_check.py`，核对 20 篇 Markdown、168 条链接和 11 个 Python 文件。内部 0.0451824 秒，含导出和清理 0.5362169 秒。两仓差异检查通过。SD-01、SD-02 及两条路线均在 Autustry 更新。最终提交重新生成的 11 个文件与 PCK 构建输入逐字节一致，见 `repeat-build.json`。准备 0.0009354、生成 0.4339313、核对 0.1510060、清理 0.0018210、总计 0.5876940 秒。
 
 outcome: pass · next: review。T-01 至 T-06、AC-01 至 AC-04 已验证，AC-05 待独立终审。批准基线为 `3b75cce` §1 至 §8，冻结 Autustry `a2b0a29205b41f6ce01b97af9b656b63b387a855` 与 auto-ui `2a0200f51f32ff4cf8e21cbfd511e5a169fe686e`。不包含 T-08。
+
+### 2026-12-28 · stage: review · PLAN-008 r1 · 独立终审
+
+review_scope: final · outcome: pass · next: merge。独立复审人 Codex `/root/review8` 核对批准基线 `3b75cce`、工作交接 `1c6e79a5b3c1ca1f7220ce3fba7a4d3785e48add`，确认 AC-01 至 AC-05 通过。T-07 已完成。记录中仍保留原始失败与未覆盖范围，未交付 T-08。
+
+- reviewed_commit · Autustry `a2b0a29205b41f6ce01b97af9b656b63b387a855`，auto-ui `2a0200f51f32ff4cf8e21cbfd511e5a169fe686e`。后继提交仅增加复审文档，合入前可在 Autustry 运行 `git show dc0239b040c36c755c4da739cbccff918596fe4b:docs/reviews/008-client-menu.md`。
+- 复用工作阶段冻结证据，未再次构建或运行产品套件。七项只读核验外层依次用时 0.9814765、0.2784907、0.9126164、0.2472311、3.7591001、0.5362077、0.4369008 秒。三代原生成功执行 192、262、288 次，去除单跑与组跑重复后各为 189、223、236 项。复审文档加入后再次导出临时合并结果，21 篇 Markdown、182 条内部链接和 11 个 Python 文件全部通过，内部 0.0399121、总计 0.5450519 秒。
+
+#### T-08 前的只读检查
+
+- Autustry 主检出 `1c6e79a` 与受审实现用 `git merge-tree --write-tree` 试合并无冲突，临时导出结果仅计划文件与分支不同。20 篇 Markdown、168 条内部链接和 11 个 Python 文件，内部 0.0281747、含导出和清理 0.3446919 秒。
+- auto-ui 的已提交 `master` 为 `ad81eb24a`，是计划分支的祖先。共享目录另有 67 项已跟踪的未提交改动。只读检索 Rust 构造点 0.4131674 秒。从基线生成 7 文件差异并在共享检出用 `git apply --check` 预检，0.3665656 秒，两个文件不能直接应用。对三个重叠文件在临时目录使用 `git merge-file -p --diff3`，含准备、源文件复核和清理 0.3464765 秒。未写入共享检出。
+- 现场快照中，驱动 `src/bin/age-2d-window.rs` 有两处文本冲突，需同时保留现有窗口输入状态、`pending_slot_click` 及其初始化和候选的 `render_error` 与结束处理。`src/window2d/render.rs` 有一处冲突，布局后应先校验纹理，再保留原装扮、锻造等预览。`src/window2d/mod.rs` 可自动合并。此检查未编译或合入现场变更。后续正式集成须基于当时的代码重新核对并回归。
 
 ## 10. 待澄清事项
 
