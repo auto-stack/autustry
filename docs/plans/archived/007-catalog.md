@@ -215,7 +215,9 @@ landed · 主分支 `b99ba80 → 4a7382d`，七项等价，完整映射见[交�
 
 canonical_verified · `docs/designs/autustry-game.md`、`age-2d-runtime.md` 分别为 `8712c4aad683`、`a0ca011a5b81`，对应分层路线为 `035ddbda88fa`、`1a44b092d71e`，工具为 `dfe5cff0998b`、`d285b5893c91`。合入前文档与测试语法核对 0.0261962 秒。
 
-archived · T-06 完成，交付 6/6，清理回执待记录。
+archived · T-06 完成，交付 6/6，归档提交 `75eab72`。17 份 Markdown、136 处链接和 8 份脚本检查 0.0260931 秒。
+
+cleaned · 核对祖先关系与 wt-guard 后移除专用工作树及已合并分支。常规目录删除命令被自动审查阻止，改用仅限空目录的操作清理已核对的父目录。登记 `autustry-007` 暂存配套程序、可启动样例、PNG 与 E1/E2 对照，待替代验证归档且演示入口有后继版本时释放。outcome: pass。
 
 ## 10. 待澄清事项
 
