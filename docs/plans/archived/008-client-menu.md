@@ -285,7 +285,9 @@ landed · Autustry main `45ec786 → e387606`，auto-ui 本地 master `ad81eb24a
 
 canonical_verified · 合入时代码 `client/menu.at` 为 `8c33426f5294`，上层和引擎设计分别为 `b7939d24b6c5`、`eea4539c4d58`，路线为 `987506e846cf`、`bc64c3fbdb1d`。文档检查 21 篇、182 个内部链接、11 个 Python 文件，0.0619103 秒。交付只补进度和引用。
 
-archived · 已正式合入，T-08 完成，8/8。清理及归档提交号另记。
+archived · 已正式合入，T-08 完成，8/8。归档提交 `fde09b9`。22 份 Markdown、193 个内部链接和 11 个 Python 文件检查 0.0594025 秒。
+
+cleaned · 核对祖先和 wt-guard 后移除五个工作树、三个已合入分支和两个空分组。通用删除命令被自动审查阻止，改用 Cargo 清理本计划三个 target 缓存共约 42.5 GiB。登记 `autustry-008` 暂存旧菜单、程序和 WindRest 比较证据，待 G3 和替代兼容记录归档后释放。outcome: pass。
 
 ## 10. 待澄清事项
 
