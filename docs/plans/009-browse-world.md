@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-009
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: browse-world
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 8
 depends_on: [PLAN-008]
 affects: [autustry, auto-ui]
@@ -82,7 +82,7 @@ Windows x64、Auto、AGE 2D、Rust dev/test、Python 生成数据与验证、Pil
 - [x] T-04 work · 在 T-01 的边界内完成两张自有地图、Auto 会话与 HUD，接入 T-02、T-03。V02、V03。
 - [x] T-05 work · 补齐玩家入口、损坏与兼容对照，完成 V02 至 V05。
 - [x] T-06 work · 更新 SD-01 至 SD-03、路线与操作说明，核对 V06。
-- [ ] T-07 review · 独立终审 V01 至 V06。
+- [x] T-07 review · 独立终审 V01 至 V06。
 - [ ] T-08 merge · 后续正式合入、归档与发布。
 
 ## 9. 复审记录
@@ -262,6 +262,14 @@ V05 · 旧入口由最终程序运行。既有 G2 相同动作核对 14 对画�
 - 后续正式合入复核当时的文件。兼顾 PlayerPad、物品点击和 cursor_active 初始化，保留新增及开发中的分区选项默认值。西区、战斗、掉落等退出清理须在目标准备成功后按旧区判定，成功时保留镜头复位和 HUD 同步。这里仅预检，无写入或合入共享在研副本。兼容组合有单独实测，未用冻结输入推断整个十二区开发现场通过。
 
 outcome: pass · next: review。T-01 至 T-06 完成。AC-01 至 AC-04 见以上范围，AC-05 待独立终审。冻结 Autustry `24d5efb692d3a99acbf7ef145893ab65ede8d338`、auto-ui `42a3350c34177de234754bf7b2f6093d19fed013`。本次未授权 T-08。
+
+### 2026-12-28 · stage: review · PLAN-009 r1
+
+review_scope: final · outcome: pass · next: merge。独立复审人 Codex /root/r9pre 核对批准基线 `947ded2`、工作回执 `5e786251ba8d4c73d18e490411f1294bea4a1777`，AC-01 至 AC-05 通过。T-07 完成。T-08 留待后续正式交付。
+
+- reviewed_commit · Autustry `24d5efb692d3a99acbf7ef145893ab65ede8d338`，auto-ui `42a3350c34177de234754bf7b2f6093d19fed013`。后继 `bdeb2903b4d312b9aeadae3e6ff32a2f20a2d7b6` 仅增加复审报告。可用 `git show bdeb290:docs/reviews/009-browse-world.md` 核对。
+- 终审约 6 分 02 秒，独立核实冻结输入、程序、原始失败、修复前后效果、图片和兼容边界。复用了工作阶段实测，无新一轮构建。原始 7 项失败及两个附加反例仍保留。兼容审计相对 §8 证据根为 `wind/wind/land/audit-final.json`，摘要 `wind/report9.json`。三代库测试每代对应 13 个变更文件，驱动直接依赖 12 个，另 1 个 ui_layout.rs 在图形库 agp 的依赖中核实。
+- 运行 `python -B reviewcheck9.py work`，检查临时合并树用时 1.0070058 秒。加入复审报告后运行 `python -B reviewcheck9.py reviewed`，临时解包准备 0.4266591、检查 0.1282641、清理 0.0033829、合计 0.5583061 秒。通过 25 篇 Markdown、233 个内部链接、13 个测试和 4 个客户端 Python 文件。合并结果相对候选仅有本计划进度差异，尚未写入主线。
 
 ## 10. 待澄清事项
 
