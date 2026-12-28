@@ -1,0 +1,16 @@
+fn on_fixed_command(ctx str) str {
+    let me = node2d.self_id()
+    let count = state.get_i32(me, "count", 0)
+    let updated = state.set_i32(me, "count", count + 1)
+    if ctx.contains("event=fixed_command:write_ui;") {
+        return "ui_set_text|status|Blocked"
+    }
+    return ""
+}
+
+fn on_fixed_tick(ctx str) str {
+    let me = node2d.self_id()
+    let count = state.get_i32(me, "count", 0)
+    let observed = state.set_i32(me, "observed", count)
+    return ""
+}
