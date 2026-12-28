@@ -1,0 +1,70 @@
+// One script holds the client routing state. Textures come from G1.
+// No simulation hooks are registered while browsing the menu.
+pub fn begin(ctx str) Str {
+    return "kv_set|page|home;kv_set|candidate|none;kv_set|lighting|Dawn"
+}
+
+fn navigation(ctx str) Str {
+    if ctx.contains("event=ui_action:key_esc;") { return "back" }
+    if ctx.contains("event=ui_action:back;") { return "back" }
+    if ctx.contains("event=ui_action:browse;") { return "browse" }
+    if ctx.contains("event=ui_action:settings;") { return "settings" }
+    if ctx.contains("event=ui_action:cycle;") { return "cycle" }
+    return ""
+}
+
+fn lighting(theme str, image_id str) Str {
+    let sky = region_frame(item_icon(image_id))
+    if sky == "" { return "kv_set|error|unknown_sky" }
+    return "kv_set|lighting|" + theme + ";ui_set_tex|homeSky|" + sky + ";ui_set_tex|listSky|" + sky + ";ui_set_tex|settingsSky|" + sky + ";ui_set_tex|detailSky|" + sky
+}
+
+fn preview(key str) Str {
+    var name = ""
+    var terrain = ""
+    if key == "mesa" {
+        name = "Copper Mesa"
+        terrain = "Arid highlands"
+    }
+    if key == "delta" {
+        name = "Tidal Reach"
+        terrain = "Coastal lowlands"
+    }
+    if name == "" { return "" }
+    let pixels = region_frame(item_icon(key))
+    if pixels == "" { return "kv_set|error|unknown_map" }
+    return "kv_set|candidate|" + key + ";ui_set_tex|preview|" + pixels + ";ui_set_text|place|" + name + ";ui_set_text|habitat|" + terrain + ";ui_show|detail|true;kv_set|page|detail"
+}
+
+pub fn route(ctx str) Str {
+    let intent = navigation(ctx)
+    if ctx.contains(";kv.page=detail;") {
+        if intent == "back" {
+            return "ui_show|detail|false;kv_set|candidate|none;kv_set|page|maps"
+        }
+        return ""
+    }
+    if ctx.contains(";kv.page=maps;") {
+        if intent == "back" {
+            return "ui_show|maps|false;kv_set|candidate|none;kv_set|page|home"
+        }
+        return preview(clicked_id(ctx))
+    }
+    if ctx.contains(";kv.page=settings;") {
+        if intent == "back" {
+            return "ui_show|settings|false;kv_set|page|home"
+        }
+        if intent == "cycle" {
+            if ctx.contains(";kv.lighting=Dawn;") {
+                return lighting("Night", "night")
+            }
+            return lighting("Dawn", "dawn")
+        }
+        return ""
+    }
+    if ctx.contains(";kv.page=home;") {
+        if intent == "settings" { return "ui_show|settings|true;kv_set|page|settings" }
+        if intent == "browse" { return "ui_show|maps|true;kv_set|page|maps" }
+    }
+    return ""
+}
