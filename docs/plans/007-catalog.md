@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-007
-status: execution_done
+status: executing
 delivered: false
 feature_name: catalog
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 4
+current_step: 2
 total_steps: 6
 depends_on: [PLAN-006]
 affects: [autustry]
@@ -69,10 +69,10 @@ SD-01 · `docs/designs/autustry-game.md` 的“内容与图集的交接”由提
 
 权威计划位于 Autustry main。工作树 `D:/autostack/.wt/autustry-007/autustry`，分支 `plan-007-catalog`。证据目录 `D:/autostack/plan-artifacts/plan-007/autustry-catalog`。
 
-- [x] T-01 work · 新增 tools/catalog.py 和 tests/catalog/test_catalog.py，定义并验证可复用导出，V01、AC-01。
+- [ ] T-01 work · 新增 tools/catalog.py 和 tests/catalog/test_catalog.py，定义并验证可复用导出，V01、AC-01。
 - [x] T-02 work · 新增 Auto 样例与 tests/catalog/probe.py，结合 T-01 验证目录、包、跨页内容选择，V02、AC-02。
 - [x] T-03 work · 新增 tests/catalog/fixed_probe.py 及独立自有输入，和 T-02 对照状态交换，V03、AC-03。
-- [x] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
+- [ ] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
 - [ ] T-05 review · 独立复核实施提交、AC-01 至 AC-04 和文档。
 - [ ] T-06 merge · 经授权后集成、发布、归档。
 
@@ -143,6 +143,10 @@ outcome: pass · next: review。T-01 至 T-04 和 AC-01 至 AC-03 已实测，SD
 | `legacy-click` | 0.2642562 | 0.3214581 | 0.3538259 |
 | `legacy-hook` | 0.1072722 | 0.1309812 | 0.1624184 |
 | `ui-write` | 0.2712270 | 0.2958148 | 0.3244666 |
+
+### 2026-12-28 · stage: review · PLAN-007 r1 · 首轮
+
+review_scope: final · outcome: needs_fix · next: work。独立复审 catalog_review 核对基线 `4926bb4`、工作记录 `fdb3d8a`、实现 `1090c72`。F-01 阻断 AC-01，PNG 关键块校验不完整，导出能覆盖上一次有效索引而播放失败。重开 T-01、T-04，保留 T-02、T-03 和 AC-02、AC-03 结果，T-05 及 AC-04 待复核。6 个对照与计时见计划分支 `git show 9904f8e:docs/reviews/007-catalog.md`。
 
 ## 10. 待澄清事项
 
