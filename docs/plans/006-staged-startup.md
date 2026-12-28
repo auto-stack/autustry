@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-006
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: staged-startup
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 6
 depends_on: []
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -75,7 +75,7 @@ SD-01 · docs/designs/age-2d-rts.md 的“已有 API 与边界”和“优先验
 - [x] T-02 work · AGE 桌面窗口、加载画面、首帧接管与诊断，依赖 T-01，AC-01、AC-02。
 - [x] T-03 work · 真实窗口验证、示例入口、V01/V02、SD-01 和路线，依赖 T-02。
 - [x] T-04 work · V03、V04，依赖 T-01、T-02，AC-03。
-- [ ] T-05 review · 独立复审及证据核对，AC-04。
+- [x] T-05 review · 独立复审及证据核对，AC-04。
 - [ ] T-06 merge · 主线集成、发布及归档交付。
 
 ## 9. 复审记录
@@ -164,6 +164,12 @@ Windows x64，rustc 1.98.0，debug 增量，使用 `cargo build --offline --lock
 ### 2026-12-28 · stage: work · PLAN-006 r1
 
 outcome: pass · next: review。T-01 至 T-04 及 AC-01 至 AC-03 完成本轮验证，SD-01 见上。冻结 §8 两个 plan-006-staged-startup 工作树的上述提交。交给独立复审检查 AC-04。仍未执行合入、发布或归档。
+
+### 2026-12-28 · stage: review · PLAN-006 r1
+
+review_scope: final · outcome: pass · next: merge。独立复审人 Codex /root/review6 核对 T-01 至 T-04、AC-01 至 AC-04 和 SD-01，T-05 完成。工作交接为 `63a68ee0cc33eb2cf0d6e6bc28789ee0e52ab890`，受审基线保持 Autustry `5904406515f551ae99c3d55f4845081d5e06643b`、auto-ui `ad81eb24a78ecdf4b786a3665cd1bb83e3c9aafb`。正式报告 [006-staged-startup.md](../reviews/006-staged-startup.md) 由计划工作树单独提交 `0b1ebc12bf90a47a9b09b4547d8fdad73b9c3600`，合入前可用 `git show 0b1ebc1:docs/reviews/006-staged-startup.md` 查看。
+
+复审共 320.676767 s，含阅读与提交，复用本轮实测，未追加运行产品或编译。独立检查中，基线与用例 1.3871849 s，冻结输入、任务和图像 2.7446881 s，路径、旧运行器及随机差异 0.5497898 s，6 个链接、23 份记录、格式和最终基线 0.8633963 s。未注入 GPU 设备故障，首帧编码出错时丢弃帧的分支通过代码检查。103 项开发目录差异不在验收范围内。T-06 尚待主线集成、复核及授权发布。
 
 ## 10. 待澄清事项
 
