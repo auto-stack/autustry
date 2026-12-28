@@ -40,6 +40,10 @@ CASES = {
                    OPEN, DELTA, shot("delta"), ESC, ESC, shot("home")],
                   ["browse", "select.mesa", "back", "back", "browse", "select.delta",
                    "key_esc", "key_esc"], "home", "none", "Dawn"),
+    # Stop one level earlier. Returning all the way home also clears candidate
+    # and would otherwise hide a stale selection after dismissing the preview.
+    "cancel": ([OPEN, MESA, shot("mesa"), click(330, 448), shot("list")],
+               ["browse", "select.mesa", "back"], "maps", "none", "Dawn"),
     "settings": ([PREFS, CYCLE, shot("night"), click(338, 342), shot("darkHome"),
                   # Restore the same focus before comparing alpha-blended text.
                   PREFS, dict(op="ui_focus_move", dir=[0, 0]), shot("reopen"),

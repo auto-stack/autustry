@@ -50,7 +50,7 @@ python -B tests/client/state_probe.py --player $player --case commit
 
 | 入口 | 用例 | 验证点 |
 | --- | --- | --- |
-| [menu_probe.py](menu_probe.py) | roundtrip、settings、keyboard、scaled、idle | 逐一比对目录和独立包的状态及 12 对帧摘要。地图两次往返、相同焦点下设置整帧复现、键盘对应的聚焦和确认动作、800×600 等比视口、120 次背景更新 |
+| [menu_probe.py](menu_probe.py) | roundtrip、cancel、settings、keyboard、scaled、idle | 逐一比对目录和独立包的状态及 14 对帧摘要。地图两次往返，关闭详情后在列表页直接核对候选为空、相同焦点下设置整帧复现、键盘对应的聚焦和确认动作、800×600 等比视口、120 次背景更新 |
 | menu_probe.py，目录专用 | modal、uncovered | 仅向临时副本注入地块点击计数。点击同一有地块位置，遮挡时必须无事件，无遮挡必须命中。另测隐藏控件和过期动作 |
 | [texture_probe.py](texture_probe.py) | legacy、contain、stretch、clip、missing、outside、hidden、dynamic-error | 旧版方形、等比和拉伸边界、换图、裁剪、严格报错及隐藏条件。失败必须验证诊断 |
 | texture_probe.py，实窗 | window-error、staged-error | 仅向自己进程的窗口发送确认。要求动态换图错误可见且非零退出 |
