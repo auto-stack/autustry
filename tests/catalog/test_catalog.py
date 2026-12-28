@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+import zlib
 
 from PIL import Image
 
@@ -20,6 +21,11 @@ def page(path, key, mode="RGBA", size=(4, 2)):
     image.save(path)
     return {"id": key, "path": path.name, "width": size[0], "height": size[1],
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def chunk(name, payload=b""):
+    return (len(payload).to_bytes(4, "big") + name + payload
+            + zlib.crc32(name + payload).to_bytes(4, "big"))
 
 
 class CatalogTests(unittest.TestCase):
@@ -192,6 +198,48 @@ class CatalogTests(unittest.TestCase):
                 (self.root / "b.png").write_bytes(invalid)
                 self.data["pages"][0]["sha256"] = hashlib.sha256(invalid).hexdigest()
                 self.reject("PNG")
+
+    def replace_png(self, data):
+        (self.root / "b.png").write_bytes(data)
+        self.data["pages"][0]["sha256"] = hashlib.sha256(data).hexdigest()
+
+    def test_reject_invalid_png_chunks_even_with_updated_digest(self):
+        raw = (self.root / "b.png").read_bytes()
+        head, body, end = raw[:33], raw[33:-12], raw[-12:]
+        palette = chunk(b"PLTE", b"rgb")
+        pixels = body[8:-4]
+        self.assertEqual(body, chunk(b"IDAT", pixels))
+        for label, data, error in (
+            ("bad signature", b"x" + raw[1:], "signature"),
+            ("animation", head + chunk(b"acTL", bytes(8)) + body + end, "animation"),
+            ("bad stream", head + chunk(b"IDAT", b"not a zlib stream") + end, "stream"),
+            ("unknown critical", head + chunk(b"ABCD") + body + end, "unknown critical"),
+            ("extra header", head + head[8:] + body + end, "IHDR"),
+            ("bad name", head + chunk(b"ab1D") + body + end, "chunk type"),
+            ("duplicate palette", head + palette * 2 + body + end, "PLTE"),
+            ("late palette", head + body + palette + end, "PLTE"),
+            ("missing data", head + end, "IDAT"),
+            ("split data", head + chunk(b"IDAT", pixels[:2]) + chunk(b"abCD")
+             + chunk(b"IDAT", pixels[2:]) + end, "IDAT"),
+            ("bad end length", head + body + chunk(b"IEND", b"x"), "IEND"),
+            ("bad end CRC", raw[:-1] + bytes([raw[-1] ^ 1]), "CRC"),
+            ("bad data CRC", head + body[:-1] + bytes([body[-1] ^ 1]) + end, "CRC"),
+            ("truncated stream", head + chunk(b"IDAT", pixels[:-1]) + end, "stream"),
+            ("excess pixels", head + chunk(b"IDAT", zlib.compress(bytes(35))) + end, "stream"),
+        ):
+            with self.subTest(label=label):
+                self.replace_png(data)
+                self.reject(r"source.json.pages\[0\].*PNG.*" + error + r".*b.png")
+
+    def test_accept_png_ancillary_chunk_and_contiguous_data(self):
+        raw = (self.root / "b.png").read_bytes()
+        pixels = raw[41:-16]
+        self.replace_png(raw[:33] + chunk(b"abCD") + chunk(b"IDAT", pixels[:2])
+                         + chunk(b"IDAT", pixels[2:]) + raw[-12:])
+        write_json(self.source, self.data)
+        result = export_catalog(self.source, self.output)
+        self.assertEqual(result["pages"][1], self.data["pages"][0])
+        self.assertEqual(result, json.loads(self.output.read_bytes()))
 
     def test_duplicate_keys_and_malformed_document(self):
         for raw, message in (('{"pages":[],"pages":[]}', "duplicate JSON key"), ("{", "source.json")):

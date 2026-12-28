@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import zlib
 
 from PIL import Image
 
@@ -73,36 +74,88 @@ def _relative(root, parent, value, where):
     return path
 
 
+def _verify_png(data, page, where, path):
+    """Check the static RGB8/RGBA8 subset before Pillow decodes the pixels."""
+    def invalid(reason):
+        raise CatalogError(f"{where}: PNG {reason} at {path}")
+
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        invalid("signature mismatch")
+    view = memoryview(data)
+    offset = 8
+    palette = False
+    parts = []
+    previous = None
+    for _ in range(4097):
+        size = int.from_bytes(data[offset:offset+4], "big")
+        chunk = data[offset+4:offset+8]
+        end = offset + 8 + size
+        if end + 4 > len(data) or size > 0x7fffffff:
+            invalid("truncated or oversized chunk")
+        if not chunk.isalpha() or not chunk[2:3].isupper():
+            invalid(f"invalid chunk type {chunk!r}")
+        if zlib.crc32(view[offset+4:end]) != int.from_bytes(data[end:end+4], "big"):
+            invalid(f"CRC mismatch in {chunk!r}")
+
+        if previous is None:
+            if chunk != b"IHDR" or size != 13:
+                invalid("expected 13-byte IHDR first")
+            if data[24:29] not in (b"\x08\x02\0\0\0", b"\x08\x06\0\0\0"):
+                invalid("expected non-interlaced RGB8 or RGBA8")
+            if (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")) != (
+                    page["width"], page["height"]):
+                invalid("dimensions mismatch")
+        elif chunk == b"IHDR":
+            invalid("duplicate IHDR")
+        elif chunk == b"PLTE":
+            if palette or parts or not 0 < size <= 768 or size % 3:
+                invalid("invalid or misplaced PLTE")
+            palette = True
+        elif chunk == b"IDAT":
+            if parts and previous != b"IDAT":
+                invalid("non-contiguous IDAT")
+            parts.append(view[offset+8:end])
+        elif chunk == b"IEND":
+            if not parts:
+                invalid("missing IDAT")
+            if size or end + 4 != len(data):
+                invalid("nonempty IEND or trailing bytes")
+            break
+        elif chunk in (b"acTL", b"fcTL", b"fdAT"):
+            invalid("animation unsupported")
+        elif chunk[:1].isupper():
+            invalid(f"unknown critical chunk {chunk!r}")
+        previous = chunk
+        offset = end + 4
+    else:
+        invalid("chunk limit exceeded")
+
+    # Pillow can stop after decoding the final row even if the zlib trailer
+    # is missing. Each non-interlaced row has exactly one filter byte.
+    channels = 3 if data[25] == 2 else 4
+    expected = (1 + channels * page["width"]) * page["height"]
+    decoder = zlib.decompressobj()
+    try:
+        actual = len(decoder.decompress(b"".join(parts), expected + 1))
+    except zlib.error as exc:
+        invalid(f"invalid IDAT stream ({exc})")
+    if actual != expected or not decoder.eof or decoder.unused_data:
+        invalid("incomplete or oversized IDAT stream")
+
+
 def _verify_image(path, page, where):
     try:
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != page["sha256"]:
             raise CatalogError(f"{where}: SHA-256 mismatch for {path}")
-        # Pillow can silently downsample a 16-bit PNG. Check IHDR before load.
-        if data[12:16] != b"IHDR" or data[24:29] not in (b"\x08\x02\0\0\0", b"\x08\x06\0\0\0"):
-            raise CatalogError(f"{where}: expected non-interlaced RGB8 or RGBA8 PNG at {path}")
-        # Pillow accepts trailing bytes and can decode just the first APNG frame.
-        offset = 8
-        for _ in range(4097):
-            chunk = data[offset+4:offset+8]
-            offset += int.from_bytes(data[offset:offset+4], "big") + 12
-            if chunk == b"acTL" or offset > len(data):
-                raise CatalogError(f"{where}: animated or truncated PNG at {path}")
-            if chunk == b"IEND" and offset == len(data):
-                break
-            if chunk == b"IEND":
-                raise CatalogError(f"{where}: trailing PNG data at {path}")
-        else:
-            raise CatalogError(f"{where}: PNG chunk limit exceeded at {path}")
+        _verify_png(data, page, where, path)
         with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
-            if image.size != (page["width"], page["height"]):
-                raise CatalogError(f"{where}: PNG dimensions mismatch at {path}, got {image.size}")
             image.verify()
         with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
             image.load()
     except CatalogError:
         raise
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
+    except (OSError, SyntaxError, ValueError, zlib.error, Image.DecompressionBombError) as exc:
         raise CatalogError(f"{where}: cannot load {path}: {exc}") from exc
 
 

@@ -19,7 +19,7 @@ python -B examples/catalog/build.py --out $out
 
 输出目录必须是新路径，避免改写已有工程。`source.json`、两页图片与 `catalog.json` 是导出输入和结果。只有 `project` 目录交给 AGE。单独校验目录可运行 `python -B tools/catalog.py "$out/source.json" "$out/validated.json"`。所有页面路径相对于声明所在目录，导出后相对主清单目录。额外页面清单通过 `page_files` 指定，内容为只含 `pages` 的对象。
 
-- `pages` 每项有 `id`、相对 `path`、`width`、`height` 和 PNG 字节的 `sha256`。使用 RGB8 或 RGBA8 静态非隔行 PNG，边长最多 2048。
+- `pages` 每项有 `id`、相对 `path`、`width`、`height` 和 PNG 字节的 `sha256`。使用 RGB8 或 RGBA8 静态非隔行 PNG，边长最多 2048，最多 4097 个块。导出时逐块核对 CRC、关键块顺序和连续 IDAT 的完整压缩流。允许可跳过的辅助块与连续分段。错误会指出声明位置和图片路径，旧索引不变。
 - `regions` 使用 `id`、`page`、`rect`。矩形为从左上角开始的像素 x、y、宽、高。
 - `items` 使用 `id`、`icon`、布尔 `required` 和可选的 `fallback`。回退目标必须是另一内容。不可用的必需图标在导出阶段失败。
 - `aliases` 使用 `id` 和 `target`。允许指向另一别名或内容。引用不得成环。
