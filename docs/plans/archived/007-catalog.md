@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-007
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: catalog
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 6
 depends_on: [PLAN-006]
 affects: [autustry]
@@ -36,14 +36,14 @@ Auto、AGE 2D、Windows 桌面 debug 播放器与 Studio，Python 标准库和 P
 
 ## 4. 需求分析与背景调查
 
-依据 [G1](../roadmaps/autustry-game.md#g1-的最小交付)、[E1](../roadmaps/age-2d-runtime.md#e1-多页区域和诊断) 和 [E2](../roadmaps/age-2d-runtime.md#e2-脚本时间和界面状态)，对照[上层设计](../designs/autustry-game.md)、[底层设计](../designs/age-2d-runtime.md)和[双页实验](../reports/age-atlas-probe.md)。基线 Autustry `aa26ac7`，auto-ui `c5e6d2a30`，auto-lang `165f2956d4`。两个引擎提交的 AGE 部分相同。已知地图能跨页，额外页重名可能静默跳过。驱动的 `window2d/script_cmd.rs`、`mod.rs`、`fixed_vm.rs`、`fixed.rs` 和 `world_input.rs` 分别控制脚本命令、模板、导入、投递及指针。Rust 层支持不代表脚本可调用。
+依据 [G1](../../roadmaps/autustry-game.md#g1-的最小交付)、[E1](../../roadmaps/age-2d-runtime.md#e1-多页区域和诊断) 和 [E2](../../roadmaps/age-2d-runtime.md#e2-脚本时间和界面状态)，对照[上层设计](../../designs/autustry-game.md)、[底层设计](../../designs/age-2d-runtime.md)和[双页实验](../../reports/age-atlas-probe.md)。基线 Autustry `aa26ac7`，auto-ui `c5e6d2a30`，auto-lang `165f2956d4`。两个引擎提交的 AGE 部分相同。已知地图能跨页，额外页重名可能静默跳过。驱动的 `window2d/script_cmd.rs`、`mod.rs`、`fixed_vm.rs`、`fixed.rs` 和 `world_input.rs` 分别控制脚本命令、模板、导入、投递及指针。Rust 层支持不代表脚本可调用。
 
 ## 5. 详细设计
 
 1. 目录源含页面、区域、内容、别名。区分必需和可选项。记录声明位置。先校验静态引用、循环、重复名称、文件尺寸与摘要、像素边界、可用占位，验证通过后再原子替换输出。失败保留上一次有效结果。未知格式不猜测。目录边界拒绝路径逸出和脚本分隔符。
 2. 以两个稳定内容和一个可选项驱动最小 Auto 交互。将区域数据以已支持的项目字段或生成的 Auto 数据表交到应用层。脚本消费正常点击，写入选择，再读回状态改变图标或文本。构造彩色非对称区域，检查跨页、翻转方向和目标宽高比，记录普通 UI 与精灵的能力差异。
 3. 固定步使用独立工程，通过真实控件或等价的指针操作触发命令，比对步前步后及只读标签。用不支持的回调、命令或绑定作为负对照。E2 此轮只验证 UI 状态交换，长帧、暂停全矩阵和引擎扩展另行跟踪。
-4. 不改共享 auto-ui 或 age-examples，不开发菜单或游戏场景。本轮无引擎实现变化，沿用 [PLAN-006 交付](../reports/006-staged-startup.md)的兼容基线，不重复计作本轮执行。
+4. 不改共享 auto-ui 或 age-examples，不开发菜单或游戏场景。本轮无引擎实现变化，沿用 [PLAN-006 交付](../../reports/006-staged-startup.md)的兼容基线，不重复计作本轮执行。
 
 ### 规范增量
 
@@ -74,7 +74,7 @@ SD-01 · `docs/designs/autustry-game.md` 的“内容与图集的交接”由提
 - [x] T-03 work · 新增 tests/catalog/fixed_probe.py 及独立自有输入，和 T-02 对照状态交换，V03、AC-03。
 - [x] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
 - [x] T-05 review · 独立复核实施提交、AC-01 至 AC-04 和文档。
-- [ ] T-06 merge · 经授权后集成、发布、归档。
+- [x] T-06 merge · 经授权后集成、发布、归档。
 
 ## 9. 复审记录
 
@@ -206,6 +206,16 @@ outcome: pass · next: review。T-01 与 T-04 已完成，修复版本 `85219d51
 review_scope: final · outcome: pass · next: merge。独立复审人 Codex `/root/catalog_review` 已确认 F-01 关闭，AC-01 至 AC-04、SD-01、SD-02 通过，完成 T-05。合同基线 `4926bb4`，主检出交接 `e27cccb`，受审实现 `85219d51e6b9662d87e536c2a5d40186a34ea172`。正式复审单独提交于 `plan-007-catalog`，保留首轮结论。合入前用 `git show 658dd8f2bf988309a805c744c1c1b3e5bc936806:docs/reviews/007-catalog.md` 查看。
 
 重放 3/3、4/4，外层 1.4048742、1.7804350 秒。PNG 定向 4/4，另 23 项未选，外层 0.3562458 秒。合同及证据核对 0.2552581 秒，报告与格式核对 0.1017693 秒。完整明细见复审。T-06 尚未执行，PLAN-007 的实现、设计增量和复审保留在本地计划分支，未合入、推送或归档。
+
+### 2026-12-28 · stage: merge · PLAN-007 r1
+
+prepared · 核对 [终审](../../reviews/007-catalog.md) 和实现 `85219d5`，后代仅修改复审记录。工具、测试、样本、播放器和 Studio 身份与冻结结果一致。核对 44 项证据并重算画面一致性。未启动新构建或统一回归。
+
+landed · 主分支 `b99ba80 → 4a7382d`，七项等价，完整映射见[交付报告](../../reports/007-catalog.md)。实际树 `575757c11d9bcc0ef7fe181190afbc282a9782bc` 与预检一致。
+
+canonical_verified · `docs/designs/autustry-game.md`、`age-2d-runtime.md` 分别为 `8712c4aad683`、`a0ca011a5b81`，对应分层路线为 `035ddbda88fa`、`1a44b092d71e`，工具为 `dfe5cff0998b`、`d285b5893c91`。合入前文档与测试语法核对 0.0261962 秒。
+
+archived · T-06 完成，交付 6/6，清理回执待记录。
 
 ## 10. 待澄清事项
 

@@ -14,7 +14,7 @@ G 和 E 是跨文档的阶段编号。实施计划另行立项。独立实现 PL
 | 进度 | Autustry 可见结果 | AGE 2D 依赖 |
 | --- | --- | --- |
 | 已有实测 | G0 自有样本能启动并执行 Auto 首步。尚无业务菜单 | E0 分阶段窗口在 [PLAN-006](../plans/archived/006-staged-startup.md) 已交付，见[两仓集成和回归记录](../reports/006-staged-startup.md) |
-| PLAN-007 实测 | [G1 内容目录](autustry-game.md#g1-的最小交付)由 Auto 选择和回退，导出时拦截冲突。[运行样例](../../tests/catalog/README.md) | [E1](age-2d-runtime.md#e1-多页区域和诊断)已验证三条跨页绘制路径。[E2](../designs/age-2d-runtime.md#e2-脚本到标签的实测)明确常规回调可用，固定状态到 HUD 尚缺验证 |
+| [PLAN-007 已交付](../reports/007-catalog.md) | [G1 内容目录](autustry-game.md#g1-的最小交付)由 Auto 选择和回退，导出时拦截冲突。[运行样例](../../tests/catalog/README.md) | [E1](age-2d-runtime.md#e1-多页区域和诊断)已验证三条跨页绘制路径。[E2](../designs/age-2d-runtime.md#e2-脚本到标签的实测)明确常规回调可用，固定状态到 HUD 尚缺验证 |
 | 下一步 | G2 用常规节点验证菜单与设置往返，G3 从菜单进入地图、平移缩放、选择对象并返回 | E2 明确动作和状态交换，E3 验证输入隔离，E4 验证场景切换 |
 | 规则与持久化 | G4 建造和拆除，G5 生产线，G6 单位与战斗，G7 保存和恢复 | 复用 E2、E3，按 E4 测量规模和瓶颈，按 E5 验证存档与恢复 |
 
