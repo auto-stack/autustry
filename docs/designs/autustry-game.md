@@ -4,7 +4,7 @@
 
 **应用层决定游戏里发生什么。** 内容、规则、会话、玩家意图和界面状态归 Autustry。AGE 提供窗口、资源、脚本执行、输入、时间和绘制。两层通过 AGE 项目描述、脚本回调和可验证的数据交换协作。
 
-下文的业务模块、数据示例和状态转换为设计提案。[boot.at](../../tests/age_boot/boot.at) 验证命令和整数状态，PLAN-006 的 READY 画面是测试地图。[目录样例](../../tests/catalog/README.md)验证内容选择与显示。[G2 菜单](../../tests/client/README.md)已能完成显示设置与选图往返。可玩世界、生产系统和战斗仍在后续路线中。
+下文的业务模块、数据示例和状态转换为设计提案。[boot.at](../../tests/age_boot/boot.at) 验证命令和整数状态，PLAN-006 的 READY 画面是测试地图。[目录样例](../../tests/catalog/README.md)验证内容选择与显示。[G2 菜单](../../tests/client/README.md)在 [PLAN-008](../reports/008-client-menu.md) 交付，已能完成显示设置与选图往返。可玩世界、生产系统和战斗仍在后续路线中。
 
 ## 如何读源码并划分责任
 

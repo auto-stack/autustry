@@ -10,7 +10,7 @@
 | --- | --- |
 | auto-ui `2fc5db3ce` | 已提交的同步入口、文件源、地图、图块集、UI、脚本和固定步。按该提交核对即可排除本机开发中的改动 |
 | auto-ui `ad81eb24a`、Autustry `5904406` | [PLAN-006](../plans/archived/006-staged-startup.md) 的 Windows 可选启动流程。两仓的[交付记录](../reports/006-staged-startup.md)包含提交映射和回归结果。使用含本次变更的播放器，旧版本没有新参数 |
-| auto-ui `a181e7e7b` | [PLAN-008 实验](../../tests/client/README.md)中的纹理适配、严格检查、固定整数只读标签和 Windows 实窗错误传递 |
+| auto-ui 本地 `2a0200f51`，远端 `f98e575fb` | [PLAN-008](../reports/008-client-menu.md)中的纹理适配、严格检查、固定整数只读标签和 Windows 实窗错误传递 |
 | [双页实验](../reports/age-atlas-probe.md) | 上述计划版的同步无窗入口，实际读取目录与独立 PCK、按页裁切、绘制取样及失败诊断 |
 
 ```text

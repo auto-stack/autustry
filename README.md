@@ -4,7 +4,7 @@
 
 [启动桌面菜单](tests/client/README.md) · [菜单模块走读](docs/reports/java-menu-lifecycle.md)
 
-需要带 PLAN-008 界面扩展的 AGE 播放器。运行后可切换晨光和夜景，打开两张地图预览，再逐级返回。目前到选图为止，尚未进入可玩的世界。图像和界面由项目自有代码生成，未引入 Mindustry 的代码或素材。
+需要带 [PLAN-008 界面扩展](docs/reports/008-client-menu.md)的 AGE 播放器。运行后可切换晨光和夜景，打开两张地图预览，再逐级返回。目前到选图为止，尚未进入可玩的世界。图像和界面由项目自有代码生成，未引入 Mindustry 的代码或素材。
 
 ```powershell
 $player = '../auto-ui/crates/autographics-auto-driver/target/debug/age-2d-window.exe'

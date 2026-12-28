@@ -2,7 +2,7 @@
 
 [双层总路线](autustry.md) · [底层设计](../designs/age-2d-runtime.md) · [上层路线](autustry-game.md)
 
-这里追踪 Autustry 所需的可复用能力。实现归 auto-ui，使用方和跨层验收归 Autustry。E0 已交付，PLAN-007 和 PLAN-008 分别验证 E1 和 E2 的基线与扩展。其余候选尚待验证，编号仅供两层互相引用。某项能用现有接口完成时，记录用法、适用范围和反例即可结束该项。
+这里追踪 Autustry 所需的可复用能力。实现归 auto-ui，使用方和跨层验收归 Autustry。E0 已交付，PLAN-007 和 [PLAN-008](../reports/008-client-menu.md) 分别交付 E1 和 E2 的基线与扩展。其余候选尚待验证，编号仅供两层互相引用。某项能用现有接口完成时，记录用法、适用范围和反例即可结束该项。
 
 ## E0 窗口与首次呈现
 

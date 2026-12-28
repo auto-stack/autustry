@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-008
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: client-menu
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 7
+current_step: 8
 total_steps: 8
 depends_on: [PLAN-007]
 affects: [autustry, auto-ui]
@@ -36,7 +36,7 @@ Auto、AGE 2D、Rust debug/dev/test、Python 和 Pillow 用于声明生成、自
 
 ## 4. 需求分析与背景调查
 
-- [G2](../roadmaps/autustry-game.md)、[上层设计](../designs/autustry-game.md)、[E1 与 E2](../roadmaps/age-2d-runtime.md)、[底层设计](../designs/age-2d-runtime.md)、[目录基线](../reports/007-catalog.md)、[兼容基线](../reports/006-staged-startup.md)。
+- [G2](../../roadmaps/autustry-game.md)、[上层设计](../../designs/autustry-game.md)、[E1 与 E2](../../roadmaps/age-2d-runtime.md)、[底层设计](../../designs/age-2d-runtime.md)、[目录基线](../../reports/007-catalog.md)、[兼容基线](../../reports/006-staged-startup.md)。
 - 本地 E:/github/Mindustry `40da0047` 的 core/UI.java 组装页面，MenuFragment.buildDesktop 分派菜单，SettingsMenuDialog 区分子页返回与关闭，CustomGameDialog、MapListDialog 和 MapPlayDialog 在 Control.playMap 前保留未提交选择。逐模块走读后标注覆盖和差异。只以结构和行为作参考。
 - Autustry `ce9cb63`、auto-ui `ad81eb24a`、auto-lang 初始 `b41693a6f`，冻结实际构建输入。共享 auto-ui 有在研工作，隔离树不含其未提交文件，兼容层使用已留存的历代 WindRest 冻结副本。PLAN-1526 存在并行任务，程序、输出和锁均隔离。
 - 现有 gameplay2d/ui_layout.rs 把 TextureRect 排成正方形，window2d/render.rs 忽略部分错误，mod.rs 只展开 KV，fixed.rs 提交后才有权威值。
@@ -79,7 +79,7 @@ Auto、AGE 2D、Rust debug/dev/test、Python 和 Pillow 用于声明生成、自
 - [x] T-05 work · 驱动与 WindRest 兼容套件，V04。
 - [x] T-06 work · 汇总实测、更新 SD-01、SD-02 和路线，V05。
 - [x] T-07 review · 独立复审两个仓库及验收。
-- [ ] T-08 merge · 后续授权后合入、归档和发布。
+- [x] T-08 merge · 后续授权后合入、归档和发布。
 
 ## 9. 复审记录
 
@@ -276,6 +276,16 @@ review_scope: final · outcome: pass · next: merge。独立复审人 Codex `/ro
 - Autustry 主检出 `1c6e79a` 与受审实现用 `git merge-tree --write-tree` 试合并无冲突，临时导出结果仅计划文件与分支不同。20 篇 Markdown、168 条内部链接和 11 个 Python 文件，内部 0.0281747、含导出和清理 0.3446919 秒。
 - auto-ui 的已提交 `master` 为 `ad81eb24a`，是计划分支的祖先。共享目录另有 67 项已跟踪的未提交改动。只读检索 Rust 构造点 0.4131674 秒。从基线生成 7 文件差异并在共享检出用 `git apply --check` 预检，0.3665656 秒，两个文件不能直接应用。对三个重叠文件在临时目录使用 `git merge-file -p --diff3`，含准备、源文件复核和清理 0.3464765 秒。未写入共享检出。
 - 现场快照中，驱动 `src/bin/age-2d-window.rs` 有两处文本冲突，需同时保留现有窗口输入状态、`pending_slot_click` 及其初始化和候选的 `render_error` 与结束处理。`src/window2d/render.rs` 有一处冲突，布局后应先校验纹理，再保留原装扮、锻造等预览。`src/window2d/mod.rs` 可自动合并。此检查未编译或合入现场变更。后续正式集成须基于当时的代码重新核对并回归。
+
+### 2026-12-28 · stage: merge · PLAN-008 r1
+
+prepared · [终审](../../reviews/008-client-menu.md)通过。重放前后七项和四项 range-diff 均等价，冻结依赖 `b41693a6f`。发布副本、现场冲突快照和原冻结套件的范围分别记在[交付报告](../../reports/008-client-menu.md)。
+
+landed · Autustry main `45ec786 → e387606`，auto-ui 本地 master `ad81eb24a → 2a0200f51`，GitHub master `c5e6d2a30 → f98e575fb`。保留用户开发现场。发布版重新准备并验证 123 项原生、50 项客户端与七区实窗检查、七区目录和包对照。
+
+canonical_verified · 合入时代码 `client/menu.at` 为 `8c33426f5294`，上层和引擎设计分别为 `b7939d24b6c5`、`eea4539c4d58`，路线为 `987506e846cf`、`bc64c3fbdb1d`。文档检查 21 篇、182 个内部链接、11 个 Python 文件，0.0619103 秒。交付只补进度和引用。
+
+archived · 已正式合入，T-08 完成，8/8。清理及归档提交号另记。
 
 ## 10. 待澄清事项
 
