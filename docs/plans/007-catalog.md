@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-007
-status: executing
+status: execution_done
 delivered: false
 feature_name: catalog
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 2
+current_step: 4
 total_steps: 6
 depends_on: [PLAN-006]
 affects: [autustry]
@@ -69,10 +69,10 @@ SD-01 · `docs/designs/autustry-game.md` 的“内容与图集的交接”由提
 
 权威计划位于 Autustry main。工作树 `D:/autostack/.wt/autustry-007/autustry`，分支 `plan-007-catalog`。证据目录 `D:/autostack/plan-artifacts/plan-007/autustry-catalog`。
 
-- [ ] T-01 work · 新增 tools/catalog.py 和 tests/catalog/test_catalog.py，定义并验证可复用导出，V01、AC-01。
+- [x] T-01 work · 新增 tools/catalog.py 和 tests/catalog/test_catalog.py，定义并验证可复用导出，V01、AC-01。
 - [x] T-02 work · 新增 Auto 样例与 tests/catalog/probe.py，结合 T-01 验证目录、包、跨页内容选择，V02、AC-02。
 - [x] T-03 work · 新增 tests/catalog/fixed_probe.py 及独立自有输入，和 T-02 对照状态交换，V03、AC-03。
-- [ ] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
+- [x] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
 - [ ] T-05 review · 独立复核实施提交、AC-01 至 AC-04 和文档。
 - [ ] T-06 merge · 经授权后集成、发布、归档。
 
@@ -147,6 +147,59 @@ outcome: pass · next: review。T-01 至 T-04 和 AC-01 至 AC-03 已实测，SD
 ### 2026-12-28 · stage: review · PLAN-007 r1 · 首轮
 
 review_scope: final · outcome: needs_fix · next: work。独立复审 catalog_review 核对基线 `4926bb4`、工作记录 `fdb3d8a`、实现 `1090c72`。F-01 阻断 AC-01，PNG 关键块校验不完整，导出能覆盖上一次有效索引而播放失败。重开 T-01、T-04，保留 T-02、T-03 和 AC-02、AC-03 结果，T-05 及 AC-04 待复核。6 个对照与计时见计划分支 `git show 9904f8e:docs/reviews/007-catalog.md`。
+
+### 2026-12-28 · stage: work · PLAN-007 r1 · F-01 修复
+
+outcome: pass · next: review。T-01 与 T-04 已完成，修复版本 `85219d51e6b9662d87e536c2a5d40186a34ea172` 冻结。合同和构建环境不变。AC-01 先前只检查了摘要、首部字段和 Pillow 的读图结果，遗漏关键块顺序及压缩流完整性。在相同入口对每块验 CRC，要求单一首部、有效调色板顺序、连续图像数据、唯一空结束块。对受支持格式按像素行计算解压上限，验证完整流后仍由 Pillow 校验与解码。扩展 SD-01 说明，SD-02 和 AGE 不变。
+
+- V01 · `python -B -m unittest discover -s tests/catalog -k png -v --durations 0` 初次外层 1.0819519 秒，旧代码对 12 种输入未满足断言，包含放行、错误定位不符和未转换的异常。修复后定向 4/4，外层 0.5467265 秒。最终含同步摘要的 15 种无效子例、连续 IDAT 与合法辅助块。运行证据目录的 `unit/timed_unit.py`，导入 0.0744255、发现 0.1401825、执行含清理 0.1753622、外层 0.4244498 秒。27/27，无跳过。逐例计时与哈希在 `unit/timed-1798451695111056100-1e24c022.json`。
+- V02 · 同命令全跑 11/11，无跳过。用 `repair_evidence.py` 核对 `repair.json` 与 `repair-*.log`。28 对画面摘要相等，逐帧与修复前相同。V03 没有引用此导出器，复用原 6/6。V01 与 V02 的完整复测秒数如下。
+- V04 · `cli-repair.json` 记录临时目录重建样例及 CLI 正常、缺文件、未知关键块和重复首部，依次 0.1149576、0.0934696、0.0780975、0.0788535、0.0743129 秒。准备与断言计入总时间，清理 0.0007389、总计 0.4479230 秒。异常均退出 2 且旧索引保持原样。重建样例与本地 `demo` 目录逐文件相同。该样例用配套播放器 `--window --project demo/project` 按进程核对可见窗口、两次重绘和正常关闭，运行 2.5447489、含启动与清理 2.6803835 秒。文档复查 16 个 Markdown、124 处链接与 8 个脚本 0.0233126 秒。启动对照与引擎未变，沿用首轮结果。
+
+| V01 · test_catalog.CatalogTests | 实测 s |
+| --- | ---: |
+| `test_accept_png_ancillary_chunk_and_contiguous_data` | 0.0181355 |
+| `test_alias_cannot_shadow_item` | 0.0069087 |
+| `test_atomic_publish_failure_cleans_temp_file` | 0.0134884 |
+| `test_changed_pixels_under_same_path` | 0.0033382 |
+| `test_cycle_in_aliases` | 0.0050202 |
+| `test_duplicate_content_and_region_names` | 0.0047703 |
+| `test_duplicate_keys_and_malformed_document` | 0.0040357 |
+| `test_extra_page_conflicting_size_or_digest` | 0.0056556 |
+| `test_fallback_cycle_even_with_available_icon` | 0.0036855 |
+| `test_identical_page_from_another_file_collapses` | 0.0053927 |
+| `test_missing_alias_target` | 0.0036316 |
+| `test_missing_fallback_or_unusable_final_item` | 0.0061304 |
+| `test_missing_page_file` | 0.0038671 |
+| `test_nested_page_paths_and_equal_bytes_under_different_sources` | 0.0066985 |
+| `test_page_conflict_checked_before_missing_file` | 0.0035470 |
+| `test_png_dimensions_and_limit` | 0.0058058 |
+| `test_region_coordinates` | 0.0119164 |
+| `test_region_missing_page_reference` | 0.0035041 |
+| `test_reject_invalid_png_chunks_even_with_updated_digest` | 0.0191476 |
+| `test_reject_output_overlapping_an_input` | 0.0037942 |
+| `test_relative_paths_only` | 0.0055648 |
+| `test_required_icon_cannot_fall_back` | 0.0036411 |
+| `test_script_delimiters_rejected` | 0.0101787 |
+| `test_stable_bytes_and_symbolic_references` | 0.0039052 |
+| `test_types_are_not_coerced` | 0.0043494 |
+| `test_unsupported_metadata_cannot_be_dropped` | 0.0032124 |
+| `test_unsupported_png_and_truncation_with_matching_digest` | 0.0055202 |
+
+| V02 · probe.py | 准备 | 目录 | 导出 | 包 | 清理 | 含清理 | 外层 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `normal` | 0.0820722 | 2.3511133 | 0.5465410 | 1.8779017 | 0.0079692 | 4.8656238 | 5.0044908 |
+| `reordered` | 0.0859456 | 1.9510873 | 0.3196071 | 1.8474716 | 0.0097153 | 4.2138513 | 4.3906115 |
+| `repacked` | 0.0677347 | 1.7986637 | 0.3359029 | 2.5395189 | 0.0107049 | 4.7525500 | 4.9079576 |
+| `vertical` | 0.0767191 | 2.0372513 | 0.3678671 | 1.9443917 | 0.0093762 | 4.4356313 | 4.6104657 |
+| `flip-x` | 0.0826270 | 1.9798036 | 0.3569031 | 2.0915168 | 0.0082009 | 4.5190726 | 4.6591851 |
+| `flip-y` | 0.1114485 | 2.0528991 | 0.3779871 | 1.9431915 | 0.0086060 | 4.4941627 | 4.6098534 |
+| `alias` | 0.0723713 | 1.8634047 | 0.3377429 | 1.8556443 | 0.0124207 | 4.1416089 | 4.2958307 |
+| `available` | 0.0822940 | 1.7976284 | 0.3350529 | 1.8125212 | 0.0065975 | 4.0341158 | 4.0972175 |
+| `no-signal` | 0.0722975 | 1.8368023 | 0.3307338 | 1.7830406 | 0.0078775 | 4.0307716 | 4.1015989 |
+| `ui-missing` | 0.0772514 | 1.7722449 | 0.3598593 | 1.7805681 | 0.0063056 | 3.9962486 | 4.0594994 |
+| `ui-outside` | 0.1337558 | 1.7661886 | 0.3596485 | 1.7803952 | 0.0108793 | 4.0508889 | 4.1306610 |
+| 合计 | 0.9445171 | 21.2070872 | 4.0278457 | 21.2561616 | 0.0986531 | 47.5345255 | 48.8673716 |
 
 ## 10. 待澄清事项
 
