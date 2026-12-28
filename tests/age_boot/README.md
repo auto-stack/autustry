@@ -1,5 +1,7 @@
 # AGE 2D 启动验证
 
+另见[双页图集的目录和 PCK 对照](../../docs/reports/age-atlas-probe.md)，使用独立的 `atlas_probe.py` 检查裁切、缺页和重复 ID。
+
 从仓库根目录运行。默认只需 Python 标准库和显式指定的、支持 `fixed_v1` 的 AGE 程序。脚本不会编译引擎，临时项目建在本目录，退出时清理。`--studio` 增加一次 Windows 桌面 PCK 导出和加载。`--capture` 额外需要 GPU 渲染环境和 Pillow，可与 `--studio` 合用。
 
 按实际构建位置修改 `$bin` 和 `$player`。若只有一套程序，两种测试使用同一个播放器即可。

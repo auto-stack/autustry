@@ -2,6 +2,8 @@
 
 [桌面客户端源码走读](../reports/java-client-lifecycle.md) · [路线](../roadmaps/autustry.md) · [AGE 实测](../../tests/age_boot/README.md)
 
+本页记录两层共用的技术决策和初次调查的接口清单。业务状态、内容选择和交互见 [Autustry 上层设计](autustry-game.md)。宿主生命周期、资源限制和通用能力的验证条件见 [AGE 2D 底层设计](age-2d-runtime.md)。初次调查中的待验证项以[总路线](../roadmaps/autustry.md)的进度为准。
+
 ## 设计决定
 
 **Autustry 使用 Auto 表达游戏规则和内容语义。AGE 2D 提供运行游戏需要的通用机制。** 主线沿用 AGE 项目格式、播放器、脚本宿主和渲染后端，不新建 Java 兼容引擎，不在游戏仓维护第二套主循环、GPU 缓存或虚拟文件系统。

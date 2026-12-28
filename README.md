@@ -7,8 +7,10 @@
 | 文档 | 可以查到什么 |
 | --- | --- |
 | [桌面客户端启动与资源调度](docs/reports/java-client-lifecycle.md) | Java 客户端、Arc、内容注册及运行时图集如何分工 |
+| Autustry 上层 · [设计](docs/designs/autustry-game.md) / [路线](docs/roadmaps/autustry-game.md) | Auto 的内容目录、页面流程、会话与游戏规则，何时能看见菜单、地图和生产线 |
+| AGE 2D 底层 · [设计](docs/designs/age-2d-runtime.md) / [路线](docs/roadmaps/age-2d-runtime.md) | 宿主、资源、脚本、输入和绘制的现有能力、限制及跨层验收 |
 | [Autustry 与 AGE 2D 技术边界](docs/designs/age-2d-rts.md) | 已有接口、参数和时间语义差异、待验证的引擎缺口 |
-| [SourcePorting 路线](docs/roadmaps/autustry.md) | 当前结论、下一项调查和模块验收记录 |
+| [SourcePorting 路线](docs/roadmaps/autustry.md) | 两层进展、阶段依赖和模块验收记录 |
 | [AGE 2D 启动验证](tests/age_boot/README.md) | Windows 桌面启动、目录与 PCK 加载、Auto 首步、离屏截帧和错误对照 |
 
 ## 运行最小验证
