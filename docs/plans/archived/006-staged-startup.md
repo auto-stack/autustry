@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-006
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: staged-startup
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 6
 depends_on: []
 affects: [autustry, auto-ui/autographics-auto-driver]
@@ -36,7 +36,7 @@ Windows x64、Rust、winit、wgpu、AGE 2D、Auto 与 Python。显式准备 debu
 
 ## 4. 需求分析与背景调查
 
-[设计中的装载差异与优先验证项](../designs/age-2d-rts.md)、[路线](../roadmaps/autustry.md)、[启动测试](../../tests/age_boot/README.md)。Autustry b280f5b，独立历史编号至 005，auto-ui 本地 master 2fc5db3ce，auto-lang 65a33ebc6a，age-examples c9a64b7。共享引擎及兼容项目有在研改动，使用独立工作树、已提交基线和附带哈希的冻结副本。
+[设计中的装载差异与优先验证项](../../designs/age-2d-rts.md)、[路线](../../roadmaps/autustry.md)、[启动测试](../../../tests/age_boot/README.md)。Autustry b280f5b，独立历史编号至 005，auto-ui 本地 master 2fc5db3ce，auto-lang 65a33ebc6a，age-examples c9a64b7。共享引擎及兼容项目有在研改动，使用独立工作树、已提交基线和附带哈希的冻结副本。
 
 驱动 src/bin/age-2d-window.rs 中 main 在事件循环前解析项目。src/window2d/mod.rs 的 load_from_source 先读项目、地图和图集，src/window2d/render.rs 首次创建 GPU 渲染器仍会校验当前地图纹理尺寸。现有测试证明 2×2 纹理声明 4×2 时不绘制不会触发该检查。主窗口必须把首次项目绘制的实际结果纳入接管条件。
 
@@ -76,7 +76,7 @@ SD-01 · docs/designs/age-2d-rts.md 的“已有 API 与边界”和“优先验
 - [x] T-03 work · 真实窗口验证、示例入口、V01/V02、SD-01 和路线，依赖 T-02。
 - [x] T-04 work · V03、V04，依赖 T-01、T-02，AC-03。
 - [x] T-05 review · 独立复审及证据核对，AC-04。
-- [ ] T-06 merge · 主线集成、发布及归档交付。
+- [x] T-06 merge · 主线集成、发布及归档交付。
 
 ## 9. 复审记录
 
@@ -167,9 +167,19 @@ outcome: pass · next: review。T-01 至 T-04 及 AC-01 至 AC-03 完成本轮�
 
 ### 2026-12-28 · stage: review · PLAN-006 r1
 
-review_scope: final · outcome: pass · next: merge。独立复审人 Codex /root/review6 核对 T-01 至 T-04、AC-01 至 AC-04 和 SD-01，T-05 完成。工作交接为 `63a68ee0cc33eb2cf0d6e6bc28789ee0e52ab890`，受审基线保持 Autustry `5904406515f551ae99c3d55f4845081d5e06643b`、auto-ui `ad81eb24a78ecdf4b786a3665cd1bb83e3c9aafb`。正式报告 [006-staged-startup.md](../reviews/006-staged-startup.md) 由计划工作树单独提交 `0b1ebc12bf90a47a9b09b4547d8fdad73b9c3600`，合入前可用 `git show 0b1ebc1:docs/reviews/006-staged-startup.md` 查看。
+review_scope: final · outcome: pass · next: merge。独立复审人 Codex /root/review6 核对 T-01 至 T-04、AC-01 至 AC-04 和 SD-01，T-05 完成。工作交接为 `63a68ee0cc33eb2cf0d6e6bc28789ee0e52ab890`，受审基线保持 Autustry `5904406515f551ae99c3d55f4845081d5e06643b`、auto-ui `ad81eb24a78ecdf4b786a3665cd1bb83e3c9aafb`。正式报告 [006-staged-startup.md](../../reviews/006-staged-startup.md) 由计划工作树单独提交 `0b1ebc12bf90a47a9b09b4547d8fdad73b9c3600`，合入前可用 `git show 0b1ebc1:docs/reviews/006-staged-startup.md` 查看。
 
 复审共 320.676767 s，含阅读与提交，复用本轮实测，未追加运行产品或编译。独立检查中，基线与用例 1.3871849 s，冻结输入、任务和图像 2.7446881 s，路径、旧运行器及随机差异 0.5497898 s，6 个链接、23 份记录、格式和最终基线 0.8633963 s。未注入 GPU 设备故障，首帧编码出错时丢弃帧的分支通过代码检查。103 项开发目录差异不在验收范围内。T-06 尚待主线集成、复核及授权发布。
+
+### 2026-12-28 · stage: merge · PLAN-006 r1
+
+prepared · T-06 经用户授权，独立复审为 pass。已对照 r1、两个复审提交、SD-01 和四项验收。机器繁忙时按用户授权用隔离目录并行。原生 185 + 219 + 232、运行器 84、固定条件截图 54 均通过。原始 44/51，受控覆盖 51/51。额外在研十二区未满足窗口时限。原始结果、输入、命令、程序身份和本次逐项时间见[交付报告](../../reports/006-staged-startup.md)。
+
+landed · Autustry main `517bf9d → cf56f6e`，auto-ui 本地 master `2fc5db3ce → ad81eb24a`，远端 master `1eef1fb31 → c5e6d2a30`。保留现有开发内容，未强推。
+
+canonical_verified · 在 `cf56f6e` 核对 SD-01 设计、启动说明、路线和测试文件。Git 对象分别为 `7a161b836f`、`9ca62a224f`、`6726394974`、`600e771c6f`。首页和新分层文档共存。归档时调整状态和相对链接。
+
+archived · 6/6 完成，记录 [T-05 复审](../../reviews/006-staged-startup.md)。保留原始未通过项，不放宽包体、生成顺序或计时要求。
 
 ## 10. 待澄清事项
 
