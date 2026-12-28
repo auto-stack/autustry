@@ -2,7 +2,7 @@
 
 主线使用 **Auto + AGE 2D**。先查清应用启动、资源调度和模块职责，再确定现有引擎接口能承接哪些行为。Autustry 管理游戏内容与规则，AGE 2D 管理通用运行机制。
 
-当前交付为桌面客户端源码调研和一个可运行的 AGE 验证工程。主线尚无可玩的游戏场景，也没有引入 Mindustry 的代码或素材。
+PLAN-006 提供 Windows 分阶段启动演示和实窗回归，使用临时生成的项目与自有图集。主线尚无可玩的游戏场景，也没有引入 Mindustry 的代码或素材。
 
 | 文档 | 可以查到什么 |
 | --- | --- |
@@ -12,6 +12,17 @@
 | [Autustry 与 AGE 2D 技术边界](docs/designs/age-2d-rts.md) | 已有接口、参数和时间语义差异、待验证的引擎缺口 |
 | [SourcePorting 路线](docs/roadmaps/autustry.md) | 两层进展、阶段依赖和模块验收记录 |
 | [AGE 2D 启动验证](tests/age_boot/README.md) | Windows 桌面启动、目录与 PCK 加载、Auto 首步、离屏截帧和错误对照 |
+
+## 观察分阶段启动
+
+在配套的 auto-ui 工作树中准备好含 PLAN-006 的播放器后，从 Autustry 运行以下命令。
+
+```powershell
+$player = '../auto-ui/crates/autographics-auto-driver/target/debug/age-2d-window.exe'
+python -B tests/age_boot/demo.py --player $player
+```
+
+窗口先显示 AGE 2D 加载页。资源读取、纹理解码和设备上传完成后，同一窗口出现由项目地图绘出的 READY 字样。可用 `--pages 0` 或 `--pages 64` 改变纹理数量，用 `--loading-report out/boot-1.json` 写一份新的时间记录。每次指定未占用的文件名。准备步骤与参数见[实窗验证](tests/age_boot/README.md#分阶段窗口)。
 
 ## 运行最小验证
 

@@ -23,6 +23,7 @@ FAILURES = {
     "bad-project": ("project", "game2d.project"),
     "bad-pck": ("source", "broken.pck", "invalid AGEPCK01 header"),
     "missing": ("atlases", "swatch.png"),
+    "corrupt": ("atlases", "swatch.png", "invalid: PNG"),
     "dimensions": ("upload", "atlas dimensions mismatch for sample: 2x2 != 4x2"),
 }
 # Deliberately absent inputs. The CLI must diagnose the conflicting flags first.
@@ -37,6 +38,8 @@ ARGS = {
     "replay": (["--window", STAGED, "--project", "absent", "--replay", "x"],
                "--replay cannot be combined"),
     "no-staged": (["--window", "--project", "absent"], "--loading-report requires"),
+    "alias-record": (["--window", STAGED, "--project", "absent", "--record", "./LOADING.json"],
+                     "separate output file"),
     "same-report": (["--window", STAGED, "--project", "absent", "--report", "loading.json"],
                     "separate output file"),
 }
@@ -93,6 +96,13 @@ def prepare(root, args):
         doc.write_bytes(b"{")
     elif case == "missing":
         (src / "swatch.png").unlink()
+    elif case == "corrupt":
+        body = b"truncated"
+        (src / "swatch.png").write_bytes(body)
+        tileset = src / "tileset.json"
+        data = json.loads(tileset.read_bytes())
+        data["atlases"][0]["sha256"] = sha256(body).hexdigest()
+        write_json(tileset, data)
     elif case == "dimensions":
         tileset = src / "tileset.json"
         data = json.loads(tileset.read_bytes())

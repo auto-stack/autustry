@@ -34,7 +34,41 @@ python -B tests/age_boot/window.py --player $player
 
 `window.py` 复用相同的临时项目，以 `--window --report` 启动播放器。它按标题和子进程 PID 找到可见窗口，向该窗口请求两次重绘并发送 `WM_CLOSE`。不移动鼠标，不发送键盘输入。测试要求子进程正常退出，报告无固定步错误，且至少两个连续固定步各执行一次 Auto 回调。没有 `ping` 输入，因此首步写入的 `ack` 应始终为 0。
 
-## Windows 实测
+## 分阶段窗口
+
+以下用例面向本地 Windows 交互式桌面、NTFS、可用的 wgpu 设备和 Python 3。先独立准备程序。默认布局为 Autustry 和 auto-ui 并列，auto-lang 依赖按驱动 Cargo.toml 布置。测试不调用构建工具。
+
+```powershell
+$driver = '../auto-ui/crates/autographics-auto-driver'
+Push-Location $driver
+cargo build --locked --bin age-2d-window --bin age-2d-studio
+Pop-Location
+$bin = "$driver/target/debug"
+$player = "$bin/age-2d-window.exe"
+$studio = "$bin/age-2d-studio.exe"
+python -B tests/age_boot/demo.py --player $player --pages 24
+```
+
+也可以直接对项目运行 `& $player --window --staged-loading --project $path --loading-report $newFile`。用 `--pck $pack` 替代 `--project $path` 可读取独立包。诊断路径使用新文件，与固定步报告和录制路径分开。文件在首帧呈现、取消或出错时生成。对同一运行，先看 `events` 中的 `present`、`start_io` 和 `project_frame`，再用 `worker` 的 `elapsed_us` 比较后台完成时间与实际绘制时间。
+
+```powershell
+python -B tests/age_boot/staged.py --player $player --case directory
+python -B tests/age_boot/staged.py --player $player --studio $studio --case pck
+python -B tests/age_boot/staged.py --player $player --case cancel
+```
+
+每次运行一个用例。用 `--scratch` 可以指定临时父目录。通过 `--external-project $dir` 可单独检查非固定步项目的同窗接管，建议传入独立测试副本。
+
+| 用例 | 关键断言 |
+| --- | --- |
+| `directory`、`pck` | 暂停真实文件打开。包已移除原始目录。检查先显示再读取、同一 HWND、阶段与计数、首帧 tick 为 0，接管后计时及录制正常 |
+| `resize`、`cancel` | 用 NTFS 文件机会锁阻塞第二张纹理，连续两次缩放，进度保持 1/2 即 52%。继续时保留尺寸，取消时要求在锁释放前退出 |
+| `bad-project`、`bad-pck`、`missing`、`corrupt`、`dimensions` | 检查项目、包头、缺图、摘要正确但解码失败、尺寸不符。报告中不能出现项目首帧或 100% |
+| `no-window`、`no-source`、`both`、`script`、`replay`、`no-staged`、`alias-record`、`same-report` | 在读项目之前拒绝不支持的入口或重叠的输出，退出码为 2 |
+
+演示项目用 512×512 自有色块增加实际解码和上传工作量。加载页由 AGE 绘制，最终的 READY 是示例地图。此处不测试游戏内容、资源热替换、移动端或跨平台字体。
+
+## Windows 实测（原同步入口）
 
 2026-12-28，Python 3.14.2，截帧检查使用 Pillow 12.3.0。以下耗时包含 Python 启动和临时目录清理。四种无窗口调用的正常加载均返回 0，状态为 `ping=1, ack=1`，换图与缺图均返回 2。
 
