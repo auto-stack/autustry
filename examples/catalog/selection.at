@@ -1,0 +1,57 @@
+// The export tool supplies literal lookup tables. Only Auto follows the links.
+// A bounded traversal prevents a broken table from trapping the event loop.
+fn select_content(request str) Str {
+    var id = request
+    var route = "direct"
+    var remaining = catalog_size()
+    while remaining > 0 {
+        let target_id = alias_target(id)
+        if target_id != "" {
+            id = target_id
+            route = "alias"
+        } else {
+            let icon = item_icon(id)
+            if icon == "" {
+                return "kv_set|error|unknown"
+            }
+            if region_frame(icon) != "" {
+                return "kv_set|request|" + request + ";kv_set|selected|" + id + ";kv_set|route|" + route + ";emit_signal|Catalog|refresh"
+            }
+            let fallback = item_fallback(id)
+            if fallback == "" {
+                return "kv_set|error|unavailable"
+            }
+            id = fallback
+            route = "fallback"
+        }
+        remaining = remaining - 1
+    }
+    return "kv_set|error|cycle"
+}
+
+pub fn ready(ctx str) Str {
+    return select_content("item.ore")
+}
+
+pub fn choose(ctx str) Str {
+    let request = clicked_id(ctx)
+    if request == "" {
+        return ""
+    }
+    return select_content(request)
+}
+
+// Read the committed selection in the subsequent signal. The view never
+// mirrors a button's action ID directly and does not poll the JSON report.
+pub fn refresh(ctx str) Str {
+    if !ctx.contains("event=signal:refresh;") {
+        return ""
+    }
+    let id = selected_id(ctx)
+    let icon = item_icon(id)
+    let frame = region_frame(icon)
+    if frame == "" {
+        return "kv_set|error|unbound"
+    }
+    return "kv_set|shown|" + id + ";ui_set_tex|icon|" + frame + ";node_spawn|preview|" + frame + "|1|1.625|1.5|0.75|2"
+}
