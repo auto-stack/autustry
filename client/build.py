@@ -9,6 +9,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from client.art import skyline, terrain, wordmark, badge
+from client.world import accessors, compile_worlds
 from tools.catalog import export_catalog
 from tools.catalog_auto import bind_script
 
@@ -19,11 +20,12 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf8")
 
 
-def assets(root):
+def assets(root, extra):
     pages, regions, items = [], [], []
     for key, art in (("dawn", skyline()), ("night", skyline(True)),
                      ("mesa", terrain(False)), ("delta", terrain(True)),
-                     ("title", wordmark()), ("chart", badge(True)), ("sliders", badge(False))):
+                     ("title", wordmark()), ("chart", badge(True)), ("sliders", badge(False)),
+                     *extra.items()):
         name = key + ".png"
         art.save(root/name)
         pages.append(dict(id=key, path=name, width=art.width, height=art.height,
@@ -109,6 +111,7 @@ def controls(catalog):
         text("habitat", 38, 58, 480, "", .96),
         texture("preview", (42, 98, 480, 264), "mesa"),
         button("returnDetail", (42, 382, 204, 46), "Back to maps", "back"),
+        button("explore", (318, 382, 204, 46), "Explore", "explore"),
     ])
     settings = modal("settings", "settings", (496, 270), [
         text("displayTitle", 34, 23, 400, "Display settings", 1.52),
@@ -116,7 +119,7 @@ def controls(catalog):
         button("nextSky", (38, 119, 420, 46), "<     {kv.lighting}     >", "cycle"),
         button("returnSettings", (38, 187, 135, 46), "Back", "back"),
     ])
-    root = panel("client", full, [
+    home = panel("home", full, [
         sky("home"),
         texture("brand", (60, 149, 282, 48), "title"),
         button("browse", (60, 239, 282, 56), "Select map", "browse"),
@@ -124,23 +127,49 @@ def controls(catalog):
         button("configure", (60, 307, 282, 56), "Settings", "settings"),
         texture("displayBadge", (82, 323, 24, 24), "sliders"),
         text("controls", 56, 464, 435, "Tab   Navigate      Enter   Select      Esc   Back", .80),
-        maps, settings, detail,
     ])
+    def surface(key, box, children, visible=True):
+        return control(key, box, dict(type="panel", style=style([0, 0, 0, 0])),
+                       children=children, visible=visible)
+
+    def shield(key, box):
+        # An ordinary non-focusable button also consumes pointer and wheel hits.
+        return control(key, box, dict(type="button", label="", action_id="shield"))
+
+    hud = surface("hud", full, [
+        shield("regionBar", (16, 16, 241, 48)),
+        texture("regionIcon", (30, 27, 26, 26), "chart"),
+        text("regionName", 67, 24, 184, "", 1.05),
+        button("exitRegion", (784, 16, 160, 48), "Back   Esc", "back"),
+        shield("guide", (16, 480, 496, 44)),
+        text("gesture", 32, 487, 465, "Pan  MMB      Zoom  Wheel      Inspect  Click", .83),
+        surface("readout", (547, 432, 397, 92), [
+            shield("infoBar", (0, 0, 397, 92)),
+            text("siteName", 15, 10, 252, "", 1.15),
+            text("siteInfo", 15, 50, 366, "", .88),
+            button("deselect", (274, 9, 108, 36), "Clear", "clear"),
+        ], visible=False),
+    ], visible=False)
+    root = surface("client", full, [home, maps, settings, detail, hud])
     return dict(root=root, strict_textures=True, focused_id="browse", theme=THEME,
                 skin=dict(modals=["maps", "settings", "detail"]))
 
 
 def build(root):
     root.mkdir(parents=True, exist_ok=False)
-    catalog = assets(root)
+    extra, tiles, maps, zones = compile_worlds()
+    catalog = assets(root, extra)
     project = root/"project"
     project.mkdir()
     for page in catalog["pages"]:
         shutil.copyfile(root/page["path"], project/page["path"])
-    (project/"menu.at").write_text(bind_script(catalog, HERE/"menu.at"), encoding="utf8")
+    script = bind_script(catalog, HERE/"menu.at") + "\n" + accessors()
+    (project/"menu.at").write_text(script, encoding="utf8")
+    for key, data in maps.items():
+        write(project/zones[key]["tilemap"], data)
     write(project/"tileset.json", dict(schema="age.tileset/2", tile_px=1,
           atlases=catalog["pages"], tiles=[dict(id=1, name="backdrop", solid=False,
-                                                atlas="dawn", rect=[0, 0, 1, 1])]))
+                                                atlas="dawn", rect=[0, 0, 1, 1]), *tiles]))
     write(project/"map.tilemap.json", dict(schema="age.tilemap/2", tileset="tileset.json",
           projection=dict(layout="square", tile_w=1, tile_h=1),
           layers=[{"name":"backdrop", "pass":"ground", "order":0,
@@ -149,11 +178,13 @@ def build(root):
           viewport=[WIDTH, HEIGHT], base_viewport=[WIDTH, HEIGHT],
           stretch_mode="canvas_items", stretch_aspect="keep", tilemap="map.tilemap.json",
           camera=dict(left=0, top=0, width=16, height=9, clear_color=[0, 0, 0, 1]),
-          player=dict(spawn=[20, 18], atlas="dawn", rect=[0, 0, 1, 1],
+          zones=zones,
+          player=dict(spawn=[20, 18], atlas="invisible", rect=[0, 0, 16, 16],
                       size=[1, 1], radius=.3, speed=0, jump_impulse=0),
           ui_tree=controls(catalog), sandbox_scripts=True,
           auto_scripts=dict(node_scripts=[dict(node_name="Client", script="menu.at",
-                 on_ready="begin", on_ui_action="route")])))
+                 on_ready="begin", on_ui_action="route", on_signal="world_changed",
+                 on_tile_click="inspect")])))
     return project
 
 

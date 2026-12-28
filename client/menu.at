@@ -38,7 +38,16 @@ fn preview(key str) Str {
 
 pub fn route(ctx str) Str {
     let intent = navigation(ctx)
+    if ctx.contains(";kv.page=world;") {
+        if intent == "back" { return clear_selection() + ";try_warp_zone|main" }
+        if ctx.contains("event=ui_action:clear;") { return clear_selection() }
+        return ""
+    }
     if ctx.contains(";kv.page=detail;") {
+        if ctx.contains("event=ui_action:explore;") {
+            if ctx.contains(";kv.candidate=mesa;") { return "try_warp_zone|mesa" }
+            if ctx.contains(";kv.candidate=delta;") { return "try_warp_zone|delta" }
+        }
         if intent == "back" {
             return "ui_show|detail|false;kv_set|candidate|none;kv_set|page|maps"
         }
@@ -66,5 +75,40 @@ pub fn route(ctx str) Str {
         if intent == "settings" { return "ui_show|settings|true;kv_set|page|settings" }
         if intent == "browse" { return "ui_show|maps|true;kv_set|page|maps" }
     }
+    return ""
+}
+
+// A failed request leaves the preview and candidate intact.
+pub fn world_changed(ctx str) Str {
+    if ctx.contains("event=signal:zone_failed;") {
+        if ctx.contains(";kv.page=detail;") {
+            return "ui_set_text|habitat|Map unavailable. Return to maps."
+        }
+        return ""
+    }
+    if !ctx.contains("event=signal:zone_entered;") { return "" }
+    if ctx.contains(";zone=main;") {
+        return "ui_show|hud|false;ui_show|home|true;kv_set|candidate|none;kv_set|page|home"
+    }
+    if !ctx.contains(";kv.page=detail;") { return "" }
+    var region = ""
+    if ctx.contains(";zone=mesa;") { region = "Copper Mesa" }
+    if ctx.contains(";zone=delta;") { region = "Tidal Reach" }
+    if region == "" { return "" }
+    return "ui_show|detail|false;ui_show|maps|false;ui_show|home|false;ui_set_text|regionName|" + region + ";kv_set|page|world;ui_show|hud|true;" + clear_selection()
+}
+
+fn clear_selection() Str {
+    return "remove_prop|selected_frame;ui_show|readout|false;kv_set|selected|none"
+}
+
+fn describe(label str, role str, address str, xy str) Str {
+    let frame = "remove_prop|selected_frame;spawn_prop|selected_frame|bracket|" + xy + "|1.75|1.75"
+    let panel = ";ui_set_text|siteName|" + label + ";ui_set_text|siteInfo|" + role + "   /   " + address
+    return frame + panel + ";ui_show|readout|true;kv_set|selected|" + label
+}
+
+pub fn inspect(ctx str) Str {
+    if ctx.contains(";kv.page=world;") { return survey_hit(ctx) }
     return ""
 }
