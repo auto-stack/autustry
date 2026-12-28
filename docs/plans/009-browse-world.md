@@ -7,7 +7,7 @@ author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 0
+current_step: 4
 total_steps: 8
 depends_on: [PLAN-008]
 affects: [autustry, auto-ui]
@@ -76,10 +76,10 @@ Windows x64、Auto、AGE 2D、Rust dev/test、Python 生成数据与验证、Pil
 
 工作树 `D:/autostack/.wt/autustry-009/{autustry,auto-ui}`，各自分支 `plan-009-browse-world`。同组只读 auto-lang。证据根 `D:/autostack/plan-artifacts/plan-009/autustry-world/`。
 
-- [ ] T-01 work · 调研普通开局、战役和编辑器，新增 docs/reports/java-world-lifecycle.md。V01。
-- [ ] T-02 work · 基于既有 world_input、脚本与窗口输入增加浏览相机。V03。
-- [ ] T-03 work · 扩展分区加载、切换与回调，显式隔离可恢复失败。V04。
-- [ ] T-04 work · 在 T-01 的边界内完成两张自有地图、Auto 会话与 HUD，接入 T-02、T-03。V02、V03。
+- [x] T-01 work · 调研普通开局、战役和编辑器，新增 docs/reports/java-world-lifecycle.md。V01。
+- [x] T-02 work · 基于既有 world_input、脚本与窗口输入增加浏览相机。V03。
+- [x] T-03 work · 扩展分区加载、切换与回调，显式隔离可恢复失败。V04。
+- [x] T-04 work · 在 T-01 的边界内完成两张自有地图、Auto 会话与 HUD，接入 T-02、T-03。V02、V03。
 - [ ] T-05 work · 补齐玩家入口、损坏与兼容对照，完成 V02 至 V05。
 - [ ] T-06 work · 更新 SD-01 至 SD-03、路线与操作说明，核对 V06。
 - [ ] T-07 review · 独立终审 V01 至 V06。
@@ -88,6 +88,14 @@ Windows x64、Auto、AGE 2D、Rust dev/test、Python 生成数据与验证、Pil
 ## 9. 复审记录
 
 2026-12-28 · stage: new · PLAN-009 r1 · outcome: pass · next: work。以本次提交 §1 至 §8 为批准快照。用户授权开发 G3 和兼容回归，保留原验收条件。
+
+### 2026-12-28 · T-01 至 T-04
+
+stage: work · status: executing · next: T-05。批准快照 Autustry `947ded2`。主检出只记录计划，候选分支均为 `plan-009-browse-world`。保留 auto-ui 主检出及 WindRest Haven 的并行开发。
+
+- T-01 · `a3bacc9` 通过本地 Java 静态对照，普通图先行，战役进度和编辑器试玩分离。详见候选 docs/reports/java-world-lifecycle.md。
+- T-02、T-03 · auto-ui `3ea1ec12e`、`aa573008e`，加入普通分区的有界浏览镜头与失败隔离。V03 首次缩到 800×600 时脚本路径仍返回 16×9，实窗已更新。复用 world_resize 修复脚本的缩放和拉伸，限定在新开关，提交 `42a3350c3`。原断言不变。
+- T-04 · Autustry `c19bebe`。两张 64×40 地图各有 8 个静态对象。Auto 在分区结果信号后切换页面。单函数生成点选表会超过编译期分配预算，已按对象拆分。实窗和目录、PCK 的交互均通过，兼容长任务在独立目录进行中。
 
 ## 10. 待澄清事项
 
