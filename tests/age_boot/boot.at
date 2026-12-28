@@ -1,0 +1,15 @@
+fn on_fixed_command(ctx str) str {
+    if ctx.contains("event=fixed_command:ping;") {
+        let received = state.set_i32(node2d.self_id(), "ping", 1)
+    }
+    return ""
+}
+
+fn on_fixed_tick(ctx str) str {
+    if ctx.contains("event=fixed_tick;fixed_tick=1;") {
+        let me = node2d.self_id()
+        let ping = state.get_i32(me, "ping", 0)
+        let acknowledged = state.set_i32(me, "ack", ping)
+    }
+    return ""
+}
