@@ -2,7 +2,18 @@
 
 主线使用 **Auto + AGE 2D**。先查清应用启动、资源调度和模块职责，再确定现有引擎接口能承接哪些行为。Autustry 管理游戏内容与规则，AGE 2D 管理通用运行机制。
 
-[PLAN-006](docs/reports/006-staged-startup.md) 提供 Windows 分阶段启动演示和实窗回归，使用临时生成的项目与自有图集。主线尚无可玩的游戏场景，也没有引入 Mindustry 的代码或素材。
+[启动桌面菜单](tests/client/README.md) · [菜单模块走读](docs/reports/java-menu-lifecycle.md)
+
+需要带 PLAN-008 界面扩展的 AGE 播放器。运行后可切换晨光和夜景，打开两张地图预览，再逐级返回。目前到选图为止，尚未进入可玩的世界。图像和界面由项目自有代码生成，未引入 Mindustry 的代码或素材。
+
+```powershell
+$player = '../auto-ui/crates/autographics-auto-driver/target/debug/age-2d-window.exe'
+$out = Join-Path $env:TEMP ("autustry-" + [guid]::NewGuid())
+python -B client/build.py --out $out
+& $player --window --staged-loading --project "$out/project"
+```
+
+[PLAN-006](docs/reports/006-staged-startup.md) 仍提供独立的 Windows 启动演示和实窗回归。
 
 | 文档 | 可以查到什么 |
 | --- | --- |
