@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-007
-status: executing
+status: execution_done
 delivered: false
 feature_name: catalog
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 0
+current_step: 4
 total_steps: 6
 depends_on: [PLAN-006]
 affects: [autustry]
@@ -69,16 +69,80 @@ SD-01 · `docs/designs/autustry-game.md` 的“内容与图集的交接”由提
 
 权威计划位于 Autustry main。工作树 `D:/autostack/.wt/autustry-007/autustry`，分支 `plan-007-catalog`。证据目录 `D:/autostack/plan-artifacts/plan-007/autustry-catalog`。
 
-- [ ] T-01 work · 新增 tools/catalog.py 和 tests/catalog/test_catalog.py，定义并验证可复用导出，V01、AC-01。
-- [ ] T-02 work · 新增 Auto 样例与 tests/catalog/probe.py，结合 T-01 验证目录、包、跨页内容选择，V02、AC-02。
-- [ ] T-03 work · 新增 tests/catalog/fixed_probe.py 及独立自有输入，和 T-02 对照状态交换，V03、AC-03。
-- [ ] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
+- [x] T-01 work · 新增 tools/catalog.py 和 tests/catalog/test_catalog.py，定义并验证可复用导出，V01、AC-01。
+- [x] T-02 work · 新增 Auto 样例与 tests/catalog/probe.py，结合 T-01 验证目录、包、跨页内容选择，V02、AC-02。
+- [x] T-03 work · 新增 tests/catalog/fixed_probe.py 及独立自有输入，和 T-02 对照状态交换，V03、AC-03。
+- [x] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
 - [ ] T-05 review · 独立复核实施提交、AC-01 至 AC-04 和文档。
 - [ ] T-06 merge · 经授权后集成、发布、归档。
 
 ## 9. 复审记录
 
 2026-12-28 · stage: new · PLAN-007 r1 · outcome: pass · next: work。用户授权范围对应 §1 至 §8，以此次提交的计划原文为基线。
+
+### 2026-12-28 · stage: work · PLAN-007 r1
+
+outcome: pass · next: review。T-01 至 T-04 和 AC-01 至 AC-03 已实测，SD-01 和 SD-02 已写入计划工作树，AC-04 待独立复核。合同来自 `4926bb4` 的 §1 至 §8。分支 `plan-007-catalog` 从同一版本建立，T-01 `4b156f8`、T-02 `7001423`、T-03 `0bd40c7`、T-04 `1090c72b03f9d99d11cc74cda598dd091f92cd25`。T-05 前冻结。主检出只记录计划进度。
+
+- Windows x64，Python 3.14.2，Pillow 12.3.0。沿用 PLAN-006 发布候选的预构建 dev 程序，auto-ui `c5e6d2a30`、auto-lang `165f2956d4`。播放器 SHA-256 `728f6adf6d5584ab3b14fafac2b09eb2fc3a352c05b7b26829764fed2528ba15`，Studio `a3c30a33cbd0ae47ed3a9bcd531bd180f576ce601c09e95b0d687760eba9c285`。未触发构建。按本轮授权隔离并行，等待 0 秒。日志位于 §8 证据目录。未修改引擎，未把 PLAN-006 的 WindRest 结果重复计入。一个计划的不同调试轮次不叠加成覆盖数量。
+- V01 · `python -B -m unittest discover -s tests/catalog -v --durations 0` 25/25 无跳过，0.3609398 秒。以相同 discovery 和计时结果器再跑全部 25 项，导入 0.0630586、发现 0.1409857、执行含清理 0.1410798、进程外层 0.4541122 秒。见 `unit/174417843.json`。旧目录摘要、错误来源及临时文件清理均有断言。
+- V02 · `python -B tests/catalog/probe.py --player $player --studio $studio --case $name` 11/11，无跳过。首次手动准备的 Auto 变量使用了保留字，语法拒绝 0.1359275 秒，改名后试跑 1.5712873 秒。首轮 3、6、2 项探针均通过，外层 11.5540737、22.0880747、7.7419982 秒。最后一次在提交代码上全跑，计时见下。每例独立启动，两条入口分别比对像素和实际命令。11 组共 28 对帧摘要一致。原布局、交换页序、跨页重排的三帧哈希逐项一致，首帧 `61d1c5871fa19be788623eaaf871ec486ff618709e073bda1ded2ca43252bc4d`。页内横纵裁切、单格水平和垂直翻转均不影响其他消费者。两项无效 UI 声明均只有背景，退出 0。去掉信号回调后，选择改变而显示值不变。
+- V03 · `python -B tests/catalog/fixed_probe.py --player $player --case $name` 最终 6/6，无跳过。首次 4/6，外层 4.4444354 秒。`legacy-click` 和 `ui-write` 初检误以为拒绝时脚本错误数为 0。按 `window2d/script.rs` 的报告逻辑核实固定错误恰好计一次，修正后要求错误数 1、错误信息、钩子、未提交状态与回滚均吻合。最终准备 0.2978934、执行含断言 4.5584874、清理 0.0037836、进程外层合计 5.0709570 秒。两次真实点击只投递 add，下一步按序提交，更新读取 9。标签仍匹配 7，初始 KV 改成 9 时两帧都匹配 9。
+- V04 · `examples/catalog/build.py --out` 0.1133342 秒，`tools/catalog.py` 实际输入、缺文件反例分别 0.0872517、0.0863125 秒，验证退出 0、2 及旧文件不变。启动对照 `tests/age_boot/atlas_probe.py --case pair` 1.3103701 秒、`tests/age_boot/check.py --capture` 2.1283414 秒，均以两个预构建程序运行，2/2 通过。各项未分别计量的准备与清理包含在外层时间。工作树检查 15 个 Markdown、112 处链接与 8 个测试脚本 0.0190641 秒，Git 格式检查通过。基线核对、计时汇总见 `evidence.py`。外层时间为独立调用总和，未计量并发日历跨度。
+
+以下均以秒计，V01 含每例准备和清理，V02 与 V03 的每个独立进程均满足 10 秒上限。
+
+| V01 · test_catalog.CatalogTests | 实测 s |
+| --- | ---: |
+| `test_alias_cannot_shadow_item` | 0.0155350 |
+| `test_atomic_publish_failure_cleans_temp_file` | 0.0045946 |
+| `test_changed_pixels_under_same_path` | 0.0042074 |
+| `test_cycle_in_aliases` | 0.0048679 |
+| `test_duplicate_content_and_region_names` | 0.0050904 |
+| `test_duplicate_keys_and_malformed_document` | 0.0037390 |
+| `test_extra_page_conflicting_size_or_digest` | 0.0056194 |
+| `test_fallback_cycle_even_with_available_icon` | 0.0037671 |
+| `test_identical_page_from_another_file_collapses` | 0.0048363 |
+| `test_missing_alias_target` | 0.0033507 |
+| `test_missing_fallback_or_unusable_final_item` | 0.0062517 |
+| `test_missing_page_file` | 0.0033318 |
+| `test_nested_page_paths_and_equal_bytes_under_different_sources` | 0.0055043 |
+| `test_page_conflict_checked_before_missing_file` | 0.0034121 |
+| `test_png_dimensions_and_limit` | 0.0064606 |
+| `test_region_coordinates` | 0.0121123 |
+| `test_region_missing_page_reference` | 0.0031973 |
+| `test_reject_output_overlapping_an_input` | 0.0036463 |
+| `test_relative_paths_only` | 0.0057339 |
+| `test_required_icon_cannot_fall_back` | 0.0046866 |
+| `test_script_delimiters_rejected` | 0.0113251 |
+| `test_stable_bytes_and_symbolic_references` | 0.0043901 |
+| `test_types_are_not_coerced` | 0.0045531 |
+| `test_unsupported_metadata_cannot_be_dropped` | 0.0032621 |
+| `test_unsupported_png_and_truncation_with_matching_digest` | 0.0070738 |
+
+| V02 · probe.py | 准备 | 目录 | 导出 | 包 | 清理 | 含清理 | 外层 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `normal` | 0.0725037 | 1.6818138 | 0.2899532 | 1.7203742 | 0.0023776 | 3.7670344 | 3.8180563 |
+| `reordered` | 0.0640134 | 1.6729296 | 0.3010632 | 1.6495267 | 0.0025409 | 3.6900873 | 3.7189566 |
+| `repacked` | 0.0633772 | 1.6687630 | 0.3325659 | 1.7234174 | 0.0029987 | 3.7911361 | 3.8209101 |
+| `vertical` | 0.0743750 | 1.6866762 | 0.3045584 | 1.6908545 | 0.0023604 | 3.7588347 | 3.7876261 |
+| `flip-x` | 0.0617348 | 1.6673954 | 0.2742918 | 1.6426964 | 0.0028568 | 3.6489892 | 3.6758570 |
+| `flip-y` | 0.0656385 | 1.6415323 | 0.3027659 | 1.6536857 | 0.0024436 | 3.6660797 | 3.6946283 |
+| `alias` | 0.0664256 | 1.6378998 | 0.2896125 | 1.6520679 | 0.0028856 | 3.6489047 | 3.6781319 |
+| `available` | 0.0651692 | 1.6715140 | 0.3917230 | 1.6675285 | 0.0028806 | 3.7988275 | 3.8280162 |
+| `no-signal` | 0.0677293 | 1.7397093 | 0.3173809 | 1.6274604 | 0.0031181 | 3.7554153 | 3.7839531 |
+| `ui-missing` | 0.1088674 | 1.6236650 | 0.2914065 | 1.8248761 | 0.0028676 | 3.8516949 | 3.8805740 |
+| `ui-outside` | 0.0748122 | 1.6536858 | 0.3225911 | 1.9607539 | 0.0034469 | 4.0153027 | 4.0496127 |
+| 合计 | 0.7846463 | 18.3455842 | 3.4179124 | 18.8132417 | 0.0307768 | 41.3923065 | 41.7363223 |
+
+| V03 · fixed_probe.py | 初次含清理 s | 最终含清理 s | 最终外层 s |
+| --- | ---: | ---: | ---: |
+| `queued` | 0.2808266 | 0.3185072 | 0.3606208 |
+| `commit` | 1.7185970 | 1.9021398 | 1.9448163 |
+| `kv-control` | 1.6291337 | 1.8912633 | 1.9248090 |
+| `legacy-click` | 0.2642562 | 0.3214581 | 0.3538259 |
+| `legacy-hook` | 0.1072722 | 0.1309812 | 0.1624184 |
+| `ui-write` | 0.2712270 | 0.2958148 | 0.3244666 |
 
 ## 10. 待澄清事项
 
