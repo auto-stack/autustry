@@ -11,6 +11,7 @@
 | AGE 2D 底层 · [设计](docs/designs/age-2d-runtime.md) / [路线](docs/roadmaps/age-2d-runtime.md) | 宿主、资源、脚本、输入和绘制的现有能力、限制及跨层验收 |
 | [Autustry 与 AGE 2D 技术边界](docs/designs/age-2d-rts.md) | 已有接口、参数和时间语义差异、待验证的引擎缺口 |
 | [SourcePorting 路线](docs/roadmaps/autustry.md) | 两层进展、阶段依赖和模块验收记录 |
+| [内容目录和 UI 状态实验](tests/catalog/README.md) | 用自制色块查看跨页选图、别名、缺项回退及固定步状态的可见性 |
 | [AGE 2D 启动验证](tests/age_boot/README.md) | Windows 桌面启动、目录与 PCK 加载、Auto 首步、离屏截帧和错误对照 |
 
 ## 观察分阶段启动
