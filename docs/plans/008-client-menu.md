@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-008
-status: executing
+status: execution_done
 delivered: false
 feature_name: client-menu
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 4
+current_step: 6
 total_steps: 8
 depends_on: [PLAN-007]
 affects: [autustry, auto-ui]
@@ -76,8 +76,8 @@ Auto、AGE 2D、Rust debug/dev/test、Python 和 Pillow 用于声明生成、自
 - [x] T-02 work · AGE 纹理适配、严格检查和兼容验证，V02。
 - [x] T-03 work · 固定状态只读投影及实验，V03。
 - [x] T-04 work · Auto 客户端菜单、设置与选图，V01。
-- [ ] T-05 work · 驱动与 WindRest 兼容套件，V04。
-- [ ] T-06 work · 汇总实测、更新 SD-01、SD-02 和路线，V05。
+- [x] T-05 work · 驱动与 WindRest 兼容套件，V04。
+- [x] T-06 work · 汇总实测、更新 SD-01、SD-02 和路线，V05。
 - [ ] T-07 review · 独立复审两个仓库及验收。
 - [ ] T-08 merge · 后续授权后合入、归档和发布。
 
@@ -163,7 +163,7 @@ V03 表中 legacy-commit 是旧程序反例，v03-commit 是超时尝试，reche
 
 ### 2026-12-28 · stage: work · PLAN-008 r1 · T-02 与 T-04
 
-- V01 · 对照旧播放器代码发现可进一步区分两次返回的效果。只读预审后在 Autustry `a2b0a29205b41f6ce01b97af9b656b63b387a855` 补充 cancel。此变更只在用例表追加一组输入并更新说明。程序、项目和原有动作未变。目录准备 0.0809685、执行 3.0839510、断言 0.0201670、清理 0.0011896、含清理 3.1864422、外层 3.2405979 秒。独立包准备 0.0842782、执行 3.2751799、断言 0.0282302、清理 0.0017261、含清理 3.3896027、外层 3.4519579 秒。只退出详情后两端均停在地图列表，候选为空。总计目录 8/8，包 6/6，14 对帧哈希及最终状态一致。相同动作按原顺序逐帧比较。额外将两组不同绘制顺序的同名页面横比，列表有 5 个像素、详情有 16 个像素相差 1 个色阶。重放两组命令分别 3.6483620 和 3.4452645 秒，组内两端仍完全相同。
+- V01 · 独立预审建议进一步区分两次返回的效果。只读预审后在 Autustry `a2b0a29205b41f6ce01b97af9b656b63b387a855` 补充 cancel。此变更只在用例表追加一组输入并更新说明。程序、项目和原有动作未变。目录准备 0.0809685、执行 3.0839510、断言 0.0201670、清理 0.0011896、含清理 3.1864422、外层 3.2405979 秒。独立包准备 0.0842782、执行 3.2751799、断言 0.0282302、清理 0.0017261、含清理 3.3896027、外层 3.4519579 秒。只退出详情后两端均停在地图列表，候选为空。总计目录 8/8，包 6/6，14 对帧哈希及最终状态一致。相同动作按原顺序逐帧比较。额外将两组不同绘制顺序的同名页面横比，列表有 5 个像素、详情有 16 个像素相差 1 个色阶。重放两组命令分别 3.6483620 和 3.4452645 秒，组内两端仍完全相同。
 - V01 实窗 · 本地 `demo/Autustry.cmd` 对应相邻的 `age-2d-window.exe --window --staged-loading --pck Autustry.pck`。用 `smoke8.py` 加载报告和 PLAN-006 的 `Window`、`check_trace` 验证。第一次 9.2465651 秒，项目窗口已出现，关闭等待超时。原限复测 23 个事件，5.937411 秒 ready，同一 HWND 交接并正常关闭。准备 0.0630822、运行 6.6367433、清理 0.0003531、含清理 6.7001786、外层 6.9284504 秒。未发送全局操作。
 - V02 基线 · `python -B -m unittest discover -s tests/catalog -v --durations 0` 27/27，外层 0.8652344 秒。`tests/catalog/probe.py --player $player --studio $studio --case $name` 11/11，最终外层 80.0801076 秒。并行时 8 项先在子进程超时等时间边界失败，错开执行后全部按原限制通过。28 对画面摘要与 PLAN-007 修复后完全相同。
 - 启动基线 · 额外避峰 72.2711942 秒，用 `tests/age_boot/staged.py --case` 17 项、`check.py` 及 capture、studio 的组合 4 项、`window.py` 1 项。首次 resize 两次通知间隔 70,807 微秒，低于原断言的 100,000。cancel 首次也在载入中的窗口尺寸事件上失败。低负载时用相同命令和样例复核均通过。共 22/22，最终外层 46.5865234 秒。原始退出码和各次时间见下表，外层含准备、清理。核对身份和摘要 `legacy8.py` 0.0373582 秒。
@@ -207,6 +207,62 @@ V03 表中 legacy-commit 是旧程序反例，v03-commit 是超时尝试，reche
 | ui-missing | 8.6206376 | 0 | — | 0 |
 | ui-outside | 8.5782924 | 0 | — | 0 |
 | vertical | 9.2501943 | 0 | — | 0 |
+
+### 2026-12-28 · stage: work · PLAN-008 r1 · 兼容性与交接
+
+#### V04 · WindRest Haven 冻结兼容性测试
+
+**原始 44/51，受控合计 51/51，没有新增失败任务。** 按先前授权隔离并行。2026-12-28 本机时间 18:29:39 至 19:05:17，原始任务与额外对照共 72 次，其中 63 次直接成功。七个原始失败、两个追加反例保留，未放宽画面对比或包体上限。七区、十区、十二区分别使用冻结的兼容版本，十区冻结输入与现场项目在审计时有 115 处差异。结论仅适用于对应版本和输入。
+
+证据根为 `D:/autostack/plan-artifacts/plan-008/autustry-menu/wind/`。本小节路径均相对于此目录。以 `ad81eb24a` 到 `4f24581f9e5c8fe296ca9568b69210af2e6a156a` 的五个 AGE 文件的实际改动，叠加到 PLAN-006 的 gate5、integration、west5 独立源码副本。旧版 render.rs 在 compute_layout 后有独立的装扮预览，纹理检查直接插在布局计算之后，保留各代预览。逐段反向还原与 Cargo 依赖清单均已核验。这里没有加入桌面严格模式错误返回的后续更改。运行器另用叠加后的 AGP 构建。auto-lang 使用 `b41693a6f91d94e2f07c27c485dc9b5b0084fc8f` 只读快照，PLAN-006 的 782 项源输入相同，另核对 13 个构建与 schema 文件。Windows x64，rustc 1.98.0。
+
+以 `stage8.py`、`configure8.py`、`overlay8.py` 和 `prepare_suite8.py` 生成副本和调度入口。源树及输入准备 36.5641506 秒，其中 2,323 个冻结输入复制与核验 25.0101992 秒。依赖核对与路径重定位 1.6409771 秒，代码叠加与反向核对 6.2265604 秒，`preflight6.py` 预检 19.2667753 秒。18:21:57、18:29:36、18:45:10 分别核对全机进程、父进程和锁，存在其他 Cargo、Python 等任务。使用独立构建目录、临时文件和二进制程序，占用等待 0 秒。只在各自显式构建完成后启动对应测试，其他构建与测试交叠。
+
+以 `python -B -u seed6.py integration integration-seed integration-school west5 west5-school integration-unit gate5-unit west5-unit` 和 `python -B -u runner_land.py prep` 预建。使用 `cargo build --offline --locked` 或 `cargo test --offline --locked --no-run`，dev 或 test 增量配置。旧目录中名为 release 的位置只用于原测试查找预建程序。构建用时单列。
+
+| 预建目标 | 秒 |
+| --- | ---: |
+| `integration` | 450.8171217 |
+| `integration-seed` | 68.2115504 |
+| `integration-school` | 59.2923467 |
+| `west5` | 165.8808806 |
+| `west5-school` | 74.1895063 |
+| `integration-unit` | 113.3381931 |
+| `gate5-unit` | 177.5003247 |
+| `west5-unit` | 100.8083379 |
+| runner 源准备与构建 | 3.0452824 + 166.8101281 |
+
+在 `wind/land` 子目录运行 `python -B -u run6.py`、`audit6.py`、`summary6.py`。原生保留 window2d 与 studio2d 全部测试及单例时限。独立运行器在证据根执行 `python -B -u runner_land.py run`，按历史 ID 全选并串行运行。原生三行属于上方四路测试，运行器与四路并行，各行时间不可相加。
+
+| 测试范围 | 结果 | 准备 s | 发现 s | 执行 s | 清理 s | 总时间 s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 四路调度 | 63/72，原始 44/51，受控补齐 7 项 | 4.7871585 | 0.2407156 | 2133.6593145 | 0.0000070 | 2138.6872189 |
+| `gate-native` | 189/189，另 54 项未选 | 0.8465951 | 1.1038835 | 115.3716054 | 0.1336943 | 117.4566052 |
+| `native` | 223/223，另 54 项未选 | 0.9978806 | 0.9316406 | 129.0317626 | 0.2305681 | 131.1926148 |
+| `west5-unit` | 236/236，另 54 项未选 | 0.8425644 | 0.9760217 | 127.3553554 | 0.1258349 | 129.3010512 |
+| 新 AGP 运行器 | 84/84，未排除 | 0.5523052 | 0.3902374 | 445.0299213 | 未分计 | 445.9739089 |
+
+兼容副本涵盖本计划新增的四项原生测试，完整名称前缀 `window2d::tests::fixed_replay_tests::`。每项以 test 配置按 `--exact` 执行，含启动、断言和清理，三代各自均低于 10 秒。
+
+| 用例 | 判据 | gate-native s | native s | west5-unit s |
+| --- | --- | ---: | ---: | ---: |
+| `fixed_labels_capped_frame_matches_single_steps_without_trace` | 长帧上限与连续单步相同 | 0.5549771 | 0.6163704 | 0.5991967 |
+| `fixed_labels_exclude_failed_batch_writes` | 失败批次不得泄漏暂存值 | 0.3809805 | 0.4663012 | 0.3631555 |
+| `fixed_labels_keep_kv_and_legacy_text_independent` | 固定插值与常规 KV 和原文本隔离 | 0.4090815 | 0.4621523 | 0.4233267 |
+| `fixed_labels_read_commits_across_pause_replay_and_reset` | 暂停、回放和重置可见值正确 | 0.6626490 | 0.6871948 | 0.5544868 |
+
+- `current-p11b`、`current-p7a`、`current-p7b`、`current-w2d_25`、`head-on-current`、`source` 复现生成顺序不符。只在副本按原工具调整 project.json 的两行顺序，解析值保持相同。原始 `current-p17c` 复现 280,985,526 字节大于 268,435,456 字节。只去创作图的 `runtime-current-p17c` 仍受生成顺序影响。既有运行时清单和生成顺序同时生效后，原 30 项链全部通过。原始 51 项从开始到结束历时 2036.280016 秒，受控七项历时 2028.544057 秒，二者重叠。
+- 七区与十区目录和独立包分别核对 15、20 个字段和 6、9 张图。按既有条件固定相关种子后，七区 6、十区 9、草地 3、技能 25、十二区 11，共 54 张与 005、006 相同。另以历史运行器核对原八项 19 张图。未固定随机数时，目录与包的草地有 1 张差异，西区有 3 张差异。
+- 反例 `seed-school` 只固定草地，本轮有 20/25 张与历史参考不同，005 为 17 张，006 为 4 张。另用 `python -B -u control8.py` 调用 006 的草地种子程序副本并重复原始 `verify_school.py`，五个行为断言通过。同一程序相对其上次运行仍有 4 张差异。准备 1.7565795、执行 222.4141161、总计 225.4798021 秒，清理与差异核对未分计。三种种子均固定时，新旧 25 张完全相同。保留反例，未放宽比较条件。
+
+审计 35.8248472 秒，摘要 0.0111239 秒，依赖复核 1.1329953 秒，最终跨版本核对 0.9365097 秒。逐项命令、输入、范围、时长和日志摘要见证据根的 `report8.json`、`school-control8.json`、`overlay.json`、`final-deps.json` 及 `wind/land/jobs`。审计 `wind/land/audit-final.json` SHA-256 为 `45914f3d63cd3518c5eae6e090ec293da2e56e1c9832d645c6609119f3645f81`，`report8.json` 为 `875bf5fbea822001c7646dbb1442f938f81b9805e0e6b2743121ce8f61df55ea`。
+
+#### V04 补充实窗和 V05
+
+- 以包含 `a181e7e7b` 的主线候选播放器另跑七区 `python -B tests/age_boot/staged.py --external-project $seven --player $player --scratch $scratch`，独立于 51 项。首轮 8.9113462 秒等待退出超时，再测 9.4911899 秒等待交接超时，清理遇 WinError 32。进程退出后核实并清除残留空日志。84 项运行器结束后 8.7501157 秒通过，四路全部结束后再测 8.8122676 秒通过，最后一次内层含清理 8.7718914 秒。等待时限 8.8 秒，整例 10 秒，余量小。见 PLAN-008 证据根 `runs/wind-seven-*.json` 及同名日志。十二区已覆盖冻结兼容组合，未在开发中的十二区工程复测上一轮冷启动超时，不视为已修复。
+- V05 · 在 Autustry 用 `git merge-tree --write-tree` 计算主计划与分支合并结果，临时导出并运行 PLAN-006 证据的 `python -B docs_check.py`，核对 20 篇 Markdown、168 条链接和 11 个 Python 文件。内部 0.0451824 秒，含导出和清理 0.5362169 秒。两仓差异检查通过。SD-01、SD-02 及两条路线均在 Autustry 更新。最终提交重新生成的 11 个文件与 PCK 构建输入逐字节一致，见 `repeat-build.json`。准备 0.0009354、生成 0.4339313、核对 0.1510060、清理 0.0018210、总计 0.5876940 秒。
+
+outcome: pass · next: review。T-01 至 T-06、AC-01 至 AC-04 已验证，AC-05 待独立终审。批准基线为 `3b75cce` §1 至 §8，冻结 Autustry `a2b0a29205b41f6ce01b97af9b656b63b387a855` 与 auto-ui `2a0200f51f32ff4cf8e21cbfd511e5a169fe686e`。不包含 T-08。
 
 ## 10. 待澄清事项
 
