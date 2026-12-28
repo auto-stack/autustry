@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-007
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: catalog
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-28
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 6
 depends_on: [PLAN-006]
 affects: [autustry]
@@ -73,7 +73,7 @@ SD-01 · `docs/designs/autustry-game.md` 的“内容与图集的交接”由提
 - [x] T-02 work · 新增 Auto 样例与 tests/catalog/probe.py，结合 T-01 验证目录、包、跨页内容选择，V02、AC-02。
 - [x] T-03 work · 新增 tests/catalog/fixed_probe.py 及独立自有输入，和 T-02 对照状态交换，V03、AC-03。
 - [x] T-04 work · 汇总 T-01 至 T-03，复测反例和受影响入口，补齐 SD-01、SD-02、验证说明与路线，V04。
-- [ ] T-05 review · 独立复核实施提交、AC-01 至 AC-04 和文档。
+- [x] T-05 review · 独立复核实施提交、AC-01 至 AC-04 和文档。
 - [ ] T-06 merge · 经授权后集成、发布、归档。
 
 ## 9. 复审记录
@@ -200,6 +200,12 @@ outcome: pass · next: review。T-01 与 T-04 已完成，修复版本 `85219d51
 | `ui-missing` | 0.0772514 | 1.7722449 | 0.3598593 | 1.7805681 | 0.0063056 | 3.9962486 | 4.0594994 |
 | `ui-outside` | 0.1337558 | 1.7661886 | 0.3596485 | 1.7803952 | 0.0108793 | 4.0508889 | 4.1306610 |
 | 合计 | 0.9445171 | 21.2070872 | 4.0278457 | 21.2561616 | 0.0986531 | 47.5345255 | 48.8673716 |
+
+### 2026-12-28 · stage: review · PLAN-007 r1 · 修复后终审
+
+review_scope: final · outcome: pass · next: merge。独立复审人 Codex `/root/catalog_review` 已确认 F-01 关闭，AC-01 至 AC-04、SD-01、SD-02 通过，完成 T-05。合同基线 `4926bb4`，主检出交接 `e27cccb`，受审实现 `85219d51e6b9662d87e536c2a5d40186a34ea172`。正式复审单独提交于 `plan-007-catalog`，保留首轮结论。合入前用 `git show 658dd8f2bf988309a805c744c1c1b3e5bc936806:docs/reviews/007-catalog.md` 查看。
+
+重放 3/3、4/4，外层 1.4048742、1.7804350 秒。PNG 定向 4/4，另 23 项未选，外层 0.3562458 秒。合同及证据核对 0.2552581 秒，报告与格式核对 0.1017693 秒。完整明细见复审。T-06 尚未执行，PLAN-007 的实现、设计增量和复审保留在本地计划分支，未合入、推送或归档。
 
 ## 10. 待澄清事项
 
