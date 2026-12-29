@@ -1,0 +1,16 @@
+use z_state.Reading as Meter
+
+#[ct_component("normal", "amount audit")]
+pub type Alpha {
+    meter Meter
+    bias int
+    amount int
+    audit int
+
+    mut fn step(delta int) void {
+        let value = self.amount + delta
+        self.audit = self.audit * 10 + 1
+        if delta == 0 { return }
+        self.amount = value + self.bias
+    }
+}

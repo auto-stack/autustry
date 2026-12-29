@@ -1,0 +1,13 @@
+#[ct_component("base", "")]
+pub type Trace {
+    audit int
+}
+
+#[ct_component("normal", "")]
+pub type Reading {
+    amount int
+
+    fn score() int {
+        return self.amount + 50
+    }
+}

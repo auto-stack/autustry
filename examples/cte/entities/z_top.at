@@ -1,0 +1,14 @@
+use z_right.Beta as A
+use z_left.Alpha as Z
+
+#[ct_component("normal", "amount bias")]
+pub type Bundle {
+    right A
+    left Z
+    amount int
+    bias int
+
+    fn score() int {
+        return self.amount + self.bias
+    }
+}

@@ -1,0 +1,11 @@
+use a_next.Snapshot
+use b_make.Device
+
+fn main() int {
+    var d = Device { amount: 0, bias: 3, audit: 0 }
+    d.set_amount(4)
+    d.step(2)
+    let n = d.get_amount()
+    let s = Snapshot { p_amount: n, p_bias: d.bias, p_audit: d.audit }
+    return d.score() * 10000 + s.read_p_amount() * 100 + s.read_p_audit()
+}

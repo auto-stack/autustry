@@ -1,0 +1,15 @@
+use z_state.Reading
+
+#[ct_component("normal", "audit amount", "step", "1", "normal")]
+pub type Beta {
+    source Reading
+    audit int
+    amount int
+
+    mut fn step(factor int) void {
+        var value = self.amount
+        value = value * 2
+        self.audit = self.audit * 10 + 2
+        self.amount = value
+    }
+}

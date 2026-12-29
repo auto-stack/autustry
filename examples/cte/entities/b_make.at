@@ -1,0 +1,6 @@
+use z_top.Bundle as Root
+
+#[ct_entity("Device", "Root")]
+#[ct_getters("get_{field}")]
+#[ct_setters("set_{field}")]
+pub type DeviceRule {}

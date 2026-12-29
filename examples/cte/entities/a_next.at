@@ -1,0 +1,5 @@
+use b_make.Device
+
+#[ct_from("Device", "Snapshot", "p_{field}")]
+#[ct_getters("read_{field}")]
+pub type SnapshotRule {}
