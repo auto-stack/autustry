@@ -213,6 +213,8 @@ landed · auto-lang master 1982bdcfc9 → e812b0f32bf853cfad8e2c18517d60a70197bb
 
 canonical_verified · auto-lang 规范与展开实现 Git blob 前缀分别为 072dc47afa16、d86ad2be1ca1。Autustry 设计、路线、测试分别为 5df276321217、8f3f39b07f26、3c41da20a241。archived · 7/7，详见[交付报告](../../reports/012-cte-records.md)和[终审](../../reviews/012-cte-records.md)。
 
+cleaned · 归档提交 3e7b206。44 份 Markdown、417 条链接和 30 个 Python 文件通过。两棵树经位置、祖先、状态和 wt-guard 复查后连同已合入分支移除，用时 3.338842 秒。空分组和本计划登记的 444 个临时文件已清理，登记表已更新。auto-lang 自 d8acc90657 后无新增整十计划或已验收里程碑，不触发周期批次。
+
 ## 10. 待澄清事项
 
 无阻断。更广的通用宏与其他后端另行验证。
