@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-026
-status: executing
+status: execution_done
 feature_name: onset-logistics-power
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 1
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-025]
 affects: [autustry]
@@ -90,17 +90,33 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 工作树：`D:/autostack/.wt/autustry-026/autustry`（分支 `plan-026-onset-logistics-power`）。
 产物根：`D:/autostack/plan-artifacts/plan-026/autustry-logistics-power/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（扩大盆地边界含 `graphitic-wall`、28 区域 AATLS 绑定、顶部/右侧 Stage D HUD 与单入口 `"dispatch"` 含 `on_interact`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`beam-node` 电网传播、`duct-router`、`duct-bridge`、`cliff-crusher`、`silicon-arc-furnace`、4 类物品流转、`Q`/`E`/`R` 旋转、右键拆除/取消、`evoke` `Mine Beam [M]` 与切包恢复）并构建 `main`/`compact` 项目。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_logistics.py` 6/6、刷新 5 张截图并目视核验、生成 `Open-Onset-Logistics.cmd`。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-02、T-03 · 在 Stage D 构建上复跑 `test_onset_build.py` 6/6（允许 `stage in ("C","D")`）与 `test_onset_play.py` 6/6。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（扩大盆地边界含 `graphitic-wall`、28 区域 AATLS 绑定、顶部/右侧 Stage D HUD 与单入口 `"dispatch"` 含 `on_interact`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`beam-node` 电网传播、`duct-router`、`duct-bridge`、`cliff-crusher`、`silicon-arc-furnace`、4 类物品流转、`Q`/`E`/`R` 旋转、右键拆除/取消、`evoke` `Mine Beam [M]` 与切包恢复）并构建 `main`/`compact` 项目。AC-02。
+- [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_logistics.py` 6/6、刷新 5 张截图并目视核验、生成 `Open-Onset-Logistics.cmd`。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-02、T-03 · 在 Stage D 构建上复跑 `test_onset_build.py` 6/6（允许 `stage in ("C","D")`）与 `test_onset_play.py` 6/6。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/026-onset-logistics-power.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-026 r1 · outcome: pass · next: work。PLAN-025（Stage C）已合入归档清理，按用户 Stage A–E 指令启动 Stage D（物流、电网、硅冶炼生产链与飞船采矿光束），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-30 · stage: work · PLAN-026 r1 · outcome: execution_done · next: review (T-06)。
+- **工作树与基线**：`D:/autostack/.wt/autustry-026/autustry`（分支 `plan-026-onset-logistics-power`），起点 `990686c3e6679278b7f8e9210cbb43fea7d07151`，提交 `6a2bd80d44595fb2cfd2897b743ee6cf52ca3bc1`（8 文件，`+2125 / -373`，含新增 `tests/inspection/test_onset_logistics.py`）。零改动 `auto-ui` / `auto-lang`；直接复用 PLAN-024 预建 `age-2d-window.exe`（SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`）。
+- **作用域内设计细化**：(1) 保留初始 `beryllium = 150` 以 100% 兼容 Stage C，`Crusher` 设为 `10 Be`、`ArcFurnace` 设为 `20 Be`，使南侧完整链（`bore 40 + crusher 10 + furnace 20 + 3 ducts 3 + turbine 60 + 2 nodes 16 = 149 Be <= 150 Be`）可在首帧直接搭通；(2) 按 AATLS 透明边距实测（`laser` 不透明行 `12..36/48 = 50%`、`minelaser` `8..40/48 = 66.7%`）将 `beam_size` 缩放 `2.0x`、`ship_mine_laser` 设为 `0.24|10.5`，光束与节点中心严丝合缝；(3) 新增 `furnaceBlocked` 可观测量，在 `smelt_silicon_chain` 中显式验证未通电熔炉收到双料（`Gr+Sand`）后拒绝炼硅的负例。
+- **Stage D `test_onset_logistics.py` 6/6（无截图，`task-2068` + `task-2072`）**：全部 `PASS` 且严格 `<= 10.000s`：
+  - `manifest`：`0.106609s`（outer `0.1528s`）
+  - `power_grid_and_beam_node`：`7.006835s`（outer `7.0450s`，`power=60, powerLinks=3, borePowered=1`）
+  - `router_and_bridge_logistics`：`8.827450s`（outer `8.8623s`，`bridged=5, routed=5, mined=1, be=86`；2 个外部 `rustc` 并行）
+  - `smelt_silicon_chain`：`9.012545s`（outer `9.0444s`，`furnaceBlocked=1, furnacePowered=1, powerLinks=3, smelted=3, be=1`；2 个外部 `rustc` 并行）
+  - `evoke_mine_and_controls`：`6.554602s`（outer `6.5887s`，`dirName=East, walls=0, be=153, mined=3`）
+  - `pack_2048_logistics`：`7.402879s`（outer `7.4405s`，`pack=fallback, powerLinks=1, routers=1, bridges=2`）
+- **Stage C & B 回归（PLAN-026 工程，`task-2023`，`HOST_IDLE`）**：
+  - `test_onset_build.py` **6/6 PASS**（`0.1325s`–`8.8404s <= 10.000s`）
+  - `test_onset_play.py` **6/6 PASS**（`0.1266s`–`7.6579s <= 10.000s`）
+- **产物与卫生**：`D:/autostack/plan-artifacts/plan-026/autustry-logistics-power/` 已提供 `Open-Onset-Logistics.cmd` 与全部 5 张目视核验截图（`01_power_grid.png`..`05_logistics_2048.png`，零 HUD 重叠）；`py_compile` 4/4 OK、Markdown 相对链接 758/758（0 失效）、`specs.json == 0`、`git diff --check` rc=0。
+- **待闭环门禁**：`T-06` 独立终审（`auto-plan-review`），`T-07` 合入、归档与清理。
 
 ## 10. 待澄清事项
 
