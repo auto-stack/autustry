@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-014
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: cte-method-bodies
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-013]
 affects: [autustry, auto-lang]
@@ -78,7 +78,7 @@ work 实施、review 独立复核。以下初始均未执行。隔离并行沿�
 - [x] T-03 work · 依赖 T-01，实现语法树重写、组合与绑定，V03，AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03，补 examples/cte、tests/cte 和原生用例并执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 同步 SD-01 至 SD-03 和路线、报告，V05，AC-04。
-- [ ] T-06 review · 独立终审两仓候选及 V01 至 V05。
+- [x] T-06 review · 独立终审两仓候选及 V01 至 V05。
 - [ ] T-07 merge · 后续合入、报告、归档、清理。
 
 ## 9. 复审记录
@@ -277,6 +277,12 @@ SD-01 与 SD-02 见 auto-lang a41cf190a141a639324da0cf27a8a25a399881af。这是�
 verify.py 核对分支、批准快照与方案正文、实际变动、git diff --check、语言依赖和两仓未落地合并预览。当前应用预览 0a77091e8314e6ba800220dc9f7d0e8ad23af45f。核验耗时 1.189802，候选 50 份 Markdown、474 条相对链接和 32 个 Python 文件。应用预览还包含本计划，共 51 份 Markdown、475 条相对链接和 32 个 Python 文件。两仓 013 分支保留，实际交付时须先处理 013 再重验 014。
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-05 及 AC-01 至 AC-03 的实施验证完成，AC-04 交独立终审。
+
+### 2026-12-29 · stage: review · PLAN-014 r1
+
+review_scope: final · outcome: pass · next: merge。批准 16e0720c2adc6456863794496499c46f6dec9712，执行交接 9680088cebf732619d6c3d9e07f2d1388a769ba8。独立终审见 plan-014-cte-bodies 分支 docs/reviews/014-cte-method-bodies.md，仅复审文档提交 03111d3042073c441c15e130cef81cef06af151d。Autustry 候选 51442e896a79c757227a7c9930a6db35d54a0630。auto-lang 候选 a41cf190a141a639324da0cf27a8a25a399881af，相对于实测 08c8f7b79f258792f6d31b9e24cb08f738aa5fc4 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
+
+本轮验证普通 Auto AV 的字段写入、受限方法投影与有序语句组合。PLAN-013 与 PLAN-014 均保留专属分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
 
 ## 10. 待澄清事项
 
