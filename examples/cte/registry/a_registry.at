@@ -1,0 +1,5 @@
+use y_types.Pulse
+use y_types.Alarm
+
+#[ct_registry("Slot", "4=pulse 7=old 19=alarm", "Pulse", "pulse meter", "Alarm", "alarm siren")]
+pub type SlotRule {}

@@ -1,0 +1,48 @@
+#[ct_component("normal", "")]
+pub type Counter {
+    starts int
+    ticks int
+    stops int
+    value int
+
+    mut fn add() void {
+        self.starts = self.starts + 1
+    }
+
+    mut fn update() void {
+        self.ticks = self.ticks + 1
+        if self.ticks == 1 { return }
+        self.value = self.value + 10
+    }
+
+    mut fn remove() void {
+        self.stops = self.stops + 1
+    }
+}
+
+#[ct_component("normal", "value", "update", "1", "normal")]
+pub type Amplifier {
+    source Counter
+    value int
+
+    mut fn update() void {
+        self.value = self.value * 2 + 1
+    }
+}
+
+#[ct_component("normal", "")]
+pub type Buzzer {
+    level int
+
+    mut fn add() void {
+        self.level = self.level + 2
+    }
+
+    mut fn update() void {
+        self.level = self.level + 5
+    }
+
+    mut fn remove() void {
+        self.level = self.level + 8
+    }
+}

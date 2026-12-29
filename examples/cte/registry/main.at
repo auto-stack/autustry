@@ -1,0 +1,20 @@
+use a_registry.Slot
+use manager.World
+
+fn main() int {
+    var w = World.empty()
+    w.spawn(Slot.id_for("pulse"))
+    w.spawn(Slot.id_for("meter"))
+    let expired = w.last
+    w.spawn(Slot.id_for("siren"))
+    w.tick()
+    w.tick()
+    w.despawn(expired)
+    w.spawn(4)
+    w.despawn(expired)
+    w.tick()
+    let first = w.slots[0].data_pulse.value
+    let second = w.slots[1].data_pulse.value
+    let third = w.slots[2].data_alarm.level
+    return first * 10000 + second * 100 + third
+}

@@ -1,0 +1,8 @@
+use z_parts.Amplifier
+use z_parts.Buzzer
+
+#[ct_entity("Pulse", "Amplifier")]
+pub type PulseRule {}
+
+#[ct_entity("Alarm", "Buzzer")]
+pub type AlarmRule {}

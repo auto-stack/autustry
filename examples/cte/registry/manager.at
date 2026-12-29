@@ -1,0 +1,74 @@
+use a_registry.Slot
+
+pub type World {
+    slots List<Slot>
+    tickets List<int>
+    serial int
+    last int
+
+    static fn empty() World {
+        return World {
+            slots: [Slot.create(0 - 1), Slot.create(0 - 1), Slot.create(0 - 1)],
+            tickets: [0, 0, 0],
+            serial: 0,
+            last: 0
+        }
+    }
+
+    mut fn spawn(kind int) void {
+        self.last = 0
+        if Slot.registered(kind) == false { return }
+        if self.serial == 2147483647 { return }
+        var i = 0
+        while i < 3 {
+            if self.tickets[i] == 0 {
+                var item = Slot.create(kind)
+                item.add()
+                self.serial = self.serial + 1
+                self.slots[i] = item
+                self.tickets[i] = self.serial
+                self.last = self.serial
+                return
+            }
+            i = i + 1
+        }
+    }
+
+    mut fn tick() void {
+        var i = 0
+        while i < 3 {
+            if self.tickets[i] > 0 {
+                var item = self.slots[i]
+                item.update()
+                self.slots[i] = item
+            }
+            i = i + 1
+        }
+    }
+
+    mut fn despawn(ticket int) void {
+        if ticket < 1 { return }
+        var i = 0
+        while i < 3 {
+            if self.tickets[i] == ticket {
+                var item = self.slots[i]
+                item.remove()
+                self.slots[i] = item
+                self.tickets[i] = 0
+                return
+            }
+            i = i + 1
+        }
+    }
+
+    mut fn clear() void {
+        var i = 0
+        while i < 3 {
+            var item = self.slots[i]
+            item.remove()
+            self.slots[i] = item
+            self.tickets[i] = 0
+            i = i + 1
+        }
+    }
+}
