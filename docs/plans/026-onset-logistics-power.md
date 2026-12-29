@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-026
-status: execution_done
+status: reviewed
 feature_name: onset-logistics-power
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-025]
 affects: [autustry]
@@ -95,7 +95,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_logistics.py` 6/6、刷新 5 张截图并目视核验、生成 `Open-Onset-Logistics.cmd`。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03 · 在 Stage D 构建上复跑 `test_onset_build.py` 6/6（允许 `stage in ("C","D")`）与 `test_onset_play.py` 6/6。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/026-onset-logistics-power.md` 并置 `reviewed`。AC-05。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/026-onset-logistics-power.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
@@ -140,6 +140,12 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
   - Stage D `test_onset_logistics.py` **6/6 PASS**：`manifest` `0.1252s` (`0.090756s`)、`power_grid_and_beam_node` `6.2989s` (`6.266792s`)、`router_and_bridge_logistics` `8.4336s` (`8.400874s`, `bridged=5, routed=5, mined=1, be=86`)、`smelt_silicon_chain` `9.0543s` (`9.021682s`, `furnaceBlocked=1, furnacePowered=1, powerLinks=3, smelted=3, be=1`)、`evoke_mine_and_controls` `6.0202s` (`5.988733s`, `dirName=East, walls=0, be=153, mined=3`)、`pack_2048_logistics` `6.9392s` (`6.907129s`, `pack=fallback, powerLinks=1, routers=1, bridges=2`)。
   - Stage C `test_onset_build.py` **6/6 PASS**：`0.1264s`–`7.7278s <= 10.000s`（全部 Stage C 按钮坐标与经济行为零回退）。
   - 卫生：`py_compile` exit `0`、`git diff --check` exit `0`。
+
+2026-12-30 · stage: review (focused round 2) · PLAN-026 r1 · outcome: pass · next: merge (T-07)。
+- **终审身份**：`reviewed_commit: 301c4bf491e13c66d7bde443f02e05abbee4c578`；独立聚焦复审 doc-only 提交 `9d95409dbedb22782c3be16a23788e2a0b26d5ca`（`docs/reviews/026-onset-logistics-power.md`，完整保留首轮 `needs_fix` @ `1bfe1dfa3`）。
+- **缺陷闭环**：`F-02` 已关闭（`b_mine` 高亮框 `screen y=533..574` vs `b_leg` `y=582..590`，留有 7 px 洁净间距，零按钮坐标变更）；`F-01` 已关闭（5 张 PNG `02:30:51`–`02:32:52` 均晚于 `projects/{main,compact}` 构建 `02:30:36`/`02:30:39`，高清目视确认 `05_logistics_2048.png` 金色光束正常、`02`/`05` 单行文案一致、`03` 显示 `Smelt: 3`；`--shots` 放宽仅限导出，日常无 `--shots` 保持 `limit_sec=9.4` 与 `<= 10.000s`）。
+- **独立复跑（`OCCUPANCY_IDLE`，无 `--shots`）**：Stage D `test_onset_logistics.py` **6/6 PASS**（outer `0.1284s`–`8.6903s <= 10.000s`）；`py_compile` 4/4 rc=0、`git diff --check` rc=0、`specs.json == 0`；复用首轮未变范围证据（Stage C 6/6、Stage B 6/6、Markdown 链接 `847/847`、`age-2d-window.exe` SHA-256、`SD-01`）。
+- **结论**：`AC-01..AC-05 PASS`、`SD-01 PASS`。准予执行 `T-07` 本地合入、归档与受护清理（未推送远端）。
 
 ## 10. 待澄清事项
 
