@@ -24,6 +24,7 @@ G 和 E 是跨文档的阶段编号。实施计划另行立项。独立实现 PL
 | [PLAN-008 已交付](../reports/008-client-menu.md) | [G2 客户端](../../tests/client/README.md)可切换设置、键鼠选图及取消。[Java 模块边界](../reports/java-menu-lifecycle.md) | E1 验证按比例显示、拉伸与显式错误。E2 验证固定状态只读标签和 KV 隔离 |
 | [PLAN-009 已交付](../reports/009-browse-world.md) | [G3 普通地图入口](../reports/java-world-lifecycle.md)可进入两个世界、平移缩放、选择对象并返回。[操作和验证](../../tests/client/README.md) | [E3 浏览相机、E4 分区切换](../designs/age-2d-runtime.md#e3-与-e4-的浏览基线)，含可选坏图恢复 |
 | [PLAN-010 已交付](../reports/010-msav-inspection.md) | [The Onset 战役入口](../reports/onset-lifecycle.md)与 [MSAV v11](../reports/msav-v11.md) 对照，Aegis 复核。[独立检查器](../../examples/inspection/README.md)显示分层、分段和素材统计，G3 入口保持原样 | [E1 区分名称候选、图集区域和实际绘制](../designs/age-2d-runtime.md#sd-02-源素材与绘制证据)，E2、E3 复用现有回调和控件 |
+| PLAN-011 候选 | [Java 生成机制](../reports/java-compile-time.md)与[自有 Java 和 Auto 样例](../../examples/cte/README.md)已实测。字段数、名称存在性与条件声明通过，任意成员枚举及多轮声明生成未验证 | [证据范围](../reports/cte-evidence.md)仅限独立 AV。没有改动 AGE 或默认客户端 |
 | 后续玩法 | G4 在 G3 的两张自有地图上验证建造、拆除与资源变化 | E2 连接提交后的状态，E3 验证 UI 和世界命令互斥 |
 | 规则与持久化 | G4 建造和拆除，G5 生产线，G6 单位与战斗，G7 保存和恢复 | 复用 E2、E3，按 E4 测量规模和瓶颈，按 E5 验证存档与恢复 |
 

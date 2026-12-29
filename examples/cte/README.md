@@ -1,0 +1,51 @@
+# 用独立的测量记录验证 Auto 编译期能力
+
+[Java 处理器研究](../../docs/reports/java-compile-time.md) · [实验结论](../../docs/reports/cte-evidence.md) · [自有 Java 对照](java/README.md)
+
+三个 Auto 样例可以单独运行。输入均为自有的静态文本。AV worker 读取源文件，在同一个请求中完成编译器前端、编译期处理和 AV 执行。没有使用 Java 游戏文件或图形窗口。
+
+| 文件 | 验证内容 | 预期结果 |
+| --- | --- | --- |
+| [reading.at](reading.at) | 选择记录和函数，编译期按字段计算，运行期调用 code 和 offset | 121 |
+| [generic.at](generic.at) | 两种记录实参分别求值，同一泛型函数得到 10 和 21 | 1021 |
+| [functions.at](functions.at) | 展开两个已写出的函数声明，最后一行显式消费结果 | 37 |
+
+## 一次性准备
+
+从 Autustry 根目录执行。验证环境是 Windows x64、CPython 3.14、Rust 1.98.0、auto-lang 提交 `b41693a6f91d94e2f07c27c485dc9b5b0084fc8f`。可以把 `$lang` 替换为已有的独立检出。构建使用离线依赖和新目标目录。若机器上的 sccache 拒绝增量编译，在本次构建的子进程中取消包装器即可。
+
+```powershell
+$lang = (Resolve-Path '../auto-lang').Path
+$target = Join-Path $env:TEMP ("cte-dev-" + [guid]::NewGuid())
+Push-Location $lang
+try {
+    $saved = $env:RUSTC_WRAPPER
+    $env:RUSTC_WRAPPER = ''
+    cargo build --locked --offline -p ace-av --bin av-worker --target-dir $target -j 4
+    if ($LASTEXITCODE) { throw 'worker build' }
+} finally {
+    $env:RUSTC_WRAPPER = $saved
+    Pop-Location
+}
+$worker = Join-Path $target 'debug/av-worker.exe'
+```
+
+## 单项与全组
+
+[探针](../../tests/cte/probe.py)使用 Python 标准库。已有 worker 时直接从这里运行，不调用 Cargo、javac 或安装程序。Java 只在独立对照中使用。
+
+```powershell
+python -B tests/cte/probe.py --worker $worker --case reading
+$cases = 'reading','alternate','rename','add-field','unselected','runtime',
+         'warm','changed','generic','generic-warm','generic-rename',
+         'functions','missing','duplicate','no-meta','no-scalar',
+         'unknown-type','bad-result','recovery','revoked','local-query'
+foreach ($case in $cases) {
+    python -B tests/cte/probe.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+```
+
+第一行请求结果中，`row.value` 是最终整数，`row.counters` 中的 `ct_execute`、`ct_hits` 和 `runtime_calls` 分别为编译期执行、缓存命中和普通调用次数。`row.wall_ms` 为 worker 内部毫秒，`process` 为包含启动与退出的秒数。每个用例的最后一行包含准备、核验和清理时长，单例上限 10 秒。
+
+多步骤用例在同一临时缓存目录中多次启动全新进程。每个用例之间使用不同目录，避免前一用例污染结果。拒绝用例须收到指定阶段、诊断码和指向实际输入的源码范围。程序跳过调用、返回空值或崩溃都不算通过。
