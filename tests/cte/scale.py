@@ -13,7 +13,8 @@ from time import perf_counter
 
 # Keep functional validation and work counters inside the measured Auto program.
 # The independent expectations use closed forms, not a model of the swap code.
-def workload(n, mode, width):
+def workload(n, mode, width, frames=1):
+    require(frames in (1, 2, 4) and (mode != 'fill' or frames == 1), 'invalid frame count')
     require(8 <= n <= 10000 and n % 8 == 0, "choose a multiple of 8 in 8..10000")
     require(1 <= width <= 65536, "batch width outside 1..65536")
     half = n // 2
@@ -43,8 +44,22 @@ def workload(n, mode, width):
     if mode == "fill":
         visits = 0
     else:
-        commands += f"    w.tick({selection}, {width})\n"
-        calls += 3 + 2 * visits  # tick/begin/advance, update + hook
+        if frames == 1:
+            commands += f"    w.tick({selection}, {width})\n"
+        else:
+            # Keep initialization, pool retirement and the final audit identical
+            # across two and four ticks. Only the loop count and oracle change.
+            commands += f"""    var turn = 0
+    while turn < {frames} {{
+        w.tick({selection}, {width})
+        turn = turn + 1
+    }}
+"""
+        calls += frames * (3 + 2 * visits)  # tick/begin/advance, update + hook
+    ticks = 0 if mode == "fill" else frames
+    pulse_value = {0: 0, 1: 1, 2: 23, 4: 155}[ticks]
+    alarm_level = 2 if mode in ("filter", "fill") else 2 + 5 * frames
+    tick_sum = "item.data_pulse.ticks" if frames == 1 else "item.data_pulse.ticks / " + str(frames)
     if pulse is not None:
         commands += f"""    if w.pulses.len() != {pulse} {{ return 0 - 1 }}
     if w.alarms.len() != {alarm} {{ return 0 - 2 }}
@@ -85,15 +100,15 @@ def workload(n, mode, width):
         if item.kind == 4 {{
             if pulses[local[pos]] != pos {{ return 0 - 15 }}
             if item.data_pulse.starts != 1 {{ return 0 - 16 }}
-            if item.data_pulse.ticks != {int(mode != 'fill')} {{ return 0 - 17 }}
-            if item.data_pulse.value != {int(mode != 'fill')} {{ return 0 - 18 }}
-            updated = updated + item.data_pulse.ticks
+            if item.data_pulse.ticks != {ticks} {{ return 0 - 17 }}
+            if item.data_pulse.value != {pulse_value} {{ return 0 - 18 }}
+            updated = updated + {tick_sum}
         }} else {{
             if item.kind != 19 {{ return 0 - 19 }}
             if alarms[local[pos]] != pos {{ return 0 - 20 }}
             if item.data_pulse.starts != 0 {{ return 0 - 21 }}
-            if item.data_alarm.level != {2 if mode in ('filter','fill') else 7} {{ return 0 - 22 }}
-            if item.data_alarm.level == 7 {{ updated = updated + 1 }}
+            if item.data_alarm.level != {alarm_level} {{ return 0 - 22 }}
+            if item.data_alarm.level == {2 + 5 * frames} {{ updated = updated + 1 }}
         }}
         i = i + 1
     }}
@@ -103,7 +118,7 @@ def workload(n, mode, width):
     w.spawn(19, {half})
 {commands}""")
     return source, dict(capacity=n, live=live, removed=retired, reused=reused,
-                        visits=visits, calls=calls, mode=mode, width=width)
+                        visits=visits, calls=calls, mode=mode, width=width, frames=frames)
 
 
 def measure(host, root, source, files):
@@ -130,11 +145,12 @@ def main():
     parser.add_argument("--size", required=True, type=int)
     parser.add_argument("--mode", required=True, choices=("fill", "dense", "sparse", "filter", "refill"))
     parser.add_argument("--width", type=int, default=64)
+    parser.add_argument("--frames", type=int, choices=(1, 2, 4), default=1)
     parser.add_argument("--compare-worker", type=Path, help="verify same small input in standard AV")
     args = parser.parse_args()
     host = args.host.resolve(strict=True)
     files = sources()
-    source, expected = workload(args.size, args.mode, args.width)
+    source, expected = workload(args.size, args.mode, args.width, args.frames)
     with tempfile.TemporaryDirectory(prefix="autustry-scale-") as folder:
         root = Path(folder)
         ready, row = measure(host, root, source, files)
