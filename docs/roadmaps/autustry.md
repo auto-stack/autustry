@@ -6,7 +6,7 @@
 
 ### 近期顺序
 
-1. **先验证编译期能力。** PLAN-011 对照 Java 的编译期处理阶段，以独立 Auto 样例验证字段事实、声明选择、结果消费与错误诊断，明确是否需要 auto-lang 扩展。结论按编译器版本和实测入口标记。
+1. **先验证编译期能力。** PLAN-011 对照 Java 的编译期处理阶段，以独立 Auto 样例验证字段事实、声明选择、结果消费与错误诊断，明确是否需要 auto-lang 扩展。PLAN-012 进一步验证单文件内的动态字段名和逐轮记录生成。结论按编译器版本和实测入口标记。
 2. **首版按符号对照。** 对具备源材料的模块按[上层设计](../designs/autustry-game.md#首版对应与后续重构)登记类型、函数、偏离项和行为证据。先验证语言与宿主之间的接口，模块验收时同时检查失败分支、状态和调用顺序。G4 仍是后续候选。
 3. **行为稳定后单独重构。** 保存首版的参考结果和偏离项，独立复核重构前后等价性，随后再更新维护接口和阶段状态。
 
@@ -25,6 +25,7 @@ G 和 E 是跨文档的阶段编号。实施计划另行立项。独立实现 PL
 | [PLAN-009 已交付](../reports/009-browse-world.md) | [G3 普通地图入口](../reports/java-world-lifecycle.md)可进入两个世界、平移缩放、选择对象并返回。[操作和验证](../../tests/client/README.md) | [E3 浏览相机、E4 分区切换](../designs/age-2d-runtime.md#e3-与-e4-的浏览基线)，含可选坏图恢复 |
 | [PLAN-010 已交付](../reports/010-msav-inspection.md) | [The Onset 战役入口](../reports/onset-lifecycle.md)与 [MSAV v11](../reports/msav-v11.md) 对照，Aegis 复核。[独立检查器](../../examples/inspection/README.md)显示分层、分段和素材统计，G3 入口保持原样 | [E1 区分名称候选、图集区域和实际绘制](../designs/age-2d-runtime.md#sd-02-源素材与绘制证据)，E2、E3 复用现有回调和控件 |
 | [PLAN-011 已交付](../reports/011-cte-boundaries.md) | [Java 生成机制](../reports/java-compile-time.md)与[自有 Java 和 Auto 样例](../../examples/cte/README.md)已实测。字段数、名称存在性与条件声明通过，任意成员枚举及多轮声明生成未验证 | [证据范围](../reports/cte-evidence.md)仅限独立 AV。没有改动 AGE 或默认客户端 |
+| [PLAN-012 候选](../reports/cte-records.md) | [Auto 示例](../../examples/cte/records.at)按声明顺序枚举字段，构造并读取不同轮次生成的记录 | 依赖 auto-lang 独立候选。AGE 宿主、包和方法生成另验 |
 | 后续玩法 | G4 在 G3 的两张自有地图上验证建造、拆除与资源变化 | E2 连接提交后的状态，E3 验证 UI 和世界命令互斥 |
 | 规则与持久化 | G4 建造和拆除，G5 生产线，G6 单位与战斗，G7 保存和恢复 | 复用 E2、E3，按 E4 测量规模和瓶颈，按 E5 验证存档与恢复 |
 

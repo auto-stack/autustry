@@ -2,17 +2,18 @@
 
 [Java 处理器研究](../../docs/reports/java-compile-time.md) · [实验结论](../../docs/reports/cte-evidence.md) · [自有 Java 对照](java/README.md)
 
-三个 Auto 样例可以单独运行。输入均为自有的静态文本。AV worker 读取源文件，在同一个请求中完成编译器前端、编译期处理和 AV 执行。没有使用 Java 游戏文件或图形窗口。
+四个 Auto 样例可以单独运行。输入均为自有的静态文本。AV worker 读取源文件，在同一个请求中完成编译器前端、编译期处理和 AV 执行。没有使用 Java 游戏文件或图形窗口。
 
 | 文件 | 验证内容 | 预期结果 |
 | --- | --- | --- |
 | [reading.at](reading.at) | 选择记录和函数，编译期按字段计算，运行期调用 code 和 offset | 121 |
 | [generic.at](generic.at) | 两种记录实参分别求值，同一泛型函数得到 10 和 21 | 1021 |
 | [functions.at](functions.at) | 展开两个已写出的函数声明，最后一行显式消费结果 | 37 |
+| [records.at](records.at) | 两次枚举并命名，构造两代记录后读字段，编译期查询第二代 | 217 |
 
 ## 一次性准备
 
-从 Autustry 根目录执行。验证环境是 Windows x64、CPython 3.14、Rust 1.98.0、auto-lang 提交 `b41693a6f91d94e2f07c27c485dc9b5b0084fc8f`。可以把 `$lang` 替换为已有的独立检出。构建使用离线依赖和新目标目录。若机器上的 sccache 拒绝增量编译，在本次构建的子进程中取消包装器即可。
+从 Autustry 根目录执行。前三个样例原验证环境是 Windows x64、CPython 3.14、Rust 1.98.0、auto-lang 提交 `b41693a6f91d94e2f07c27c485dc9b5b0084fc8f`。第四个样例需要含 PLAN-012 扩展的 auto-lang `3a6efe7748b61404ed9c7bf299ee8525782c4f05`。四个样例均可用该版本复验。可以把 `$lang` 替换为已有的独立检出。构建使用离线依赖和新目标目录。若机器上的 sccache 拒绝增量编译，在本次构建的子进程中取消包装器即可。
 
 ```powershell
 $lang = (Resolve-Path '../auto-lang').Path
@@ -49,3 +50,19 @@ foreach ($case in $cases) {
 第一行请求结果中，`row.value` 是最终整数，`row.counters` 中的 `ct_execute`、`ct_hits` 和 `runtime_calls` 分别为编译期执行、缓存命中和普通调用次数。`row.wall_ms` 为 worker 内部毫秒，`process` 为包含启动与退出的秒数。每个用例的最后一行包含准备、核验和清理时长，单例上限 10 秒。
 
 多步骤用例在同一临时缓存目录中多次启动全新进程。每个用例之间使用不同目录，避免前一用例污染结果。拒绝用例须收到指定阶段、诊断码和指向实际输入的源码范围。程序跳过调用、返回空值或崩溃都不算通过。
+
+## 对照记录生成
+
+[新探针](../../tests/cte/records.py)与原探针共用请求和计时方式。以下命令在 Autustry 根目录使用上文预建的 worker。
+
+```powershell
+python -B tests/cte/records.py --worker $worker --case sample
+$cases = python -B -c "import sys; sys.path.insert(0,'tests/cte'); import records; print(*records.CASES, sep=chr(10))"
+if ($LASTEXITCODE -or !$cases) { throw 'records inventory' }
+foreach ($case in $cases) {
+    python -B tests/cte/records.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+```
+
+样例的类型和字段名完全由两个模板对产生。每一轮以当轮输入名替换 `{type}`，逐个字段替换 `{field}` 和零起始的 `{index}`。探针只提供输入、构造和断言。只授权字段能力也能生成记录，使用标量表达式时还需原标量能力。见[机制与实测](../../docs/reports/cte-records.md)。

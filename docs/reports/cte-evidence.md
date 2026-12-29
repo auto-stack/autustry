@@ -29,3 +29,5 @@
 本批通过 Windows 上的独立 AV worker 验证。对照 auto-lang `b41693a6f` 的 `crates/core/src/source/mod.rs` 中 `meta_intrinsic`，该入口只列出 `ct_field_count` 和 `ct_has_field`。另参见 `crates/source-cte/src/schedule.rs`、`crates/av/src/language_source_worker.rs`。探索性调用未登记的字段名称查询没有得到字段名。该结果只描述本入口。没有证据表明它可以按任意标注遍历成员、动态命名、读取方法体或多轮产生新类型。
 
 本批的确定输入和有限标量计算已经可以直接表达，无需修改 auto-lang、AGE 或游戏运行代码。若新需求必须发现未知字段，例如在没有事先给出名字时列出两份同字段数记录的第一个字段名，先用换序、改名和权限撤销作对照。只有现有公开入口不能满足这一行为时才立项扩展通用元数据能力。多轮声明生成需要单独验证名称冲突、来源定位与依赖失效。独立 AV 的结果不外推到嵌入式宿主或其他后端。
+
+**后续验证。** 以上结论保留 PLAN-011 的原始版本和入口。[PLAN-012 记录生成](cte-records.md)用独立编译器分支补验按序读取字段、命名和连续产生记录。尚未覆盖方法体生成和跨文件处理。
