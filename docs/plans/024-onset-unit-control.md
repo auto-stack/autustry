@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-024
-status: executing
+status: execution_done
 feature_name: onset-unit-control
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 1
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-023]
 affects: [autustry, auto-ui]
@@ -80,17 +80,26 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），Rust / 
 工作树：`D:/autostack/.wt/autustry-024/autustry`（`plan-024-onset-unit-control`）、`D:/autostack/.wt/autustry-024/auto-ui`（`plan-024-age-unit-control`，基线 `refs/plan-delivery/plan-023-origin-master`）、`D:/autostack/.wt/autustry-024/auto-lang`（分离只读 `7e18869d7f76c880dc0a887d02f8265f8ee996ee`）。
 产物根：`D:/autostack/plan-artifacts/plan-024/autustry-unit-control/`。
 
-- [ ] T-01 work · 依赖无 · AGE 2D 最小扩展（`window2d/{mod.rs, script_cmd.rs, tests.rs}`），从 crate CWD 构建 512 MiB 栈 dev 二进制并运行原生测试。V01、AC-01、AC-02。
-- [ ] T-02 work · 依赖 T-01 · 创建 `examples/onset_play/`（`build.py`、`onset_play.at`、`README.md`）并构建 512×512 主/备可玩项目。AC-03。
-- [ ] T-03 work · 依赖 T-01、T-02 · 创建并跑通 `tests/inspection/test_onset_play.py` 6/6、实窗 `PASS`、截图目视核验与 `Open-Onset-Play.cmd`。V02、V03、AC-03、AC-04。
-- [ ] T-04 work · 依赖 T-01、T-03 · 执行 `test_onset.py` 9/9、`test_terrain.py` 6/6、`test_aatls.py`、`age_boot/check.py` 与 WindRest Haven 6/6 逐字节兼容性回归。V04、AC-05。
-- [ ] T-05 work · 依赖 T-04 · 更新设计/路线/README 文档，检查语法/链接/`git diff --check`，两仓工作树提交并置 `execution_done`。V04、AC-05。
+- [x] T-01 work · 依赖无 · AGE 2D 最小扩展（`window2d/{mod.rs, browse.rs, script_cmd.rs, tests.rs}`，含 `camera_focus|player`），从 crate CWD 构建 512 MiB 栈 dev 二进制并运行原生测试。V01、AC-01、AC-02。
+- [x] T-02 work · 依赖 T-01 · 创建 `examples/onset_play/`（`build.py`、`onset_play.at`、`README.md`）并构建 512×512 主/备可玩项目。AC-03。
+- [x] T-03 work · 依赖 T-01、T-02 · 创建并跑通 `tests/inspection/test_onset_play.py` 6/6、实窗 `PASS`、截图目视核验与 `Open-Onset-Play.cmd`。V02、V03、AC-03、AC-04。
+- [x] T-04 work · 依赖 T-01、T-03 · 执行 `test_onset.py` 9/9、`test_terrain.py` 6/6、`test_aatls.py`、`age_boot/check.py` 与 WindRest Haven 6/6 逐字节兼容性回归。V04、AC-05。
+- [x] T-05 work · 依赖 T-04 · 更新设计/路线/README 文档，检查语法/链接/`git diff --check`，两仓工作树提交并置 `execution_done`。V04、AC-05。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05、SD-01–SD-02，提交 `docs/reviews/024-onset-unit-control.md` 并置 `reviewed`。
 - [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
 
 2026-12-29 · stage: new · PLAN-024 r1 · outcome: pass · next: work。PLAN-023（Stage A）已合入归档清理，按用户批准的 Stage A–E 路线启动 Stage B（`evoke` 飞船操控、旋转瞄准、双联等离子射击与镜头跟随）。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-29 · stage: work · PLAN-024 r1 · outcome: execution_done · next: review（T-06 独立终审）。
+- **工作树提交**：`auto-ui` `plan-024-age-unit-control` `6750c04ffa1276cb77d32050866d056f6e1ba882`（基线 `refs/plan-delivery/plan-023-origin-master` `e38420bc5ab32a4c6d33c5d4e2b5f617140f6298`）；`autustry` `plan-024-onset-unit-control` `91c8c04140d14e5c826eaaf7427969542022bc66`（基线 `86afbb0`）。
+- **预建二进制（均含 512 MiB `SizeOfStackReserve`）**：`age-2d-window.exe` SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`；`age-2d-studio.exe` SHA-256 `A780E27B2159E634B3463F06D803E84FBB7BD70073180107837DAB83E39AC886`。
+- **实现说明**：(1) `typed_ffi` (`Script3`) 无 `str(x)` / `$x` 插值且区分 `str`/`Str`，因此新增最小 `HostScriptCmd::CameraFocusPlayer`（`camera_focus|player`）供零字符串跟随，并预生成 12 发隐藏等离子弹对象池（`bolt_a_0..5`、`bolt_b_0..5`），发射时以纯 `f32`/`bool` `node2d.set_pos`/`set_rot`/`set_vel`/`set_visible` 复用并在发射前回收复用槽位；(2) `browse.rs` 在 `Move` 分支调用 `update_pointer_world_from_px` 与 `ui_pointer_move` 共用。
+- **V01 AGE 原生测试**：`plan024_step_fixed_on_update_and_cursor_aim` 1/1 PASS（含 `camera_focus|player` 断言）、`camera_focus_centers_and_clamps_preserving_zoom` 1/1 PASS、`plan021_atlas_4096` 2/2（`2.45s`）、`plan023_tilemap_rle_rot90` 2/2（`0.41s`）、`plan196_tilemap_v2` 4/4（`0.27s`）。
+- **V02 `test_onset_play.py` 6/6（外层秒）**：`manifest` `0.135s`、`spawn_and_fly` `8.4741s`（`[283.364, 397.636]` 镜头零误差锁定）、`aim_and_fire` `8.687s`（`shots: "1"`、`status: "Firing"`）、`camera_modes` `8.9755s`、`pack_2048` `8.1246s`、`pack_switch_and_layers` `8.348s`。
+- **V03 实窗与截图**：`staged.py --external-project` 于 `onset_play` `PASS`（`5.7400s`，`ready@4333602us`）；已目视确认 `01_evoke_spawn.png`、`02_evoke_flying.png`、`03_evoke_firing.png`、`04_scout_malis1.png`、`05_refollow_ship.png`、`06_evoke_2048.png` 清晰准确（`evoke` 机头朝向正确、双联金黄等离子弹从翼尖朝准星射出、HUD 整洁）；启动脚本 `D:/autostack/plan-artifacts/plan-024/autustry-unit-control/Open-Onset-Play.cmd`。
+- **V04 回归与卫生检查**：`test_onset.py` 9/9（`0.1746s`–`7.9627s`）；`test_terrain.py` 6/6（`0.1034s`–`9.3310s`）；`test_aatls.py` `0.5439s`；`age_boot/check.py` `2.373s`；冻结 7 区 WindRest Haven 6/6 帧 SHA-256 与 PLAN-023 基线 `26092A23…` 完全一致（`state_diffs: {}`，新 `7.8498s` / 基线 `8.1954s`，`windrest-parity/summary.json`）且 `staged.py` `PASS`（`3.8685s`）。`py_compile`、Markdown 相对链接（0 断链）、两仓 `git diff --check` 通过，`specs.json` 为 0。
 
 ## 10. 待澄清事项
 
