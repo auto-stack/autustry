@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-012
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: cte-records
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-011]
 affects: [autustry, auto-lang]
@@ -36,7 +36,7 @@ Windows x64、Python 3.14、Rust、RACE 普通单文件 Auto 入口、dev AV wor
 
 ## 4. 需求分析与背景调查
 
-- Autustry 106043a。[首版对应](../designs/autustry-game.md#首版对应与后续重构)、[近期顺序](../roadmaps/autustry.md#近期顺序)、[已交付边界](../reports/011-cte-boundaries.md)、[字段实验](../reports/cte-evidence.md)、[现有探针](../../tests/cte/probe.py)。
+- Autustry 106043a。[首版对应](../../designs/autustry-game.md#首版对应与后续重构)、[近期顺序](../../roadmaps/autustry.md#近期顺序)、[已交付边界](../../reports/011-cte-boundaries.md)、[字段实验](../../reports/cte-evidence.md)、[现有探针](../../../tests/cte/probe.py)。
 - auto-lang 1982bdcfc9 相对 b41693a6f 仅 docs 发生变化。crates/core/src/source/mod.rs 的 meta_intrinsic 仅有计数与存在性查询。source/cst/project.rs 已解析记录标注，source/adapter.rs 负责普通 Auto 编译，ace-source-ast 中保留有序字段与位置。现有 #for 可选择预先写出的声明。单看标量结果不能验收动态生成。
 - 先用 011 绑定的独立程序对照新语法，再用新依赖构建。用户允许在隔离目录并行，保留原分组、时限和验收标准。其他语言计划和 auto-ui 在开发，不改主检出或他人产物。
 
@@ -79,7 +79,7 @@ Autustry 共享主检出单写计划。专属组 D:/autostack/.wt/autustry-012/�
 - [x] T-04 work · 在候选上执行 V04 回归并记录工具和实际覆盖。AC-03。
 - [x] T-05 work · 同步 SD-01 至 SD-03、路线和实测记录，V05，AC-04。
 - [x] T-06 review · 独立终审 V01 至 V05、两仓实现和交付范围。
-- [ ] T-07 merge · 后续获授权再完成合入、报告、归档、清理。
+- [x] T-07 merge · 已获授权，合入、报告、归档和清理回执见 §9。
 
 ## 9. 复审记录
 
@@ -204,6 +204,14 @@ stage: work · outcome: execution_done · next: review。T-06、T-07 待执行�
 review_scope: final · outcome: pass · next: merge。批准 3d797d009de04f2ba6b1ab60571432900e9b4cbd，执行交接 1e3ed0934f1d31e2291790bac62057da91abfcce。独立终审见 plan-012-cte-records 分支 docs/reviews/012-cte-records.md，仅复审文档提交 fec4c6dd38d4a931ea32e1ef8ec7ada65e63f0eb。冻结的实现为 Autustry fd58c001f22f3f1d7b36b4e35864f4e82c05996e 与 auto-lang e812b0f32bf853cfad8e2c18517d60a70197bb48。AC-01 至 AC-04 通过。SD-01、SD-02 归 auto-lang，SD-03 及上层路线归 Autustry。保留单文件、有限模板和分阶段验证范围。
 
 正式合入前应核对两仓基线、编译器依赖与固定组覆盖，按真实入口处理新冲突和复测。此轮交付授权限 PLAN-011。PLAN-012 进入 reviewed，T-07 待后续合入、交付和归档。
+
+### 2026-12-29 · stage: merge · PLAN-012 r1
+
+用户授权正式合入两仓。prepared · 核对批准 3d797d0、独立复审 fec4c6d 及依赖 e812b0f32b。合入前预览检查 0.681550 秒。原固定组在未改变的 auto-lang 提交、工具、依赖和配置上完成。重读 runC/results.json 的 1607 个实际事件、子项和原生 8 例，排除项见 T-04。单文件探针在变基后以原 worker 再跑 58/58，合计 10.607714 秒，最大单项 0.576613 秒，摘要及输入一致。
+
+landed · auto-lang master 1982bdcfc9 → e812b0f32bf853cfad8e2c18517d60a70197bb48。Autustry main ee029d0 → 3bfbe39a19ce7e969d9bbc926eacbae98d46d7ca。两仓均为快进。range-diff 六项等价，e82143c → b377443，9149e88 → 381d4a9，be4ca3c → 9f14d95，14458e0 → cea96a8，fd58c00 → 61d5f42，fec4c6d → 3bfbe39。落地树与审核预览 401d8b1c56e433fa85bc1e11b29e18f1f9e03b0c 完全相同。auto-lang 主检出 rust/ 原有三文件摘要未变。
+
+canonical_verified · auto-lang 规范与展开实现 Git blob 前缀分别为 072dc47afa16、d86ad2be1ca1。Autustry 设计、路线、测试分别为 5df276321217、8f3f39b07f26、3c41da20a241。archived · 7/7，详见[交付报告](../../reports/012-cte-records.md)和[终审](../../reviews/012-cte-records.md)。
 
 ## 10. 待澄清事项
 
