@@ -1,0 +1,239 @@
+"""Build the Stage B playable The Onset (512x512 + Evoke ship) project using bundled Mindustry GPL-3.0 assets."""
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import shutil
+import sys
+
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
+DEFAULT_ASSETS = REPO_ROOT / "assets"
+sys.path.insert(0, str(REPO_ROOT))
+from client.build import button, control, style, text, write
+from examples.onset.build import _save_alpha_map, build_tilemap, build_tileset
+from examples.onset.rules import extract_onset
+from tools.aatls import load_atlas
+
+BG = [.008, .012, .020, 1]
+CARD = [.012, .020, .034, .92]
+LINE = [.06, .09, .14, 1]
+ACCENT = [1, .56, .20, 1]
+GOOD = [.38, .90, .58, 1]
+THEME = dict(panel=style(CARD), button_normal=style([.024, .042, .070, 1]),
+             button_focused=style([.055, .105, .160, 1]), button_disabled=style(CARD),
+             progress_bg=style(LINE), progress_fill=ACCENT, accent_color=ACCENT,
+             text_color=[.93, .95, .99, 1])
+
+UNIT_REGIONS = ["evoke", "evoke-cell", "circle-shadow", "bullet", "bullet-back"]
+
+
+def panel(key, bounds, color, children=(), visible=True):
+    return control(key, bounds, dict(type="panel", style=style(color)),
+                   children=list(children), visible=visible)
+
+
+def btn(key, xywh, caption, action):
+    return dict(button(key, xywh, caption, action), font_scale=.72)
+
+
+def interface():
+    ui = [
+        panel("rail", (12, 12, 176, 608), CARD, [
+            panel("accent", (0, 0, 4, 608), ACCENT),
+            text("u_hdr", 14, 8, 152, "[color=#ffbd68]UNIT · EVOKE[/color]", .74),
+            text("u_pos", 14, 30, 152, "Mode: {kv.camMode}", .62),
+            text("u_hdg", 14, 50, 152, "State: {kv.status}", .62),
+            text("u_sh", 14, 70, 152, "Shots: {kv.shots}", .62),
+            panel("sep0", (12, 96, 152, 1), LINE),
+            text("c_hdr", 14, 102, 152, "[color=#ffbd68]CAMERA[/color]", .70),
+            btn("b_fol", (12, 126, 152, 28), "   Follow [F]", "tog_follow"),
+            panel("dot_follow", (20, 136, 9, 9), GOOD, visible=True),
+            btn("g_core", (12, 159, 152, 28), "Player Core", "go_core"),
+            btn("g_m1", (12, 192, 152, 28), "Malis Base 1", "go_malis1"),
+            btn("g_m2", (12, 225, 152, 28), "Malis Base 2", "go_malis2"),
+            panel("sep1", (12, 261, 152, 1), LINE),
+            text("w_hdr", 14, 267, 152, "[color=#ffbd68]WEAPON[/color]", .70),
+            btn("b_fire", (12, 291, 152, 28), "Fire Salvo [X]", "fire_btn"),
+            panel("sep2", (12, 327, 152, 1), LINE),
+            text("v_hdr", 14, 333, 152, "[color=#ffbd68]LAYERS[/color]", .70),
+            btn("b_wl", (12, 357, 152, 27), "   Walls", "tog_walls"),
+            panel("dot_walls", (20, 366, 9, 9), GOOD, visible=True),
+            btn("b_dk", (12, 389, 152, 27), "   Darkness", "tog_dark"),
+            panel("dot_dark", (20, 398, 9, 9), GOOD, visible=True),
+            btn("b_bl", (12, 421, 152, 27), "   Buildings", "tog_buildings"),
+            panel("dot_buildings", (20, 430, 9, 9), GOOD, visible=True),
+            btn("b_all", (12, 453, 152, 27), "All On", "all_on"),
+            panel("sep3", (12, 488, 152, 1), LINE),
+            text("p_hdr", 14, 495, 152, "[color=#ffbd68]ATLAS PACK[/color]", .70),
+            btn("p4096", (12, 519, 152, 28), "Main 4096", "pack_4096"),
+            btn("p2048", (12, 552, 152, 28), "Fallback 2048", "pack_2048"),
+        ]),
+        panel("status", (200, 628, 980, 80), CARD, [
+            text("st_top", 14, 8, 952, "[color=#ffbd68]{kv.packLabel}[/color]  /  {kv.camMode}  /  {kv.status}  /  Shots: {kv.shots}", .70),
+            text("st_hint", 14, 42, 952, "[color=#93aec5]WASD/Arrows: Fly  /  Mouse: Aim  /  Click or X: Fire  /  F: Follow  /  Wheel: Zoom  /  Esc: Core[/color]", .62),
+        ]),
+    ]
+    return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
+                theme=THEME, focused_id="b_fol", strict_textures=True,
+                skin=dict(modals=[]))
+
+
+def _inject_unit_pages(project: Path, sprites_dir: Path, prefix: str, ts_name: str):
+    """Ensure all UNIT_REGIONS pages are present in project/ and listed in tileset JSON."""
+    import json
+    atlas = load_atlas(sprites_dir / "sprites.aatls")
+    ts_path = project / ts_name
+    ts_doc = json.loads(ts_path.read_bytes())
+    existing_ids = {a["id"] for a in ts_doc["atlases"]}
+    regs: dict[str, dict] = {}
+    for rname in UNIT_REGIONS:
+        reg = atlas.by_name.get(rname)
+        if reg is None:
+            raise ValueError(f"missing unit region {rname!r} in {sprites_dir / 'sprites.aatls'}")
+        page = atlas.pages[reg.page]
+        dst_name = f"{prefix}_{page.name}"
+        atlas_id = f"{prefix}_{Path(page.name).stem}"
+        if atlas_id not in existing_ids:
+            src_png = sprites_dir / page.name
+            dst_png = project / dst_name
+            shutil.copy2(src_png, dst_png)
+            digest = sha256(dst_png.read_bytes()).hexdigest()
+            if digest != page.sha256:
+                raise ValueError(f"sha mismatch for {dst_name}")
+            ts_doc["atlases"].append(dict(
+                id=atlas_id, path=dst_name, width=page.width, height=page.height, sha256=digest,
+            ))
+            existing_ids.add(atlas_id)
+        regs[rname] = dict(
+            atlas=atlas_id,
+            page_file=dst_name,
+            rect=list(reg.rect),
+            offset=list(reg.offset) if reg.offset else None,
+        )
+    write(ts_path, ts_doc)
+    return regs
+
+
+def _rect_fn(name: str, main_reg: dict, fb_reg: dict) -> str:
+    ma, mr = main_reg["atlas"], main_reg["rect"]
+    fa, fr = fb_reg["atlas"], fb_reg["rect"]
+    return (
+        f'fn {name}(pack str) str {{\n'
+        f'    if pack == "main" {{ return "{ma}|{mr[0]}|{mr[1]}|{mr[2]}|{mr[3]}" }}\n'
+        f'    return "{fa}|{fr[0]}|{fr[1]}|{fr[2]}|{fr[3]}"\n'
+        f'}}\n'
+    )
+
+
+def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
+    if out.exists():
+        raise FileExistsError(out)
+    msav = assets_root / "maps/erekir/onset.msav"
+    data = extract_onset(msav)
+    project = out / "project"
+    project.mkdir(parents=True, exist_ok=False)
+
+    blank_img = Image.new("RGBA", (4, 4), (0, 0, 0, 0))
+    blank_path = project / "blank.png"
+    blank_img.save(blank_path, format="PNG")
+    blank_doc = dict(id="blank", path=blank_path.name, width=4, height=4,
+                     sha256=sha256(blank_path.read_bytes()).hexdigest())
+
+    shadow_doc = _save_alpha_map(project / "shadow_map.png", data.width, data.height, data.shadow_mask, 2048)
+    dark_doc = _save_alpha_map(project / "dark_map.png", data.width, data.height, data.dark_alpha, 2048)
+
+    ts4096, atl4096, ids4096, meta4 = build_tileset(
+        project, assets_root / "sprites", "main", 4096,
+        shadow_doc, dark_doc, blank_doc, data.width, data.height, max_edge_opt=True,
+    )
+    ts2048, atl2048, ids2048, meta2 = build_tileset(
+        project, assets_root / "sprites/fallback", "fallback", 2048,
+        shadow_doc, dark_doc, blank_doc, data.width, data.height, max_edge_opt=False,
+    )
+    main_regs = _inject_unit_pages(project, assets_root / "sprites", "main", ts4096)
+    fb_regs = _inject_unit_pages(project, assets_root / "sprites/fallback", "fallback", ts2048)
+
+    build_tilemap(project, "map_4096.tilemap.json", ts4096, data, ids4096)
+    build_tilemap(project, "map_2048.tilemap.json", ts2048, data, ids2048)
+
+    helpers = [
+        f"fn device_limit() int {{ return {limit} }}\n",
+        _rect_fn("reg_evoke", main_regs["evoke"], fb_regs["evoke"]),
+        _rect_fn("reg_evoke_cell", main_regs["evoke-cell"], fb_regs["evoke-cell"]),
+        _rect_fn("reg_shadow", main_regs["circle-shadow"], fb_regs["circle-shadow"]),
+        _rect_fn("reg_bullet", main_regs["bullet"], fb_regs["bullet"]),
+    ]
+    script_text = (HERE / "onset_play.at").read_text(encoding="utf8") + "\n" + "\n".join(helpers)
+    (project / "onset_play.at").write_bytes(script_text.encode("utf8"))
+
+    player_core = next(c for c in data.cores if c["team"] == 1)
+    eye = [float(player_core["age"][0]), float(player_core["age"][1])]
+    initial_zone = "onset_4096" if limit >= 4096 else "onset_2048"
+    initial_map = "map_4096.tilemap.json" if limit >= 4096 else "map_2048.tilemap.json"
+
+    write(project / "project.json", dict(
+        schema="age.game2d/2",
+        title="Autustry · The Onset Playable (Stage B · Evoke)",
+        viewport=[1280, 720],
+        base_viewport=[1280, 720],
+        stretch_mode="canvas_items",
+        stretch_aspect="keep",
+        tilemap=initial_map,
+        initial_map=initial_zone,
+        zones=dict(
+            onset_4096=dict(
+                tilemap="map_4096.tilemap.json",
+                browse_camera=True,
+                camera_bounds=[0, 0, data.width, data.height],
+                spawn=eye,
+            ),
+            onset_2048=dict(
+                tilemap="map_2048.tilemap.json",
+                browse_camera=True,
+                camera_bounds=[0, 0, data.width, data.height],
+                spawn=eye,
+            ),
+        ),
+        camera=dict(left=eye[0] - 17.5, top=eye[1] - 9.84375, width=35.0, height=19.6875, clear_color=BG),
+        player=dict(spawn=eye, atlas="blank", rect=[0, 0, 1, 1],
+                    size=[1.0, 1.0], radius=0.4, speed=9.0, jump_impulse=0.0),
+        ui_tree=interface(),
+        sandbox_scripts=True,
+        auto_scripts=dict(node_scripts=[dict(
+            node_name="OnsetPlayCtrl",
+            script="onset_play.at",
+            typed_ffi=True,
+            on_ready="ready",
+            on_update="update",
+            on_tile_click="fire_at",
+            on_ui_action="navigate",
+            on_signal="on_sig",
+        )]),
+    ))
+
+    metrics = dict(
+        source_sha256=data.source_sha256,
+        injected_limit=limit,
+        initial_zone=initial_zone,
+        size=[data.width, data.height],
+        spawn=eye,
+        cores=data.cores,
+        unit_regions=dict(main=main_regs, fallback=fb_regs),
+        pack_meta=dict(main=meta4, fallback=meta2),
+    )
+    write(out / "metrics.json", metrics)
+    return project
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assets", type=Path, default=DEFAULT_ASSETS)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--limit", type=int, default=4096)
+    args = parser.parse_args()
+    try:
+        print(build(args.assets.resolve(strict=True), args.out.resolve(), args.limit))
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))

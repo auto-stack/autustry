@@ -37,6 +37,11 @@
 - **E1（SD-03）**　`SpritePipeline` 新增 `SpriteQuad` / `render_quads_with` 支持 `rot90` 逆时针 90° 瓦片旋转，保持既有 `SpriteCmd` 不变。
 - **E3（SD-04）**　新增 `camera_focus|<x>|<y>` 宿主脚本命令，保留当前缩放并将浏览镜头居中钳位到指定世界坐标。
 
+### PLAN-024 的最小扩展
+
+- **E2（SD-02）**　`Window2dSession::step_fixed`（非 `fixed_v1` 分支）在 `step_scripted` 后派发 `on_update` 节点脚本，保持实窗与 `ScriptStep` 行为一致。
+- **E3（SD-02）**　通过 `pointer_world` 与只读虚拟 `"Cursor"` 节点向 `Script3` 暴露鼠标世界坐标，并新增 `camera_focus|player` 支持 `typed_ffi` 零字符串格式镜头跟随。
+
 ### PLAN-010 的复用检查
 
 [复用验证已交付](../reports/010-msav-inspection.md)，宿主接口保持不变。

@@ -1,0 +1,320 @@
+// Stage B controller for playable Evoke core ship on full 512x512 The Onset.
+// Uses typed_ffi Script3 hooks (node2d, vec2, state) for 360-deg aiming, flight,
+// pooled dual wingtip plasma salvos, camera follow/scout toggle, and 4096/2048 pack switch.
+
+fn client_atlas(limit int) str {
+    if limit >= 4096 { return "main" }
+    return "fallback"
+}
+
+fn pack_label(pack str) str {
+    if pack == "main" { return "The Onset 512x512  /  Main 4096" }
+    return "The Onset 512x512  /  Fallback 2048"
+}
+
+fn read_flag(ctx str, key str) str {
+    if ctx.contains(";kv." + key + "=false;") { return "false" }
+    return "true"
+}
+
+fn flip(flag str) str {
+    if flag == "true" { return "false" }
+    return "true"
+}
+
+fn bolt_name_a(slot int) str {
+    if slot == 0 { return "bolt_a_0" }
+    if slot == 1 { return "bolt_a_1" }
+    if slot == 2 { return "bolt_a_2" }
+    if slot == 3 { return "bolt_a_3" }
+    if slot == 4 { return "bolt_a_4" }
+    return "bolt_a_5"
+}
+
+fn bolt_name_b(slot int) str {
+    if slot == 0 { return "bolt_b_0" }
+    if slot == 1 { return "bolt_b_1" }
+    if slot == 2 { return "bolt_b_2" }
+    if slot == 3 { return "bolt_b_3" }
+    if slot == 4 { return "bolt_b_4" }
+    return "bolt_b_5"
+}
+
+fn spawn_one_bolt(name str, br str) Str {
+    let a = "node_spawn|" + name + "|" + br
+    let b = "|-100|-100|0.78|0.78|18"
+    let c = ";node_set_modulate|" + name + "|#FFCC55"
+    let d = ";set_visible|" + name + "|false"
+    let ab = a + b
+    let cd = c + d
+    return ab + cd
+}
+
+fn spawn_bolts(pack str) Str {
+    let br = reg_bullet(pack)
+    let p0 = spawn_one_bolt("bolt_a_0", br) + ";" + spawn_one_bolt("bolt_b_0", br)
+    let p1 = spawn_one_bolt("bolt_a_1", br) + ";" + spawn_one_bolt("bolt_b_1", br)
+    let p2 = spawn_one_bolt("bolt_a_2", br) + ";" + spawn_one_bolt("bolt_b_2", br)
+    let p3 = spawn_one_bolt("bolt_a_3", br) + ";" + spawn_one_bolt("bolt_b_3", br)
+    let p4 = spawn_one_bolt("bolt_a_4", br) + ";" + spawn_one_bolt("bolt_b_4", br)
+    let p5 = spawn_one_bolt("bolt_a_5", br) + ";" + spawn_one_bolt("bolt_b_5", br)
+    let a = p0 + ";" + p1
+    let b = p2 + ";" + p3
+    let c = p4 + ";" + p5
+    let ab = a + ";" + b
+    return ab + ";" + c
+}
+
+fn spawn_ship_cmds(pack str) Str {
+    let sh = "node_spawn|ship_shadow|" + reg_shadow(pack) + "|277.35|404.48|2.6|2.6|10;node_set_modulate|ship_shadow|#00000066"
+    let hu = ";node_spawn|ship_hull|" + reg_evoke(pack) + "|277|404|1.6875|1.6875|20"
+    let ce = ";node_spawn|ship_cell|" + reg_evoke_cell(pack) + "|277|404|0.5|1.625|21;node_set_modulate|ship_cell|#FFD37F"
+    let sh_hu = sh + hu
+    let ship = sh_hu + ce
+    return ship + ";" + spawn_bolts(pack)
+}
+
+fn sync_layers(wl str, dk str, bl str) Str {
+    let a = "set_layer_visible|walls|" + wl + ";set_layer_visible|darkness|" + dk
+    let b = ";set_layer_visible|tall_blocks|" + bl + ";set_layer_visible|bldg_base|" + bl
+    let c = ";set_layer_visible|bldg_top|" + bl + ";set_layer_visible|bldg_team|" + bl
+    let d = ";kv_set|l_walls|" + wl + ";kv_set|l_dark|" + dk
+    let e = ";kv_set|l_buildings|" + bl + ";ui_show|dot_walls|" + wl
+    let f = ";ui_show|dot_dark|" + dk + ";ui_show|dot_buildings|" + bl
+    let ab = a + b
+    let cd = c + d
+    let ef = e + f
+    let abcd = ab + cd
+    return abcd + ef
+}
+
+fn cull_bolt(name str, px f32, py f32) {
+    let bid = node2d.find(name)
+    if bid > 0 {
+        let bx = node2d.get_x(bid)
+        let by = node2d.get_y(bid)
+        if bx > -50.0 && vec2.dist(bx, by, px, py) > 28.0 {
+            let _v = node2d.set_vel(bid, 0.0, 0.0)
+            let _h = node2d.set_visible(bid, false)
+            let _p = node2d.set_pos(bid, -100.0, -100.0)
+        }
+    }
+}
+
+fn launch_bolt(name str, x f32, y f32, ang f32, vx f32, vy f32) {
+    let bid = node2d.find(name)
+    if bid > 0 {
+        let _p = node2d.set_pos(bid, x, y)
+        let _r = node2d.set_rot(bid, ang)
+        let _v = node2d.set_vel(bid, vx, vy)
+        let _s = node2d.set_visible(bid, true)
+    }
+}
+
+fn do_fire(me int, use_cursor bool) str {
+    let pl = node2d.find("Player")
+    var px = 277.0
+    var py = 404.0
+    if pl > 0 {
+        px = node2d.get_x(pl)
+        py = node2d.get_y(pl)
+    }
+    var fx = state.get_f32(me, "fx", 0.0)
+    var fy = state.get_f32(me, "fy", -1.0)
+    if use_cursor {
+        let cur = node2d.find("Cursor")
+        if cur > 0 {
+            let dx = node2d.get_x(cur) - px
+            let dy = node2d.get_y(cur) - py
+            if vec2.dist(0.0, 0.0, dx, dy) > 0.25 {
+                fx = vec2.norm_x(dx, dy)
+                fy = vec2.norm_y(dx, dy)
+            }
+        }
+    }
+    let ang = vec2.angle(fx, fy) + 1.5707963
+    let _1 = state.set_f32(me, "fx", fx)
+    let _2 = state.set_f32(me, "fy", fy)
+    let _3 = state.set_f32(me, "angle", ang)
+
+    let hu = node2d.find("ship_hull")
+    let ce = node2d.find("ship_cell")
+    if hu > 0 { let _ = node2d.set_rot(hu, ang) }
+    if ce > 0 { let _ = node2d.set_rot(ce, ang) }
+
+    // Wingtip perpendicular unit vector.
+    let rx = 0.0 - fy
+    let ry = fx
+    let lax = px - rx * 0.48 + fx * 0.58
+    let lay = py - ry * 0.48 + fy * 0.58
+    let rbx = px + rx * 0.48 + fx * 0.58
+    let rby = py + ry * 0.48 + fy * 0.58
+    let vx = fx * 26.0
+    let vy = fy * 26.0
+
+    let slot = state.get_i32(me, "bolt_idx", 0)
+    let next_slot = (slot + 1) % 6
+    let _4 = state.set_i32(me, "bolt_idx", next_slot)
+
+    cull_bolt(bolt_name_a(slot), px, py)
+    cull_bolt(bolt_name_b(slot), px, py)
+    launch_bolt(bolt_name_a(slot), lax, lay, ang, vx, vy)
+    launch_bolt(bolt_name_b(slot), rbx, rby, ang, vx, vy)
+
+    return "cam_shake|0.05;kv_add|shots|1;kv_set|status|Firing"
+}
+
+pub fn ready(ctx str) Str {
+    let me = node2d.self_id()
+    let pack = client_atlas(device_limit())
+    let _1 = state.set_i32(me, "follow", 1)
+    let _2 = state.set_i32(me, "bolt_idx", 0)
+    let _3 = state.set_f32(me, "angle", 0.0)
+    let _4 = state.set_f32(me, "fx", 0.0)
+    let _5 = state.set_f32(me, "fy", -1.0)
+    let _6 = state.set_f32(me, "last_x", 277.0)
+    let _7 = state.set_f32(me, "last_y", 404.0)
+    let _8 = state.set_str(me, "pack", pack)
+
+    let ship = spawn_ship_cmds(pack)
+    let lay = sync_layers("true", "true", "true")
+    let k1 = ";kv_set|pack|" + pack + ";kv_set|packLabel|" + pack_label(pack)
+    let k2 = ";kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true"
+    let k3 = ";kv_set|shots|0;kv_set|status|Ready"
+    let sl = ship + ";" + lay
+    let kk = k1 + k2
+    return sl + kk + k3
+}
+
+pub fn update(ctx str) str {
+    let me = node2d.self_id()
+    let pl = node2d.find("Player")
+    if pl <= 0 { return "" }
+    let px = node2d.get_x(pl)
+    let py = node2d.get_y(pl)
+    let lx = state.get_f32(me, "last_x", px)
+    let ly = state.get_f32(me, "last_y", py)
+
+    var fx = state.get_f32(me, "fx", 0.0)
+    var fy = state.get_f32(me, "fy", -1.0)
+    var ang = state.get_f32(me, "angle", 0.0)
+    var moving = false
+
+    let mdx = px - lx
+    let mdy = py - ly
+    if vec2.dist(0.0, 0.0, mdx, mdy) > 0.005 {
+        fx = vec2.norm_x(mdx, mdy)
+        fy = vec2.norm_y(mdx, mdy)
+        ang = vec2.angle(fx, fy) + 1.5707963
+        moving = true
+    }
+    let cur = node2d.find("Cursor")
+    if cur > 0 {
+        let cdx = node2d.get_x(cur) - px
+        let cdy = node2d.get_y(cur) - py
+        if vec2.dist(0.0, 0.0, cdx, cdy) > 0.25 {
+            fx = vec2.norm_x(cdx, cdy)
+            fy = vec2.norm_y(cdx, cdy)
+            ang = vec2.angle(fx, fy) + 1.5707963
+        }
+    }
+
+    let _1 = state.set_f32(me, "last_x", px)
+    let _2 = state.set_f32(me, "last_y", py)
+    let _3 = state.set_f32(me, "fx", fx)
+    let _4 = state.set_f32(me, "fy", fy)
+    let _5 = state.set_f32(me, "angle", ang)
+
+    let sh = node2d.find("ship_shadow")
+    let hu = node2d.find("ship_hull")
+    let ce = node2d.find("ship_cell")
+    if sh > 0 { let _ = node2d.set_pos(sh, px + 0.35, py + 0.48) }
+    if hu > 0 {
+        let _a = node2d.set_pos(hu, px, py)
+        let _b = node2d.set_rot(hu, ang)
+    }
+    if ce > 0 {
+        let _a = node2d.set_pos(ce, px, py)
+        let _b = node2d.set_rot(ce, ang)
+    }
+
+    if state.get_i32(me, "follow", 1) == 1 {
+        if moving { return "camera_focus|player;kv_set|status|Flying" }
+        return "camera_focus|player"
+    }
+    if moving { return "kv_set|status|Flying" }
+    return ""
+}
+
+pub fn fire_at(ctx str) str {
+    let me = node2d.self_id()
+    return do_fire(me, true)
+}
+
+pub fn navigate(ctx str) str {
+    let me = node2d.self_id()
+    var wl = read_flag(ctx, "l_walls")
+    var dk = read_flag(ctx, "l_dark")
+    var bl = read_flag(ctx, "l_buildings")
+
+    if ctx.contains("event=ui_action:tog_follow;") || ctx.contains("event=ui_action:key_f;") {
+        let cur = state.get_i32(me, "follow", 1)
+        if cur == 1 {
+            let _ = state.set_i32(me, "follow", 0)
+            return "kv_set|follow|false;kv_set|camMode|Free Scout;ui_show|dot_follow|false"
+        }
+        let _ = state.set_i32(me, "follow", 1)
+        return "kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true;camera_focus|player"
+    }
+    if ctx.contains("event=ui_action:go_core;") || ctx.contains("event=ui_action:key_esc;") {
+        let _ = state.set_i32(me, "follow", 1)
+        return "kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true;camera_focus|277|404"
+    }
+    if ctx.contains("event=ui_action:go_malis1;") {
+        let _ = state.set_i32(me, "follow", 0)
+        return "kv_set|follow|false;kv_set|camMode|Scout Malis 1;ui_show|dot_follow|false;camera_focus|288|314"
+    }
+    if ctx.contains("event=ui_action:go_malis2;") {
+        let _ = state.set_i32(me, "follow", 0)
+        return "kv_set|follow|false;kv_set|camMode|Scout Malis 2;ui_show|dot_follow|false;camera_focus|294|223"
+    }
+    if ctx.contains("event=ui_action:fire_btn;") || ctx.contains("event=ui_action:key_attack;") {
+        return do_fire(me, false)
+    }
+    if ctx.contains("event=ui_action:tog_walls;") { wl = flip(wl); return sync_layers(wl, dk, bl) }
+    if ctx.contains("event=ui_action:tog_dark;") { dk = flip(dk); return sync_layers(wl, dk, bl) }
+    if ctx.contains("event=ui_action:tog_buildings;") { bl = flip(bl); return sync_layers(wl, dk, bl) }
+    if ctx.contains("event=ui_action:all_on;") { return sync_layers("true", "true", "true") }
+    if ctx.contains("event=ui_action:pack_4096;") {
+        let np = client_atlas(4096)
+        let _ = state.set_str(me, "pack", np)
+        let p = "kv_set|pack|" + np
+        let lbl = ";kv_set|packLabel|" + pack_label(np)
+        let pl = p + lbl
+        return pl + ";try_warp_zone|onset_4096"
+    }
+    if ctx.contains("event=ui_action:pack_2048;") {
+        let np = client_atlas(2048)
+        let _ = state.set_str(me, "pack", np)
+        let p = "kv_set|pack|" + np
+        let lbl = ";kv_set|packLabel|" + pack_label(np)
+        let pl = p + lbl
+        return pl + ";try_warp_zone|onset_2048"
+    }
+    return ""
+}
+
+pub fn on_sig(ctx str) Str {
+    if ctx.contains("event=signal:zone_entered;") {
+        let me = node2d.self_id()
+        let pack = state.get_str(me, "pack", "main")
+        let wl = read_flag(ctx, "l_walls")
+        let dk = read_flag(ctx, "l_dark")
+        let bl = read_flag(ctx, "l_buildings")
+        let ship = spawn_ship_cmds(pack)
+        let lay = sync_layers(wl, dk, bl)
+        let sh_lay = ship + ";" + lay
+        return sh_lay + ";kv_set|packLabel|" + pack_label(pack)
+    }
+    return ""
+}

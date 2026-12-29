@@ -201,6 +201,8 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 **SD-01 · PLAN-023 Stage A · The Onset 512×512 全图完整静态渲染。** [onset 验证工程](../../examples/onset/README.md)复用 `tools/msav_inspect.py` 新增的 `Grid.building_meta`（`index -> (rot & 0x7F, team)`，保留既有 `core_teams`）与 `assets/` 中 Mindustry `40da0047` GPL-3.0 原始图集，完整绘制第一关全部 **512×512（262,144 格）**：**15 种地表**（按 `Blocks.java` 注册顺序 `blendId = 0..10` 混合边缘，共 `75,041` 处边缘叠加、`68` 座 3×3 喷口）、**2 种矿石覆盖层**（`ore-tungsten` `549` 格、`ore-wall-beryllium` `125` 格）、**8 种静态墙**（`247,532` 格，含 `115,316` 格 2×2 `-large` 拆分）、**2 种高耸水晶**（`14` 处本体与阴影）、**16 类预设建筑 / 743 个建筑中心**（含 3 座 `core-bastion`：玩家 Sharded `(276, 107)` ↔ AGE `(277, 404)` 与 2 座敌方 Malis `(287, 197)` ↔ `(288, 314)`、`(293, 288)` ↔ `(294, 223)`；两座 Malis 核心位于 `core-zone` 地表之上）。阴影与暗化层生成 2048×2048 双线性 `shadow_map.png`（`alpha = 0.71`）与 `dark_map.png`（`World.getWallDarkness`、`darkRadius = 4`），并按 `TileMapV2` 的 `16×16` 分块切分为 `64×64` px 子矩形瓦片（仅输出非空分块），避免单张整图放在 `(0, 0)` 被分块裁剪跳过。`onset.at` 提供 8 组图层开关、3 个基地书签（`camera_focus`）与 `Main 4096` / `Fallback 2048` 切包状态保留。
 
+**SD-01 · PLAN-024 Stage B · 玩家飞船 `evoke`、操控与双联等离子射击。** [onset_play 验证工程](../../examples/onset_play/README.md)在完整 512×512 The Onset 地图上绑定原版 `evoke`、`evoke-cell`（Sharded 金黄）、`circle-shadow` 与 `bullet` / `bullet-back` 区域（主包 4096 与备包 2048 均齐备），通过 `typed_ffi` `Script3` 控制器 `onset_play.at` 实现 WASD/方向键全向飞行（`9.0` 格/秒）、360° 光标/速度向量平滑旋转（`atan2(dy, dx) + pi/2`）、12 发预生成对象池双联翼尖等离子射击（左键点击 / `X`，纯 `f32` `node2d.set_pos` / `set_rot` / `set_vel` / `set_visible` 复用槽位）、`Follow Ship [F]` / 自由侦察模式（`Malis Base 1/2`、`Esc` 回核心并恢复跟随）与主备切包重建飞船。
+
 ## 最早能看见和验证什么
 
 - **可交互客户端**需要内容目录、真实业务菜单、设置往返和没有世界副作用的空闲状态。

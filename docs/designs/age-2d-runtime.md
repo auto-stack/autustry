@@ -120,6 +120,14 @@ PLAN-010 把[源端资源调查](../reports/java-sprite-binding.md)与 AGE 自�
 
 `window2d/browse.rs` 新增 `focus_browse_camera`，`window2d/script_cmd.rs` 新增 `HostScriptCmd::CameraFocus { x, y }`（协议 `camera_focus|<x>|<y>`）。在保持当前缩放比例的前提下将浏览镜头中心移至 `(x, y)` 并按 `camera_bounds` 钳位（视野超界轴自动居中），用于基地快速跳转等书签导航。
 
+### SD-02 · 实时 `on_update` 派发、虚拟 `"Cursor"` 与 `camera_focus|player`（PLAN-024）
+
+为支持实窗 60 Hz 连续单位操控、鼠标 360° 瞄准与 `typed_ffi` 零字符串格式镜头跟随（保持 `fixed_v1`、`ScriptStep` 与 WindRest Haven 100% 兼容）：
+
+- `window2d/mod.rs` 的 `Window2dSession::step_fixed`（仅非 `fixed_v1` 分支）在 `self.step_scripted(...)` 后派发 `if self.has_node_hook("update") { self.dispatch_node_scripts("update", "", 0)?; }`。
+- `Window2dSession` 新增 `pointer_world: Option<[f32; 2]>`（初始 `None`），在 `ui_pointer_move` 与 `browse_pointer(Move)` 中通过 `update_pointer_world_from_px` 映射至当前世界坐标；`window2d/script_cmd.rs` 的 `build_script3_shared` 仅在 `pointer_world` 为 `Some` 且场景无同名节点时注入只读虚拟 `"Cursor"` 节点（`node2d.find("Cursor")`）。
+- `window2d/script_cmd.rs` 新增 `HostScriptCmd::CameraFocusPlayer`（协议 `camera_focus|player`），直接调用 `focus_browse_camera(ppos)`，使无浮点转串的 `typed_ffi` 脚本也能平滑锁定玩家坐标。
+
 ## 时间、脚本和表现
 
 | 问题 | 已知行为 | 下一步需量化的差异 |
