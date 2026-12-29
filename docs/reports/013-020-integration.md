@@ -140,3 +140,13 @@ AV worker 的 SHA-256 为 7762418036871dd0ce619aecb2374c665d9b108a6ad0dd264e2966
 - docs/designs/age-2d-runtime.md 为 e41f3b38070f725d3ad7b731aa4134e17bd6abfa。
 - docs/roadmaps/autustry.md 为 7ffadecdc64debbf2e47f6356eee84bf28645635。
 - docs/specs/ace-migration/m2-metaprogramming.md 为 516d05a3fc3af10ac3386c7bbc1882d0859fb5f7。
+
+## 归档与清理
+
+归档提交 5af833658e5ca5fb79ea80dfc00c3aa0010e34ae。八份计划共 53 项已完成。归档预检用时 0.179078 秒，84 份 Markdown、747 个链接和 50 个 Python 源文件通过。核对批准方案、终审对象、祖先和归档清单并提交共 1.266003 秒。
+
+确认提交进入主线并核对路径、当前状态、忽略文件、活跃进程和 wt-guard 后，移除 Autustry 九棵、auto-lang 五棵专树及其 14 个已合入分支。耗时 111.924292 秒。清理 013 至 018 各自登记的 autustry-cte 目录，合计 9249 个文件、3218315223 字节，耗时 6.163782 秒。未触碰同号的其他项目。
+
+保留两个仍在运行的 AGE 实窗及其交接资料。019 和 020 的持有责任与释放条件已登记，19 份 AGE 清单共 20 项，原 66209 字节，ZIP 19068 字节。按 AGE 工具核验清单并回读所有载荷，连同登记核对用时 0.532586 秒。
+
+auto-lang 从上次批次覆盖提交 d8acc9065748 到本次 master 交付点没有新增语言仓整十归档或完成具名里程碑。外仓计划号不计入其批次，本次未触发 cargo t all。

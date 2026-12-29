@@ -107,7 +107,9 @@ landed · 沿用 auto-lang master 7e18869d7f76c880dc0a887d02f8265f8ee996ee。Aut
 
 canonical_verified · 交付树 bd917bced458346a41955a054dc861b8a07fd1d3 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
 
-archived · 6/6，见[交付报告](../../reports/020-atlas-binding.md)及[独立终审](../../reviews/020-atlas-binding.md)。清理另记。
+archived · 6/6，见[交付报告](../../reports/020-atlas-binding.md)及[独立终审](../../reviews/020-atlas-binding.md)。
+
+cleaned · 归档提交 5af833658e5ca5fb79ea80dfc00c3aa0010e34ae。一棵开发树和对应分支已移除。Autustry / AGE Atlas 具名保留 §8 的实窗项目、回放和失败记录，供 PLAN-021 交接。已回读 13 份恢复清单，13 项共 40030 字节，ZIP 10777 字节。待窗口关闭、迁移交接资料、核对失败记录和恢复清单后清理。位置、祖先、状态及 wt-guard 均已验证。登记表已刷新。跨计划清理合计与批次检查见[联合核验](../../reports/013-020-integration.md)。
 
 ## 10. 待澄清事项
 

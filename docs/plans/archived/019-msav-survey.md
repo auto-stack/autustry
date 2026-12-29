@@ -104,7 +104,9 @@ landed · 沿用 auto-lang master 7e18869d7f76c880dc0a887d02f8265f8ee996ee。随
 
 canonical_verified · 交付树 34f4c48f1868185cfeb05a42b2d4f5b0d2bc4ac6 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
 
-archived · 5/5，见[交付报告](../../reports/019-msav-survey.md)及[独立终审](../../reviews/019-msav-survey.md)。清理另记。
+archived · 5/5，见[交付报告](../../reports/019-msav-survey.md)及[独立终审](../../reviews/019-msav-survey.md)。
+
+cleaned · 归档提交 5af833658e5ca5fb79ea80dfc00c3aa0010e34ae。两棵开发树（含玩家定位修正）和对应分支已移除。Autustry / AGE Survey 具名保留 §8 的实窗项目、回放和失败记录，供 PLAN-021 交接。已回读 6 份恢复清单，7 项共 26179 字节，ZIP 8291 字节。待窗口关闭、迁移交接资料、核对失败记录和恢复清单后清理。位置、祖先、状态及 wt-guard 均已验证。登记表已刷新。跨计划清理合计与批次检查见[联合核验](../../reports/013-020-integration.md)。
 
 ## 10. 待澄清事项
 

@@ -248,7 +248,9 @@ landed · auto-lang master e812b0f32bf853cfad8e2c18517d60a70197bb48 → 23112279
 
 canonical_verified · 交付树 0d4694b2eaf736fb72a9b606249b03ee6e0ee27c 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
 
-archived · 7/7，见[交付报告](../../reports/013-cte-methods.md)及[独立终审](../../reviews/013-cte-methods.md)。清理另记。
+archived · 7/7，见[交付报告](../../reports/013-cte-methods.md)及[独立终审](../../reviews/013-cte-methods.md)。
+
+cleaned · 归档提交 5af833658e5ca5fb79ea80dfc00c3aa0010e34ae。两仓各一棵开发树及对应分支已移除。登记目录 autustry-cte 下的 427 个文件已清理，共 223614300 字节。位置、祖先、状态及 wt-guard 均已验证。登记表已刷新。跨计划清理合计与批次检查见[联合核验](../../reports/013-020-integration.md)。
 
 ## 10. 待澄清事项
 
