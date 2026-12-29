@@ -1,0 +1,9 @@
+use a_output.InputPacket as Packet
+
+fn main() int {
+    var first = Packet { p_r_amount: 1, p_r_offset: 3 }
+    let other = Packet { p_r_amount: 9, p_r_offset: 1 }
+    first.write_0_p_r_amount(5)
+    first.apply(2)
+    return first.read_p_r_amount() * 10 + other.read_p_r_amount()
+}

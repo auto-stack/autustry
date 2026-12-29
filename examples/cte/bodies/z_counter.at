@@ -1,0 +1,15 @@
+#[ct_fields("{type}Row", "r_{field}")]
+#[ct_methods("update", "increase", "scale")]
+pub type Counter {
+    amount int
+    #[readonly]
+    offset int
+
+    mut fn increase(delta int) void {
+        self.amount = self.amount + delta + self.offset
+    }
+
+    mut fn scale(factor int) void {
+        self.amount = self.amount * factor
+    }
+}

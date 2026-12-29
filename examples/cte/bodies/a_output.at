@@ -1,0 +1,7 @@
+use z_counter.CounterRow as Input
+
+#[ct_from("Input", "{type}Packet", "p_{field}")]
+#[ct_getters("read_{field}")]
+#[ct_setters("write_{index}_{field}")]
+#[ct_methods("apply", "update")]
+pub type PacketRule {}
