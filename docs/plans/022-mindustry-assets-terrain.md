@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-022
-status: executing
+status: execution_done
 feature_name: mindustry-assets-terrain
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 1
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-020, PLAN-021]
 affects: [autustry]
@@ -77,17 +77,29 @@ Windows x64，Python 3.14 + Pillow，Auto，复用 PLAN-021 预建 dev `age-2d-w
 产物根：`D:/autostack/plan-artifacts/plan-022/autustry-mindustry-terrain/`。
 复用播放器：`D:/autostack/plan-artifacts/plan-021/autustry-terrain/bin/age-2d-window.exe`。
 
-- [ ] T-01 work · 依赖无 · 复制 Mindustry GPL-3.0 图集（主 4096 + 备 2048）与 `onset.msav` 至 `assets/`，编写 `assets/ATTRIBUTION.md`。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 更新 `examples/terrain/build.py` 与 `terrain.at` 实现默认 `--mode mindustry` 真实 AATLS 绑定、3×3/2×2 切分与双线性 `shadow_map.png`，保留 `--mode synthetic`。V01、V02、AC-02。
-- [ ] T-03 work · 依赖 T-02 · 更新 `tests/inspection/test_terrain.py` 支持 `--mode {mindustry,synthetic}`，生成双模式预备项目，跑通 6+6 用例、截图目视核验与实窗启动验证。V02、V03、AC-03、AC-04。
-- [ ] T-04 work · 依赖 T-03 · 生成 `Open-Mindustry-Terrain-Viewer.cmd`，更新设计/路线/README 文档，执行 `py_compile`、链接检查、`git diff --check` 及既有检查回归。V04、AC-05。
-- [ ] T-05 work · 依赖 T-04 · 工作树提交全部改动，更新共享计划 §9 为 `execution_done`。
+- [x] T-01 work · 依赖无 · 复制 Mindustry GPL-3.0 图集（主 4096 + 备 2048）与 `onset.msav` 至 `assets/`，编写 `assets/ATTRIBUTION.md`。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 更新 `examples/terrain/build.py` 与 `terrain.at` 实现默认 `--mode mindustry` 真实 AATLS 绑定、3×3/2×2 切分与双线性 `shadow_map.png`，保留 `--mode synthetic`。V01、V02、AC-02。
+- [x] T-03 work · 依赖 T-02 · 更新 `tests/inspection/test_terrain.py` 支持 `--mode {mindustry,synthetic}`，生成双模式预备项目，跑通 6+6 用例、截图目视核验与实窗启动验证。V02、V03、AC-03、AC-04。
+- [x] T-04 work · 依赖 T-03 · 生成 `Open-Mindustry-Terrain-Viewer.cmd`，更新设计/路线/README 文档，执行 `py_compile`、链接检查、`git diff --check` 及既有检查回归。V04、AC-05。
+- [x] T-05 work · 依赖 T-04 · 工作树提交全部改动，更新共享计划 §9 为 `execution_done`。
 - [ ] T-06 review · 依赖 T-05 · 独立审查者核验 `AC-01`–`AC-05` 与 `SD-01`，独立复跑 6+6 用例并目视检查真实贴图截图，提交 `docs/reviews/022-mindustry-assets-terrain.md`，更新共享计划为 `reviewed`。
 - [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
 
-2026-12-29 · stage: new · PLAN-022 r1 · outcome: pass · next: work。用户明确说明 Mindustry 与 Autustry 均为 GPL-3.0，允许直接拷贝 Mindustry 素材并要求使用真实原始贴图渲染多层地貌。语义基线为本计划首次提交的 §1 至 §8。
+2026-12-29 · stage: new · PLAN-022 r1 · outcome: pass · next: work。用户明确说明 Mindustry 与 Autustry 均为 GPL-3.0，允许直接拷贝 Mindustry 素材并要求使用真实原始贴图渲染多层地貌。语义基线为本计划首次提交 `d374856ba77b026c8ffcae77d2b2e596a69ddc0f` §1 至 §8。
+
+### 2026-12-29 · stage: work · PLAN-022 r1
+
+- **工作树与提交**：`D:/autostack/.wt/autustry-022/autustry`，分支 `plan-022-mindustry-assets`，基线 `d374856ba77b026c8ffcae77d2b2e596a69ddc0f` → 实现提交 `7eba01e3c9013ea392e63b985e6c8636a6a56daf`（23 文件，+409/-109，含 `assets/` 下 15 个 Mindustry GPL-3.0 文件与 `assets/ATTRIBUTION.md`）。零改动 `auto-ui` / `auto-lang` / `age-examples`；复用 PLAN-021 预建 `age-2d-window.exe`（`49BDD896281EEB726B31D1EE032B920DD31FC90B8A6050F50B723ABAE91E210F`）。
+- **V01 · 资产与 AATLS 校验**：15 个文件字节级复制自 `E:/autustry-010-check/Mindustry/core/assets/` 并登记 SHA-256；`onset.msav` 摘要 `9a24aece5659ca6a1bd1c537b2897e9204803ad9145ab553362e4725e3a2d3d7`；`test_aatls.py --sprites assets/sprites` 通过（`0.532s`，主/备各 5,200 区域）；`test_grid.py --maps E:/github/Mindustry/core/assets/maps/erekir` 通过（`0.526s`，29 项畸形输入拦截）。
+- **V02 · 双模式 `test_terrain.py` 全 12 项（修复 880px 状态栏后重建复跑，均 `<= 10.000s`）**：
+  - `mindustry` 6/6：`manifest` 0.104088s（外 0.1409s）、`atlas_4096` 4.117632s（外 4.1507s，`gpu_max: 32768`, `limit: 4096`）、`atlas_2048` 3.883474s（外 3.918s，`gpu_max: 32768`, `limit: 2048`）、`pack_switch` 5.398724s（外 5.4331s）、`layers` 6.707968s（外 6.976s，`layer_checks: 7`）、`camera` 5.613280s（外 5.6485s）。
+  - `synthetic` 6/6：`manifest` 0.081941s（外 0.1165s）、`atlas_4096` 4.183651s（外 4.2164s）、`atlas_2048` 3.852346s（外 3.8884s）、`pack_switch` 5.383939s（外 5.4201s）、`layers` 6.834062s（外 6.8686s）、`camera` 6.117740s（外 6.1539s）。
+- **V03 · 实窗与截图目视核验**：初轮目视发现 `02_all_2048.png` / `03_switch_2048_no_bldg.png` 底部状态栏因 `Mindustry Fallback 2048` 标签略长导致换行重叠，已将状态栏加宽至 `880px` 并重建重拍复核消除。实窗 `--window --staged-loading` 报告 `outcome: "ready"`，经 `WM_CLOSE` 正常退出（`EXIT=0`，`5.528s`）。截图目录：`D:/autostack/plan-artifacts/plan-022/autustry-mindustry-terrain/screenshots/`；启动入口：`D:/autostack/plan-artifacts/plan-022/autustry-mindustry-terrain/Open-Mindustry-Terrain-Viewer.cmd`。
+- **V04 · 语法/链接/洁净度**：`py_compile` 4/4 通过，160 条 Markdown 相对链接 `0` 断裂，`git diff --check` 返回 `0`，`specs.json` 数量 `0`。
+
+stage: work · outcome: execution_done · next: review。T-01 至 T-05 完成，待 T-06 独立终审。
 
 ## 10. 待澄清事项
 
