@@ -118,6 +118,8 @@ G4 将在一张地图上验证格子占用、资源扣减、建造与拆除。�
 
 ## PLAN-010 源数据检查
 
+[PLAN-010 交付证据](../reports/010-msav-inspection.md)
+
 以 [The Onset 的战役入口](../reports/onset-lifecycle.md)为主线，用 Aegis 排除把单个文件的尺寸、段长或内容编号写死的实现。两份输入都来自 Mindustry `40da0047`。检查器独立于 G3，不向菜单注册地图，也不启动对局。
 
 ### SD-01 文件、对象与画面的边界

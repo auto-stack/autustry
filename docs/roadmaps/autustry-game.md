@@ -29,7 +29,7 @@ PLAN-007 在独立样本上验证了以下内容。记录仅适用于小目录�
 
 ## G3 之后的源数据核查
 
-PLAN-010 先核查 [The Onset 的战役入口](../reports/onset-lifecycle.md)，再用 Aegis 验证同版文件的读法。此项沿用 G1 的名称检查和 G2 的脚本交互，保留 G3 现有两图及其验收。
+[PLAN-010 已交付](../reports/010-msav-inspection.md)。先核查 [The Onset 的战役入口](../reports/onset-lifecycle.md)，再用 Aegis 验证同版文件的读法。此项沿用 G1 的名称检查和 G2 的脚本交互，保留 G3 现有两图及其验收。
 
 1. 对照 [v11 实测](../reports/msav-v11.md)，核验文件身份、分段顺序、每层格数与建筑标记。损坏或越界的输入必须失败且没有部分统计。
 2. 按实际引用的名称检查[原图与派生候选](../reports/java-sprite-binding.md)。文件统计、运行对象和原版画面分别取证，未确认的绑定单列。

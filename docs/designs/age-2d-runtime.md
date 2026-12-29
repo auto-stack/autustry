@@ -67,6 +67,8 @@ PLAN-007 的默认 `TextureRect` 在 160×80 的控件内居中绘制 76×76 的
 
 ### SD-02 源素材与绘制证据
 
+[PLAN-010 交付证据](../reports/010-msav-inspection.md)
+
 PLAN-010 把[源端资源调查](../reports/java-sprite-binding.md)与 AGE 自有图集实验分开。下表每行都需要独立证据。
 
 | 证据 | 可确认的事实 | 还需验证的环节 |

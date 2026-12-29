@@ -17,7 +17,7 @@ touched_goals: []
 
 ## 批准与候选
 
-本次为单独指派的终审，审查者未参与实现。主检出 `D:/autostack/autustry` 的 [PLAN-010](../plans/010-msav-inspection.md) 工作交接提交为 `2e8aa866842b1d2f6aaf850fbeca1fcc6549cbe1`，状态 execution_done，5/7。批准快照 `345bb4e7484b1f61957ad51ff22bec14ff1ca5bd` 的父提交是 PLAN-009 交付 `25d32fd8da08763d20b5c3b1a441fab72885aecb`。归一化状态、日期、进度和勾选后，§9 之前的内容一致。
+本次为单独指派的终审，审查者未参与实现。主检出 `D:/autostack/autustry` 的 [PLAN-010](../plans/archived/010-msav-inspection.md) 工作交接提交为 `2e8aa866842b1d2f6aaf850fbeca1fcc6549cbe1`，状态 execution_done，5/7。批准快照 `345bb4e7484b1f61957ad51ff22bec14ff1ca5bd` 的父提交是 PLAN-009 交付 `25d32fd8da08763d20b5c3b1a441fab72885aecb`。归一化状态、日期、进度和勾选后，§9 之前的内容一致。
 
 候选位于 `D:/autostack/.wt/autustry-010/autustry`，分支 `plan-010-msav-inspection`，实现树 `0f8014fb855b115f8a08b1a04e744511a0994166`。审前及记录结论前复核干净状态与版本。独立终审只提交本文件，工作区维护者另记 §9。未在主检出执行合并。
 

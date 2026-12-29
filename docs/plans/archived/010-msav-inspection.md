@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-010
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: msav-inspection
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-009]
 affects: [autustry]
@@ -28,7 +28,7 @@ PLAN-009 已交付，用户要求先做官方战役第一关的加载和素材�
 
 ## 2. 架构方案
 
-延续 [游戏层](../designs/autustry-game.md) 和 [AGE 设计](../designs/age-2d-runtime.md)。Python 构建期工具仅处理本地格式检查、只读资源索引与摘要校验，不输出可还原地图的格序、坐标、建筑载荷、整份资源或逐像素数据。Auto 持有检查器的选择、切页和呈现状态。AGE 使用已有 UI、文本、事件、窗口和包工具。不在引擎加入 MSAV、具体星球、资源名称或 Java 依赖。独立入口，不改 G3 默认游戏。
+延续 [游戏层](../../designs/autustry-game.md) 和 [AGE 设计](../../designs/age-2d-runtime.md)。Python 构建期工具仅处理本地格式检查、只读资源索引与摘要校验，不输出可还原地图的格序、坐标、建筑载荷、整份资源或逐像素数据。Auto 持有检查器的选择、切页和呈现状态。AGE 使用已有 UI、文本、事件、窗口和包工具。不在引擎加入 MSAV、具体星球、资源名称或 Java 依赖。独立入口，不改 G3 默认游戏。
 
 ## 3. 技术栈
 
@@ -36,7 +36,7 @@ Windows x64、Python 3.14、zlib、Auto、AGE 2D，dev 播放器、Studio 与预
 
 ## 4. 需求分析与背景调查
 
-- Autustry `25d32fd`，[G1 目录基线](../roadmaps/autustry-game.md)、[E1 与 E4](../roadmaps/age-2d-runtime.md)、[G3 加载研究](../reports/java-world-lifecycle.md)、[交付](../reports/009-browse-world.md)。现有 client/build.py、tools/catalog.py 生成项目和目录，尚无外部格式诊断。使用 [总路线](../roadmaps/autustry.md) 的交付证据格式。
+- Autustry `25d32fd`，[G1 目录基线](../../roadmaps/autustry-game.md)、[E1 与 E4](../../roadmaps/age-2d-runtime.md)、[G3 加载研究](../../reports/java-world-lifecycle.md)、[交付](../../reports/009-browse-world.md)。现有 client/build.py、tools/catalog.py 生成项目和目录，尚无外部格式诊断。使用 [总路线](../../roadmaps/autustry.md) 的交付证据格式。
 - 本机 E:/github/Mindustry `40da0047`，Planets、SectorPresets、FileMapGenerator、SaveIO、Save11、SaveVersion、ContentLoader、ClientLauncher、FloorRenderer、BlockRenderer 和制图集工具。onset.msav 47,020 字节，版本 11，元数据 512×512，七段。v11 的 content 在 patches 前。Aegis 也为 v11。core/assets-raw 下有源文件，运行时 sprites.aatls 尚未核实可用。
 - 冻结 009 交付版 auto-ui `5cec99617`（本地驱动等价 `42a3350c3`）、auto-lang `b41693a6f`。共享工作区仍有并行开发。只使用绑定的独立程序，继续用户授权的隔离并行。
 
@@ -81,7 +81,7 @@ Windows x64、Python 3.14、zlib、Auto、AGE 2D，dev 播放器、Studio 与预
 - [x] T-04 work · 用 T-02、T-03 的非空间结果制作 Auto 检查器，验证实际画面、交互及包，V04。
 - [x] T-05 work · 完成跨版本兼容检查和 SD-01 至 SD-03，更新两层路线和索引，V05、V06。
 - [x] T-06 review · 独立终审全部验收项。
-- [ ] T-07 merge · 后续正式合入、归档与清理。
+- [x] T-07 merge · 后续正式合入、归档与清理。
 
 ## 9. 复审记录
 
@@ -293,8 +293,16 @@ E:/autustry-010-check/Open-Onset.cmd 在新的独立配置启动原版，保留�
 
 ### 2026-12-29 · stage: review · PLAN-010 r1
 
-review_scope: final · outcome: pass · next: merge。批准基线 345bb4e，执行交接 2e8aa86，reviewed_commit 为 c42ea0214b58c8c9963a7fb8274aea858d184eb5。[独立终审](../reviews/010-msav-inspection.md) 在计划分支的纯文档提交 62db467e00d8756e87cfb25661b5999b0cca98a4。AC-01 至 AC-05 通过，SD-01 至 SD-03 冻结。首次复审 onset 子进程触发 7 秒超时，同命令、同阈值连续三次重测通过，原因未明。额外第四局观测由维护者复核。T-07 未执行，尚未授权将 PLAN-010 正式合入、归档或推送。
+review_scope: final · outcome: pass · next: merge。批准基线 345bb4e，执行交接 2e8aa86，reviewed_commit 为 c42ea0214b58c8c9963a7fb8274aea858d184eb5。[独立终审](../../reviews/010-msav-inspection.md) 在计划分支的纯文档提交 62db467e00d8756e87cfb25661b5999b0cca98a4。AC-01 至 AC-05 通过，SD-01 至 SD-03 冻结。首次复审 onset 子进程触发 7 秒超时，同命令、同阈值连续三次重测通过，原因未明。额外第四局观测由维护者复核。T-07 未执行，尚未授权将 PLAN-010 正式合入、归档或推送。
+
+### 2026-12-29 · stage: merge · PLAN-010 r1
+
+用户已授权正式交付。prepared · 验证终审基线、依赖、实际日志和输入身份，复用同一交付树原有门禁。validate10.py preland 0.4357715 秒，verify10b.py preland 0.1802650 秒。变基前后 wt-guard 均通过。六项 range-diff 全部等价，7e1d190 → 2a2d6da，bcfa77f → 4fb6fa3，986f218 → 0565259，c32e4a1 → 56c7ca5，c42ea02 → 736518b，62db467 → 4bb50ed。
+
+landed · main 从 89a958d 快进到 4bb50eddf8194f710d1726ae3d57e29eb988cb6d，合入树 03ad71476cdda3e7d6b856ef7ccdcf5d5e1dedf0 与终审后预合并结果相同。与终审分支的文件差异仅限主线权威计划。
+
+canonical_verified · 游戏、AGE 设计和总路线 Git blob 分别为 43fb4ee8fb08、a0981eefeea0、d2f31859a69a，检查器脚本 b2cbfc804ec4。归档仅同步状态和链接。archived · T-07 完成，7/7。详见[交付报告](../../reports/010-msav-inspection.md)。
 
 ## 10. 待澄清事项
 
-本轮为只读分析和独立技术检查，来源游戏未运行时仅报告静态追踪与本地数据实测。若后续要求用原始关卡和素材制作游戏画面，由用户上传所需源材料后另行评估。
+无交付阻断。独立终审首次子进程超时的原因未定位。历史兼容差异仍保留原口径。
