@@ -1,0 +1,7 @@
+use z_layout.Counter
+use z_right.Beta as A
+use z_left.Alpha as Z
+
+#[ct_from("Counter", "Packet", "p_{index}_{field}")]
+#[ct_merge("apply", "step", "A", "0", "normal", "", "Z", "0", "normal", "")]
+pub type PacketRule {}

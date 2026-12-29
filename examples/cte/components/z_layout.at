@@ -1,0 +1,5 @@
+pub type Counter {
+    audit int
+    bias int
+    amount int
+}

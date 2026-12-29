@@ -1,0 +1,7 @@
+use a_join.Packet
+
+fn main() int {
+    var p = Packet { p_0_audit: 0, p_1_bias: 3, p_2_amount: 4 }
+    p.apply(2)
+    return p.p_2_amount * 100 + p.p_0_audit
+}

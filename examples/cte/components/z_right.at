@@ -1,0 +1,16 @@
+pub type Beta {
+    amount int
+    audit int
+
+    mut fn step(factor int) void {
+        var value = self.amount
+        value = value * 2
+        self.audit = self.audit * 10 + 2
+        self.amount = value
+    }
+
+    fn score(factor int) int {
+        let value = self.amount * factor
+        return value + 30
+    }
+}
