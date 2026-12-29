@@ -17,7 +17,10 @@ fn signature(columns int, has_unit bool) int {
     return columns * 10
 }
 
+fn code() int {
+    return #{ signature(ct_field_count(Reading), ct_has_field(Reading, "unit")) }
+}
+
 fn main() int {
-    let code = #{ signature(ct_field_count(Reading), ct_has_field(Reading, "unit")) }
-    return offset() + code
+    return offset() + code()
 }
