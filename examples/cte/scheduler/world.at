@@ -1,0 +1,209 @@
+use a_registry.Slot
+
+// Each physical position belongs to exactly one of live, waiting, free or exhausted.
+// A live position is also in exactly one typed group. Groups store indices only.
+pub type World {
+    capacity int
+    slots List<Slot>
+    tickets List<int>
+    live List<int>
+    pulses List<int>
+    alarms List<int>
+    in_live List<int>
+    in_group List<int>
+    waiting List<int>
+    free List<int>
+    exhausted int
+    queued List<int>
+    requests List<int>
+    reused int
+    removed int
+    last int
+
+    pulse_id int
+    alarm_id int
+    phase int
+    cursor int
+    mask int
+    width int
+    visits int
+    batches int
+    largest int
+    order int
+
+    static fn empty(size int) World {
+        var bound = size
+        if size < 1 { bound = 0 }
+        if size > 65536 { bound = 0 }
+        return World {
+            capacity: bound,
+            slots: [], tickets: [], live: [], pulses: [], alarms: [],
+            in_live: [], in_group: [], waiting: [], free: [], exhausted: 0,
+            queued: [], requests: [], reused: 0, removed: 0, last: 0,
+            pulse_id: Slot.id_for("pulse"), alarm_id: Slot.id_for("alarm"),
+            phase: 0, cursor: 0, mask: 0, width: 0,
+            visits: 0, batches: 0, largest: 0, order: 0
+        }
+    }
+
+    fn alive(ticket int) bool {
+        if ticket < 1 { return false }
+        if self.capacity == 0 { return false }
+        let pos = (ticket - 1) % self.capacity
+        if pos >= self.slots.len() { return false }
+        if self.in_live[pos] < 0 { return false }
+        return self.tickets[pos] == ticket
+    }
+
+    // Allocate up to count slots. last is zero if none were available.
+    // One generated factory call supplies the zero value for the entire batch.
+    mut fn spawn(kind int, count int) void {
+        self.last = 0
+        if self.phase != 0 { return }
+        if count < 1 { return }
+        if Slot.registered(kind) == false { return }
+        if kind != self.pulse_id {
+            if kind != self.alarm_id { return }
+        }
+        let seed = Slot.create(kind)
+        let slots = self.slots
+        let tickets = self.tickets
+        let live = self.live
+        let in_live = self.in_live
+        let in_group = self.in_group
+        let queued = self.queued
+        let free = self.free
+        var group = self.pulses
+        if kind == self.alarm_id { group = self.alarms }
+        var i = 0
+        while i < count {
+            var pos = slots.len()
+            if free.len() > 0 {
+                let end = free.len() - 1
+                pos = free[end]
+                free.remove(end)
+                tickets[pos] = tickets[pos] + self.capacity
+                self.reused = self.reused + 1
+            } else {
+                if pos >= self.capacity { return }
+                slots.push(seed)
+                tickets.push(pos + 1)
+                in_live.push(0)
+                in_group.push(0)
+                queued.push(0)
+            }
+            var item = seed
+            item.add()
+            slots[pos] = item
+            in_live[pos] = live.len()
+            in_group[pos] = group.len()
+            live.push(pos)
+            group.push(pos)
+            self.last = tickets[pos]
+            i = i + 1
+        }
+    }
+
+    // Reclaim only at a frame boundary. A final-generation slot stays retired.
+    mut fn updatePooling() void {
+        if self.phase != 0 { return }
+        let waiting = self.waiting
+        let free = self.free
+        let tickets = self.tickets
+        while waiting.len() > 0 {
+            let end = waiting.len() - 1
+            let pos = waiting[end]
+            waiting.remove(end)
+            if tickets[pos] > 2147483647 - self.capacity {
+                self.exhausted = self.exhausted + 1
+            } else {
+                free.push(pos)
+            }
+        }
+    }
+
+    // Unlink both dense tables independently. Their tails need not coincide.
+    // Tickets are checked again at commit, so a repeated request is harmless.
+    mut fn commit() void {
+        if self.phase != 0 { return }
+        let requests = self.requests
+        let tickets = self.tickets
+        let slots = self.slots
+        let live = self.live
+        let in_live = self.in_live
+        let in_group = self.in_group
+        let waiting = self.waiting
+        let pulses = self.pulses
+        let alarms = self.alarms
+        let queued = self.queued
+        while requests.len() > 0 {
+            let end = requests.len() - 1
+            let ticket = requests[end]
+            requests.remove(end)
+            let pos = (ticket - 1) % self.capacity
+            queued[pos] = 0
+            if tickets[pos] == ticket {
+                if in_live[pos] >= 0 {
+                    var item = slots[pos]
+
+                    let global_tail = live.len() - 1
+                    let moved = live[global_tail]
+                    live[in_live[pos]] = moved
+                    in_live[moved] = in_live[pos]
+                    live.remove(global_tail)
+                    in_live[pos] = 0 - 1
+
+                    if item.kind == self.alarm_id {
+                        let group_tail = alarms.len() - 1
+                        let peer = alarms[group_tail]
+                        alarms[in_group[pos]] = peer
+                        in_group[peer] = in_group[pos]
+                        alarms.remove(group_tail)
+                    } else {
+                        let group_tail = pulses.len() - 1
+                        let peer = pulses[group_tail]
+                        pulses[in_group[pos]] = peer
+                        in_group[peer] = in_group[pos]
+                        pulses.remove(group_tail)
+                    }
+                    in_group[pos] = 0 - 1
+
+                    item.remove()
+                    slots[pos] = item
+                    waiting.push(pos)
+                    self.removed = self.removed + 1
+                }
+            }
+        }
+    }
+
+    mut fn despawn(ticket int) void {
+        if self.alive(ticket) == false { return }
+        let pos = (ticket - 1) % self.capacity
+        if self.queued[pos] != 0 { return }
+        self.queued[pos] = 1
+        let requests = self.requests
+        requests.push(ticket)
+        if self.phase == 0 { self.commit() }
+    }
+
+    // Retire the first, then every stride-th live entry. Used for bulk clear
+    // and for sparse populations. No membership changes during enumeration.
+    mut fn retireEvery(stride int) void {
+        if stride < 1 { return }
+        if self.phase != 0 { return }
+        let live = self.live
+        let tickets = self.tickets
+        let requests = self.requests
+        var i = 0
+        while i < live.len() {
+            requests.push(tickets[live[i]])
+            if stride >= live.len() { i = live.len() } else { i = i + stride }
+        }
+        self.commit()
+    }
+
+    mut fn clear() void {
+        self.retireEvery(1)
+    }
+}
