@@ -1,12 +1,13 @@
 ---
 plan_id: PLAN-021
-status: reviewed
+status: archived
+delivered: true
 feature_name: layered-terrain
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-019, PLAN-020]
 affects: [autustry, auto-ui]
@@ -86,7 +87,7 @@ Windows x64，Python 3.14 + Pillow，JDK 17（仅用于独立 `TerrainOracle.jav
 - [x] T-04 work · 依赖 T-02、T-03 · `tests/inspection/test_terrain.py`、实窗截图与 `Open-Terrain-Viewer.cmd`。V03、V04、AC-02、AC-03、AC-04。
 - [x] T-05 work · 依赖 T-02、T-04 · 既有回归与 WindRest Haven 隔离兼容性回归、文档更新（设计/路线/README）与两仓工作树提交。V05、V06、AC-05。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01 至 AC-05、SD-01 至 SD-03，出具 `docs/reviews/021-layered-terrain.md`。
-- [ ] T-07 merge · 留待后续授权合入与清理，本轮不合入、不推送。
+- [x] T-07 merge · 已按授权合入本地主线、出具交付报告并归档，未推送远端。
 
 ## 9. 复审记录
 
@@ -138,6 +139,16 @@ review_scope: final · outcome: pass · next: merge。独立审查者 `538eec38-
 - `ArcRand` 与 `terrain-oracle.txt`（`887f282b…`）一致；`py_compile` 4/4、Markdown 相对链接 195/195 通过；`01_all_4096.png`、`03_switch_2048_no_bldg.png`、`05_floor_edges.png`、`09_picked_ore.png` 目视核验通过；`autustry-regress.json` 27/27、`windrest-parity` 6/6 SHA-256 一致（`state diffs: {}`）、`live-loading.json` `ready` 均已核对。
 - 非阻断说明：`auto-ui` `window2d/tests.rs:5170` 文件尾多 1 个空行（合入时可顺手清理）；`buildings` 因防止同格覆盖拆为 4 个子层，实际总子层为 12（7 组逻辑开关）；`extra_atlases` 仍维持默认 2048 解码。
 - T-06 通过，`status: reviewed`。T-07 留待后续授权合入与清理；本次未合入、未推送、未触碰主检出并行修改。
+
+### 2026-12-29 · stage: merge · PLAN-021 r1
+
+- **checkpoints**
+  - `prepared`：复核 `status: reviewed`、终审 `outcome: pass`（[独立终审](../../reviews/021-layered-terrain.md)）、语义基线 `06152f1f…` 与三棵干净工作树一致；将预建 dev 二进制拷入 `D:/autostack/plan-artifacts/plan-021/autustry-terrain/bin/` 并校验 SHA-256（`age-2d-window.exe` `49BDD896…`、`age-2d-studio.exe` `F1E63799…`），更新 `Open-Terrain-Viewer.cmd`。记录 `auto-lang` 主检出 9 项并行 WIP。
+  - `landed`（Autustry `main`）：`plan-021-layered-terrain` 变基至 `aa3d66a1`，`git range-diff` 完全等价（`899be750` → `e74786cd`、`8d5a5f7d` → `0599f18c`），`git diff --check` 返回 `0`，`git merge --ff-only` 快进 `main` 至 `0599f18c4db5febb143c5ff63fcdc0b774fd764d`。变基后在 `main` 上顺序复跑 `py_compile` 与 `test_terrain.py` 全 6 项通过（均 `<= 10.000s`）：`manifest` 0.100090s（外 0.1369s）、`atlas_4096` 4.501310s（外 4.5337s）、`atlas_2048` 4.096070s（外 4.1317s）、`pack_switch` 5.727802s（外 5.7621s）、`layers` 6.855044s（外 6.8932s）、`camera` 5.799339s（外 5.8349s）。
+  - `landed`（`auto-ui`）：`refs/plan-delivery/plan-021-origin-master` 锚定审定提交 `4590185b4bc967b2d61d457e6b826530d90b2a54`（未推送）。基于本地 `master` `42a3350c34177de234754bf7b2f6093d19fed013` 拣选生成 `87ae2998de06f65778035d8262836eb372fa2db9`（tree `47673f8a6676f55336266fcc2216483b9d7fe912`），`range-diff` 完全等价（`4590185b4 = 87ae2998d`），11 个改动文件 blob 与 `crates/autographics-prototype` 树（`fc9e647a90e381fefbe61558cee955a069beb9a7`）逐字节一致。经 `protected_ff.py` 完成受保护快进：89 个非重叠修改文件 SHA-256 不变、68,041 个未跟踪路径一致、暂存区为空；5 个重叠 WIP 文件三方合并保留原 CRLF/LF 并通过逆向合并逐字节校验（`reverse_exact: true`）。
+  - `canonical_verified`：核验 `docs/designs/autustry-game.md`（`6d4ef8ac…`）、`docs/designs/age-2d-runtime.md`（`9c52c085…`）、`docs/roadmaps/age-2d-runtime.md`（`d36c6427…`）、`docs/reports/java-terrain-rendering.md`（`c76b9e27…`）、`docs/reviews/021-layered-terrain.md`（`e86ac9f0…`）、`examples/terrain/README.md`（`e3b61e3a…`）、`README.md`（`3e6488fb…`）；`specs.json` 数量为 `0`。
+  - `archived`：出具[交付报告](../../reports/021-layered-terrain.md)，更新 `docs/roadmaps/autustry.md` 状态为已交付，计划 `git mv` 归档至 `docs/plans/archived/021-layered-terrain.md`，`status: archived`、`delivered: true`、`current_step: 7`、T-07 完成。未推送远端。
+  - `cleaned`：待下步执行受护工作树/分支/产物清理并补记回执。
 
 ## 10. 待澄清事项
 

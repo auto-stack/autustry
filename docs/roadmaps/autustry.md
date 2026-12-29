@@ -36,7 +36,7 @@ G 和 E 是跨文档的阶段编号。实施计划另行立项。独立实现 PL
 | [PLAN-018 已交付](../reports/018-entity-scheduler.md) | [调度示例](../../examples/cte/README.md#实体分组与批量调度)复用生成实体，按组分批更新，帧末移除，下次回收。详见[源码对照](../reports/java-entity-scheduler.md) | 普通 AV 验证行为，独立测量宿主验证万级同时驻留。实时帧预算、类型紧凑存储、空间索引、同步和宿主接入仍待验证 |
 | [PLAN-019 已交付](../reports/019-msav-survey.md) | G3 单独打开本机 v11 首图，保留分层格序，按分区选择和核对文件坐标。后续修正支持按阵营定位玩家核心，保留宽视野 | E1 分页图层、E2 Auto 回调、E3 浏览相机复用既有 AGE 接口。静态文件视图尚未接入新局 |
 | [PLAN-020 已交付](../reports/020-atlas-binding.md) | [Java 走读](../reports/java-atlas-loading.md)与 9 类内容的主备图集索引、字段和可见像素摘要对照 | Auto 在 AGE 中选包和绑定。用占用图、测试纹理验证回放及采样，原始整页和场景合成待验 |
-| PLAN-021 验证中 | [可浏览分层地形渲染](../../examples/terrain/README.md)与 [Java 分层走读](../reports/java-terrain-rendering.md)，用原创 4096/2048 双页测试纹理验证 7 组图层、变体、边缘、喷口、阴影、墙体、墙矿与核心 | E1 opt-in `max_atlas_edge: 4096` 与 `gpu_max_texture_dimension_2d` 观测；E3 `set_layer_visible` 运行时图层开关。默认 2048 保持不变 |
+| [PLAN-021 已交付](../reports/021-layered-terrain.md) | [可浏览分层地形渲染](../../examples/terrain/README.md)与 [Java 分层走读](../reports/java-terrain-rendering.md)，用原创 4096/2048 双页测试纹理验证 7 组图层、变体、边缘、喷口、阴影、墙体、墙矿与核心 | E1 opt-in `max_atlas_edge: 4096` 与 `gpu_max_texture_dimension_2d` 观测；E3 `set_layer_visible` 运行时图层开关。默认 2048 保持不变 |
 | 后续玩法 | G4 在 G3 的两张自有地图上验证建造、拆除与资源变化 | E2 连接提交后的状态，E3 验证 UI 和世界命令互斥 |
 | 规则与持久化 | G4 建造和拆除，G5 生产线，G6 单位与战斗，G7 保存和恢复 | 复用 E2、E3，按 E4 测量规模和瓶颈，按 E5 验证存档与恢复 |
 
