@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-021
-status: execution_done
+status: reviewed
 feature_name: layered-terrain
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-019, PLAN-020]
 affects: [autustry, auto-ui]
@@ -85,7 +85,7 @@ Windows x64，Python 3.14 + Pillow，JDK 17（仅用于独立 `TerrainOracle.jav
 - [x] T-03 work · 依赖 T-01 · `examples/terrain/`（`rules.py`、`textures.py`、`terrain.at`、`build.py`、`README.md`）。V01、V03、AC-02、AC-03、AC-04。
 - [x] T-04 work · 依赖 T-02、T-03 · `tests/inspection/test_terrain.py`、实窗截图与 `Open-Terrain-Viewer.cmd`。V03、V04、AC-02、AC-03、AC-04。
 - [x] T-05 work · 依赖 T-02、T-04 · 既有回归与 WindRest Haven 隔离兼容性回归、文档更新（设计/路线/README）与两仓工作树提交。V05、V06、AC-05。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01 至 AC-05、SD-01 至 SD-03，出具 `docs/reviews/021-layered-terrain.md`。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01 至 AC-05、SD-01 至 SD-03，出具 `docs/reviews/021-layered-terrain.md`。
 - [ ] T-07 merge · 留待后续授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
@@ -129,6 +129,15 @@ Windows x64，Python 3.14 + Pillow，JDK 17（仅用于独立 `TerrainOracle.jav
 - **过程修正留档**：修复 Auto 跨行 `+` 语法、将 792 分支 `lookup_cell` 拆分为 22 个按行函数避免 16 MiB MIR 所有权预算溢出、修复 `kv.coord` 含 `,404;` 与行分发子串碰撞、拆分 `bldg_thruster1/2` 消除同格覆盖、将 `player.atlas` 改为透明 `blank.png`、调整阴影探针至 `(278.95, 405.95)` 并优化左侧竖栏与底部状态栏间距。首轮并发编译时的 3 项超时及所有初跑诊断记录保留于会话日志。
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-05 完成。保留 T-06 独立终审与 T-07 后续授权合入。
+
+### 2026-12-29 · stage: review · PLAN-021 r1
+
+review_scope: final · outcome: pass · next: merge。独立审查者 `538eec38-94e3-43ef-8240-74b95ce641bb` 未参与实现。正式复审报告位于开发树 `docs/reviews/021-layered-terrain.md`（纯文档提交 `8d5a5f7df86435c879ca3426c3dd32cbeeec9008`，受审实现保持 `autustry` `899be7500f55e1297eee0e0f4d5bc44678cac05e`、`auto-ui` `4590185b4bc967b2d61d457e6b826530d90b2a54`）。批准计划语义摘要 `06152f1f73273623aed4502fd062d835ad273585b786e6056bd73e6a55dfd87a` 核对一致。
+
+- 独立复跑：`plan196_tilemap_v2` 4/4（内 0.30s / 外 0.384s）；`plan021_atlas_4096` 2/2（0.069s、1.917s）；`set_layer_visible_toggles_named_and_indexed_layers_and_reports_gpu_limit`（0.323s）；`test_terrain.py` 6/6（`manifest` 0.183s、`atlas_4096` 4.805s、`atlas_2048` 4.509s、`pack_switch` 7.051s、`layers` 8.419s、`camera` 7.458s），全部 `<= 10.000s`，无隐式构建。
+- `ArcRand` 与 `terrain-oracle.txt`（`887f282b…`）一致；`py_compile` 4/4、Markdown 相对链接 195/195 通过；`01_all_4096.png`、`03_switch_2048_no_bldg.png`、`05_floor_edges.png`、`09_picked_ore.png` 目视核验通过；`autustry-regress.json` 27/27、`windrest-parity` 6/6 SHA-256 一致（`state diffs: {}`）、`live-loading.json` `ready` 均已核对。
+- 非阻断说明：`auto-ui` `window2d/tests.rs:5170` 文件尾多 1 个空行（合入时可顺手清理）；`buildings` 因防止同格覆盖拆为 4 个子层，实际总子层为 12（7 组逻辑开关）；`extra_atlases` 仍维持默认 2048 解码。
+- T-06 通过，`status: reviewed`。T-07 留待后续授权合入与清理；本次未合入、未推送、未触碰主检出并行修改。
 
 ## 10. 待澄清事项
 
