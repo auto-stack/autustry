@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-016
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: cte-entities
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-015]
 affects: [autustry, auto-lang]
@@ -76,7 +76,7 @@ Windows x64，Auto、Rust、Python、dev AV worker。Java 只读分析。此处�
 - [x] T-03 work · 依赖 T-02。多方法、访问器与跨轮生成。V02、V03，AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03。实施 examples/cte/entities 和 tests/cte/entities.py，执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 交付 SD-01 至 SD-03 文档并验证 V05，AC-04。
-- [ ] T-06 review · 独立终审两仓候选与 V01 至 V05。
+- [x] T-06 review · 独立终审两仓候选与 V01 至 V05。
 - [ ] T-07 merge · 后续合入、交付、归档与清理。
 
 ## 9. 复审记录
@@ -432,6 +432,12 @@ stage: work · outcome: execution_done · next: review。T-01 至 T-05 和 AC-01
 独立审查 65eea39 时发现 SD-02 名称预算的说明范围不清。暂停评审后使用 worker4 复现，names.py 含启动 1.395036。128 字节的原名方法、显式策略名和实体字段均返回 4，耗时 0.206148、0.154969、0.205472。129 字节的原名方法返回 4，0.217777。129 字节的显式策略名和实体字段分别在 ct_component 和 ct_entity 报 source.cte.budget，零调用，0.236821、0.228038。行为符合 §5 按原名发现与标注有界的要求。
 
 stage: work · outcome: execution_done · next: review。auto-lang 规范候选更新为 1395e53b930e71b9bee890b41b3b1552b8db2abb，仅澄清标注、模板名称与普通源方法名的边界。verify.py 用时 1.469069，确认相对于实测 1fdf128fdcf278ce6010f2f0fe0b45cb87ab9d35 仅规范文件变动，未改应用候选、实现、测试或验收。复用上述实测与完整回归。
+
+### 2026-12-29 · stage: review · PLAN-016 r1
+
+review_scope: final · outcome: pass · next: merge。批准 1160299d4cb9ebbdf91fc17bbe37f71b372cc56a，执行交接 9ed07d1f51431b1ff57cf1a78344e5f5b8a000b5。独立终审见 plan-016-cte-entities 分支 docs/reviews/016-cte-entities.md，仅复审文档提交 059166f54c293e5136fd3b3cb6cd8c348f9eeed1。Autustry 候选 11589c12ebdf7e20d9b55710d4b7b2947b9b41b1。auto-lang 候选 1395e53b930e71b9bee890b41b3b1552b8db2abb，相对实测 1fdf128fdcf278ce6010f2f0fe0b45cb87ab9d35 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
+
+本轮验证普通 Auto AV 中的组件发现、共享字段归属、多方法合成、构造与跨文件派生。保留 013 至 016 开发分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
 
 ## 10. 待澄清事项
 
