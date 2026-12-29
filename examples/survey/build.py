@@ -10,7 +10,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from client.build import THEME, GOLD, button, control, style, text, write
-from examples.survey.chart import render, SCALE, SPAN
+from examples.survey.chart import focus, render, SCALE, SPAN
 from tools.msav_inspect import load_grid
 
 CARD = [.006, .012, .024, .965]
@@ -114,18 +114,20 @@ def export_tiles(project, chart, overview, sectors):
           layers=[{"name": "survey", "pass": "ground", "order": 0, "cells": cells}]))
 
 
-def build(path, out):
+def build(path, out, *, team=1, wide=False):
     grid = load_grid(path)
     w, h = grid.width, grid.height
     if max(w, h) > 512 or "air" not in grid.names:
         raise ValueError("survey requires axes <= 512 and an air entry")
     title = grid.name if re.fullmatch(r"[A-Za-z0-9 -]{1,20}", grid.name) else "MSAV survey"
+    eye, anchor = focus(grid, team)
+    width = 160 if wide else 40
     out.mkdir(parents=True, exist_ok=False)
     project = out/"project"
     project.mkdir()
-    chart, overview, sectors, eye = render(grid)
+    chart, overview, sectors = render(grid)
     write(out/"metrics.json", dict(sha256=grid.source_sha256,
-          width=w, height=h, eye=eye, sectors=list(sectors.values())))
+          width=w, height=h, team=team, core=anchor, eye=eye, sectors=list(sectors.values())))
     export_tiles(project, chart, overview, sectors)
     (project/"survey.at").write_bytes(script(sectors).encode("utf8"))
     world = "map.tilemap.json"
@@ -133,7 +135,7 @@ def build(path, out):
           viewport=[1280, 720], base_viewport=[1280, 720], stretch_mode="canvas_items",
           stretch_aspect="keep", tilemap=world, initial_map="survey",
           zones=dict(survey=dict(tilemap=world, browse_camera=True, camera_bounds=[0, 0, w, h], spawn=eye)),
-          camera=dict(left=0, top=0, width=160, height=90, clear_color=CARD),
+          camera=dict(left=0, top=0, width=width, height=width*9/16, clear_color=CARD),
           player=dict(spawn=eye, atlas="blank", rect=[0, 0, 1, 1], size=[1, 1],
                       radius=.3, speed=0, jump_impulse=0),
           ui_tree=interface(title, grid), sandbox_scripts=True,
@@ -146,8 +148,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--map", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--team", type=int, default=1, help="inspection team ID (default 1)")
+    parser.add_argument("--wide", action="store_true", help="show 160 cells across instead of 40")
     args = parser.parse_args()
     try:
-        print(build(args.map.resolve(strict=True), args.out.resolve()))
+        print(build(args.map.resolve(strict=True), args.out.resolve(), team=args.team, wide=args.wide))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

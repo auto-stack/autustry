@@ -44,6 +44,30 @@ def relief(rock, w, h):
     return dist
 
 
+def core_point(grid, index):
+    """Return the visual center in AGE units, with a single Y conversion."""
+    w, h = grid.width, grid.height
+    y, x = divmod(index, w)
+    block = grid.block[index]
+    if grid.names[block] == "core-bastion" and 1 <= x < w-2 and 1 <= y < h-2:
+        footprint = (index + dy*w + dx for dy in range(-1, 3) for dx in range(-1, 3))
+        if all(grid.block[i] == block and grid.building[i] == (2 if i == index else 1)
+               for i in footprint):
+            # The stored reference is the lower left of the four middle cells.
+            return [x+1, h-y-1]
+    return [x+.5, h-y-.5]
+
+
+def focus(grid, team):
+    """Pick the first matching center in file order, or the map midpoint."""
+    if not 0 <= team <= 255:
+        raise ValueError("team must be a byte")
+    index = min((i for i, owner in grid.core_teams.items() if owner == team), default=None)
+    if index is None:
+        return [grid.width/2, grid.height/2], None
+    return core_point(grid, index), [index % grid.width, index // grid.width]
+
+
 def render(grid):
     w, h = grid.width, grid.height
     names = grid.names
@@ -117,24 +141,20 @@ def render(grid):
         if grid.building[j] == 2:
             sectors[col//SPAN, y//SPAN]["centers"] += 1
             if core:
-                cores.append((col, y))
+                cores.append(j)
             elif not line:
                 detail.rectangle((x0, y0, x0+7, y0+7), tone)
                 detail.rectangle((x0+2, y0+2, x0+5, y0+5), INK)
             elif block not in ("duct", "reinforced-conduit"):
                 detail.rectangle((x0+2, y0+2, x0+5, y0+5), INK)
 
-    for x, y in cores:
+    for index in cores:
+        x, y = index % w, h - 1 - index // w
         overview.ellipse((x-5, y-5, x+5, y+5), INK, GOLD, width=2)
         overview.point((x, y), PAPER)
-        u, v = x*SCALE+4, y*SCALE+4
+        u, v = (int(c*SCALE) for c in core_point(grid, index))
         detail.polygon([(u, v-13), (u+13, v), (u, v+13), (u-13, v)], GOLD, INK, width=2)
         detail.rectangle((u-4, v-4, u+3, v+3), INK)
         detail.rectangle((u-2, v-2, u+1, v+1), PAPER)
 
-    # Pick an inspection point without inferring a faction or a spawn.
-    def density(pt):
-        return sectors[pt[0]//SPAN, pt[1]//SPAN]["centers"]
-
-    eye = max(cores, key=density) if cores else (w//2, h//2)
-    return image, thumb, sectors, [v+.5 for v in eye]
+    return image, thumb, sectors

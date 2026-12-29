@@ -25,6 +25,8 @@ def checked_grid(path):
     with patch("tools.msav_inspect.array", side_effect=AssertionError("allocated a layer")):
         summary = inspect_map(path)
     check(grid.summary, summary)
+    check("core_teams" in summary, False)
+    check(isinstance(grid.core_teams, dict), True)
     check((grid.name, grid.width, grid.height),
           (summary["name"], summary["width"], summary["height"]))
     check(len(grid.names), summary["content_count"])
@@ -58,6 +60,28 @@ def across_rows(path):
     check(list(grid.overlay), [0, 0, 3,  3, 3, 0])
     check(list(grid.block),   [4, 0, 0,  0, 3, 4])
     check(list(grid.building), [2, 0, 0,  0, 0, 1])
+    check(grid.core_teams, {})
+
+
+def core_centers(path):
+    names = table(b"air", b"stone", b"core-test", b"coreless", b"fake-core-test")
+    header = b"\1abcde"
+    # A six-byte chunk ends the first row. The next cell has its own tile
+    # data before the center marker, and trailing bytes after the team.
+    block = (b"\0\0\0\1"
+             + b"\0\2\1\1" + chunk(header + b"\xff")
+             + b"\0\2\1\1" + chunk(header)
+             + b"\0\2\5" + b"d" * 7 + b"\1" + chunk(header + b"\0tail")
+             + b"\0\2\1\0"
+             + b"\0\3\1\1" + chunk(header + b"\1")
+             + b"\0\4\1\1" + chunk(header + b"\3"))
+    data = fixture(meta=metadata(b"4", b"2"), dims=(4, 2), content=names,
+                   floor=b"\0\1\0\0\7", block=block)
+    path.write_bytes(zlib.compress(data))
+    grid = checked_grid(path)
+    check(list(grid.block), [0, 0, 2, 2,  2, 2, 3, 4])
+    check(list(grid.building), [0, 0, 2, 2,  2, 1, 2, 2])
+    check(list(grid.core_teams.items()), [(2, 255), (4, 0)])
 
 
 def run_boundary(path):
@@ -86,7 +110,7 @@ def malformed(path):
             raise AssertionError(f"{case} accepted")
 
 
-def reference(maps, key, non_air):
+def reference(maps, key, non_air, core_teams):
     path = maps / (key + ".msav")
     digest, title, side, _, _, _, occupied, centers, _, _ = REFERENCE[key]
     check(sha256(path.read_bytes()).hexdigest(), digest)
@@ -94,6 +118,7 @@ def reference(maps, key, non_air):
     check((grid.name, grid.width, grid.height), (title, side, side))
     check((grid.building.count(1), grid.building.count(2)), (occupied - centers, centers))
     check(len(grid.overlay) - grid.overlay.count(grid.names.index("air")), non_air)
+    check(grid.core_teams, core_teams)
 
 
 if __name__ == "__main__":
@@ -104,10 +129,12 @@ if __name__ == "__main__":
         prepared = perf_counter()
         sample = Path(root) / "test.msav"
         across_rows(sample)
+        core_centers(sample)
         run_boundary(sample)
         malformed(sample)
-        reference(args.maps, "onset", 674)
-        reference(args.maps, "aegis", 229)
+        reference(args.maps, "onset", 674,
+                  {107 * 512 + 276: 1, 197 * 512 + 287: 3, 288 * 512 + 293: 3})
+        reference(args.maps, "aegis", 229, {108 * 400 + 176: 1, 237 * 400 + 103: 3})
         checked = perf_counter()
     end = perf_counter()
     print(json.dumps(dict(case="grid", malformed=len(BAD), prep=prepared-START,

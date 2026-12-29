@@ -2,7 +2,7 @@
 import argparse
 from array import array
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from hashlib import sha256
 from pathlib import Path
@@ -44,6 +44,8 @@ class Grid:
     building: bytearray
     summary: dict
     source_sha256: str
+    # File index -> team for core centers with a complete base header.
+    core_teams: dict[int, int] = field(default_factory=dict)
 
 
 class _Region:
@@ -199,7 +201,12 @@ def _histograms(src, names, cells, grid):
                 size = src.integer()
                 if size < 1:
                     raise MSAVError("map: missing building revision")
-                src.take(size)  # Skip the complete opaque, nested building chunk.
+                payload = src.take(size)
+                # Only the v11 center header is needed by the map inspector.
+                # Revision (1), health (4), rotation (1), team (1). A short
+                # opaque payload has no usable team. Never read past the chunk.
+                if grid is not None and names[block].startswith("core-") and size >= 7:
+                    grid.core_teams[cells - left] = payload[6]
                 centers += 1
         elif not flags:
             run += src.byte()
