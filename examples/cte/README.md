@@ -134,3 +134,24 @@ foreach ($case in $cases) {
 ```
 
 sample 返回 211812。early 返回 110812。priority 返回 161321。all-rounds 会额外生成 SeedRow 和 Envelope，返回值与 sample 相同。用 recovery 可复核失败后的恢复。见[全部输入和断言](../../tests/cte/entities.py)与[结果拆解](../../docs/reports/cte-entities.md)。
+
+## 实体注册与调度
+
+用 auto-lang `78c320c09e69748ca66ff3473f99ced066502346` 或含相同能力的版本按一次性准备步骤构建 worker。在 Autustry 根目录执行以下命令。离线命令只打印结果，示例使用已有的[历史清单](registry/ids.lock)，无需先生成任何 Auto 文件。
+
+```powershell
+python -B tools/cte/entity_ids.py --history examples/cte/registry/ids.lock --add zeta echo
+if ($LASTEXITCODE) { throw 'ledger preview' }
+python -B tests/cte/ledger.py
+if ($LASTEXITCODE) { throw 'ledger tests' }
+python -B tests/cte/registry.py --worker $worker --case sample
+if ($LASTEXITCODE) { throw 'sample' }
+$cases = python -B -c "import sys; sys.path.insert(0,'tests/cte'); import registry; print(*registry.CASES, sep=chr(10))"
+if ($LASTEXITCODE -or !$cases) { throw 'registry inventory' }
+foreach ($case in $cases) {
+    python -B tests/cte/registry.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+```
+
+清单预览在原有三项后追加 `20=echo 21=zeta`。[示例入口](registry/main.at)返回 670117。用 reuse 核对空位复用和过期票号，用 reg-recovery 核对失败后的恢复。见[运行结果拆解](../../docs/reports/cte-registry.md)和[处理器对照](../../docs/reports/java-entity-registry.md)。
