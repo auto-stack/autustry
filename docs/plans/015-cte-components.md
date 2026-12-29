@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-015
-status: executing
+status: execution_done
 delivered: false
 feature_name: cte-components
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 3
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-014]
 affects: [autustry, auto-lang]
@@ -74,8 +74,8 @@ work 负责实施，review 独立复核。以下初始均未执行。沿用用�
 - [x] T-01 work · 调研 Java 语义和旧编译器，V01、AC-01。
 - [x] T-02 work · 依赖 T-01，投影、候选、绑定和裁决，V02、AC-01、AC-03。
 - [x] T-03 work · 依赖 T-01，语句重写、局部范围与提前退出，V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-02、T-03，新增 examples/cte 与 tests/cte，执行 V02 至 V04，AC-01 至 AC-03。
-- [ ] T-05 work · 完成 SD-01 至 SD-03、报告和路线，V05、AC-04。
+- [x] T-04 work · 依赖 T-02、T-03，新增 examples/cte 与 tests/cte，执行 V02 至 V04，AC-01 至 AC-03。
+- [x] T-05 work · 完成 SD-01 至 SD-03、报告和路线，V05、AC-04。
 - [ ] T-06 review · 独立终审两仓候选及 V01 至 V05。
 - [ ] T-07 merge · 待后续合入、交付、归档与清理。
 
@@ -337,6 +337,45 @@ Windows x64、CPython 3.14.2、rustc 和 cargo 1.98.0。各次均在独立树预
 | probe-recovery | 0.038422 | 0.178712 | 0.001148 | 0.249825 | main.at source.type-mismatch → 121 |
 | probe-revoked | 0.035293 | 0.234089 | 0.001055 | 0.300583 | 121 → main.at source.cte.meta-capability → 121 |
 | probe-local-query | 0.037110 | 0.109523 | 0.000653 | 0.177996 | 102 |
+
+#### T-04 · V04 固定回归
+
+- 15:22 使用相同的预建 worker 追加核对 timing-confirm，components-fits、components-over-budget、methods-readonly 依次 0.233006、0.174511、0.157802。三项的输入、值、诊断和运行调用数与 all1 及 final2 均相同，未替换整轮测量。
+- 14:56 cargo build --locked --offline --manifest-path scripts/full-regression-driver/Cargo.toml 0.316298，cargo t --list 0.199869，cargo t ace-source ace-comptime --select-only 0.137550。dev0 首轮准备 prep2 耗时 531.914425，编译器修复后作废。因修改 HIR 到 MIR 的出口生成，增补 ace-lowering。15:13 cargo t ace-source ace-comptime ace-lowering --select-only 0.415298。选择清单不计执行。ace-source 覆盖 ace-core 的绑定、语句规划、推断入口和 HIR 验证，ace-comptime 覆盖编译期通道，ace-lowering 覆盖中间代码生成。
+- 证据目录为 $s，使用 cargo t 转发的驱动。python -B scripts/fixed-tests.py ace-source ace-comptime ace-lowering --prepare-only --debug-tools --out "$s/prep3"，外层 627.710362，驱动 627.391626。prep3/prepared.json SHA-256 ff4ec4bc442fdb232771396adb930c79b4d5bccfe2362cadfe4018077351ae1d。
+- python -B scripts/fixed-tests.py ace-source ace-comptime ace-lowering --run-prepared "$s/prep3/prepared.json" --out "$s/run3" --timings，外层 28.994053，驱动 28.172237，run3/results.json SHA-256 97c675f48ffdd9ae9b6bee4043c73e3cfb0be0adc9484ca33f291e1cb77ba8b0。源码状态匹配，debug_tools、gate_passed 和各组子进程验证均为真。gates.py 在 0.044877 内核对 1650 个成功事件，未执行的选中条目为 0。下列 nextest 跳过数包含配置筛除和显式忽略，二者不叠加，不计为通过。其余准备和清理计入外层。
+- ace-source 通过 1496/1496。制备归档 211.238186，发现 0.640641，执行 11.203137，组计 11.870769。nextest 跳过 1。显式忽略项为 link::tests::run_exe_60s_deadline_bounds_descendant_pipe_hold。
+- ace-comptime 通过 142/142。制备归档 129.212397，发现 1.808266，执行 13.771636，组计 15.593059。nextest 跳过 19。显式忽略项为 cte_resources_tests::resources_revision_cost_probe、cte_resources_tests::resources_short_cost_probe。
+- ace-lowering 通过 12/12。制备归档 172.667987，发现 0.293998，执行 0.365185，组计 0.667198。nextest 跳过 0。显式忽略项为 无。
+
+15:17:15 运行 python -B native3.py native3，核对归档中 ace-core lib 二进制与实测程序 SHA-256 bb82072845664c43b1d434b5736f2dec76fe07ced77effcc455e9913e7b2e122。列名 0.009157，含归档核对、列名和逐项 --exact --nocapture 合计 1.163741。下列 16 个新增原生测试均已计入固定组通过数。
+
+| 原生用例 | 外层秒 | 结果 |
+| --- | ---: | --- |
+| explicit_dead_code_after_returning_arms_still_fails_at_the_user_statement | 0.058994 | 通过 |
+| nested_terminators_do_not_create_an_unreachable_synthetic_return | 0.059606 | 通过 |
+| component_cycle_reports_a_participant_not_a_downstream_consumer | 0.095154 | 通过 |
+| component_path_alone_can_exhaust_the_round_budget | 0.098552 | 通过 |
+| generated_component_is_ready_before_its_consumer_and_uses_local_origins | 0.083708 | 通过 |
+| layout_may_participate_once_but_aliases_cannot_duplicate_it | 0.085306 | 通过 |
+| local_type_cannot_substitute_for_an_explicitly_imported_component | 0.082810 | 通过 |
+| bad_write_or_capture_cannot_publish_a_partial_merge | 0.044215 | 通过 |
+| budget_includes_generated_loop_and_fallthrough_exit | 0.044412 | 通过 |
+| rebases_fields_and_scopes_bare_returns_to_one_component | 0.044495 | 通过 |
+| value_returns_do_not_become_component_exits | 0.045083 | 通过 |
+| graph_checks_cover_disconnected_support_components | 0.044620 | 通过 |
+| higher_priority_can_defeat_replacement_but_replacement_defeats_dependency_count | 0.044476 | 通过 |
+| losing_implementations_are_signature_checked_before_selection | 0.044726 | 通过 |
+| ordinary_writes_use_original_names_after_priority_and_reject_indistinguishable_order | 0.045960 | 通过 |
+| return_winner_uses_transitive_unique_dependencies_and_rejects_equal_maxima | 0.044724 | 通过 |
+
+#### T-05 · V05 · AC-04
+
+SD-01 与 SD-02 见 auto-lang d2edf85323913168efc50c0d0030e7cccfed6488。相对实测 3a313960407e5c128b90bae6b5a7325aa229d80c 仅 docs/specs/ace-migration/m2-metaprogramming.md 有改动。SD-03、路线、README、对照和实测见 Autustry 8c51c435db82c6b0c2723a70b27bb4888e7557ee。本轮未改 AGE、WindRest、共享 rust/ 或 specs.json，未运行图形回归及全仓周期性批次。共享 auto-lang 的三个原有未跟踪 Rust 源文件摘要保持不变。
+
+verify.py 核实依赖、分支、批准快照、git diff --check、文档和 Python 语法、两仓未落地合并预览。应用预览树 22ff0d5be9a889a9604d10e601ced670d059b340，核验耗时 1.495841。计划在共享 main，候选和计划合并后的预览覆盖 55 份 Markdown、504 条相对链接和 33 个 Python 文件，无错误。交付时须处理 013、014 依赖并复核实际合入结果。
+
+stage: work · outcome: execution_done · next: review。T-01 至 T-05 和 AC-01 至 AC-03 的实施验证完成，AC-04 交独立终审。
 
 ## 10. 待澄清事项
 
