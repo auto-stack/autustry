@@ -24,7 +24,12 @@
 | 是否需要通用区域描述 | 透明裁边、锚点、翻转、旋转、九宫格边缘及动画换页各有正常对照 | 给出可直接表达、可离线转换、需要运行时支持三类结论。未覆盖的变换不得默认为 0 |
 | 是否重复上传 | 小图和接近上限的页，首帧后连续重绘，再换场景与恢复 | 若可观测则核对 `SpriteStore.created`、`bytes_uploaded` 和显存占用。相同资源不应逐帧重复创建 |
 
-如果只有专用建造路径受限，先评估普通 UI 控件能否承接。不能从一个工具栏的限制推导出 GPU 不支持多页。保留 2048 像素页边长与 256 MiB 单包限制。
+如果只有专用建造路径受限，先评估普通 UI 控件能否承接。不能从一个工具栏的限制推导出 GPU 不支持多页。默认仍保留 2048 像素页边长与 256 MiB 单包限制；PLAN-021 新增可选 `max_atlas_edge`（`1..=4096`、解码上限 64 MiB）、`SpriteStore` 真实 GPU `max_texture_dimension_2d` 校验与报告观测字段，详见 [SD-02](../designs/age-2d-runtime.md#sd-02--整页-4096-图集与真实-gpu-上限校验plan-021)。
+
+### PLAN-021 的最小扩展
+
+- **E1（SD-02）**　在保留默认 2048 行为的前提下，支持显式 `max_atlas_edge: 4096` 整页上传与渲染，并暴露实测 `gpu_max_texture_dimension_2d`。
+- **E3（SD-03）**　新增 `set_layer_visible|<layer_name_or_index>|<bool>` 脚本命令，复用既有 `TileMapV2::set_layer_visible`，支持 Auto 运行时独立开关分层地形视图。
 
 ### PLAN-010 的复用检查
 

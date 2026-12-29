@@ -92,6 +92,18 @@ PLAN-010 把[源端资源调查](../reports/java-sprite-binding.md)与 AGE 自�
 
 原页坐标、占用图中的小图坐标、校准图的采样坐标分开记录。校准页采用至多 2048 × 2048 的独立坐标窗口，原始坐标等于窗口原点加局部坐标。测试读取选框四角和中心的编码色。此结果不包含原始整页上传、实时图层绘制和设备最大尺寸自动检测。没有新增引擎接口。
 
+### SD-02 · 整页 4096 图集与真实 GPU 上限校验（PLAN-021）
+
+为满足桌面端 4096×4096 整页图集上传与设备能力如实观测，同时保持既有 2048 默认限制和 `plan196_tilemap_v2` 契约完全不变：
+
+- `assets/png.rs` 保留 `MAX_SIDE = 2048` / `MAX_DECODED = 16 MiB` 及 `preflight` / `decode_png_bytes` 错误语义不变，新增 `MAX_SIDE_HD = 4096`、`MAX_DECODED_HD = 64 MiB`、`preflight_with_max_side` 与 `decode_png_bytes_with_max_side`。
+- `render2d/tileset.rs` 保留 `MAX_TILESET_ATLAS_EDGE = 2048`，新增 `MAX_TILESET_ATLAS_EDGE_HD = 4096` 及 `TileSetV2` 可选字段 `max_atlas_edge`（`1..=4096`，缺省为 2048）。`TileMapV2Renderer::register_tileset_atlases_from_source` 与 `window2d/mod.rs` 的初始及分区图集加载均按 `tileset.max_atlas_edge()` 调用 `decode_png_bytes_with_max_side`。
+- `renderer/sprite.rs` 的 `SpriteStore::get_or_upload_with` 在 `create_texture` 前显式校验 `device.limits().max_texture_dimension_2d`；`TileMapV2Renderer` 与 `Game2dReport` 暴露实测 `gpu_max_texture_dimension_2d: Option<u32>`，与项目注入的测试上限（`--limit`）分离记录。
+
+### SD-03 · Auto 运行时图层显隐命令（PLAN-021）
+
+`window2d/script_cmd.rs` 新增 `HostScriptCmd::SetLayerVisible { layer: String, visible: bool }`（协议 `set_layer_visible|<layer_name_or_index>|<bool>`），直接调用既有 `TileMapV2::set_layer_visible`。优先按图层名查找，未命中再尝试解析数字索引；未知图层名安全忽略。与 `try_warp_zone` 配合时，上层 Auto 可在 `zone_entered` 信号中重新下发各层开关状态。
+
 ## 时间、脚本和表现
 
 | 问题 | 已知行为 | 下一步需量化的差异 |
