@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-018
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: entity-scheduler
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-017]
 affects: [autustry]
@@ -77,7 +77,7 @@ Windows x64、普通 Auto 包、自有样例、预建 dev AV、Python。Java 只
 - [x] T-03 work · 依赖 T-02。批量调度、阶段顺序与变更安全。V03，AC-02。
 - [x] T-04 work · 依赖 T-03。规模测试、成本对照和兼容性回归。V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 文档、证据和交接。V05，AC-04。
-- [ ] T-06 review · 独立终审核查全部 AC、SD 和候选。
+- [x] T-06 review · 独立终审核查全部 AC、SD 和候选。
 - [ ] T-07 merge · 待后续合入、归档与交付。
 
 ## 9. 复审记录
@@ -223,6 +223,12 @@ Windows x64、普通 Auto 包、自有样例、预建 dev AV、Python。Java 只
 SD-01、SD-02 见候选 docs/designs/autustry-game.md、路线、README、两份报告。实测后只改说明。17:28:06 verify.py 核查共享批准范围、提交祖先、工作树、差异、合并预览及 Python 和 Markdown，2.538132，合并预览树 9aa0279d333b047590a51cbcbc3e2c8191acf6f4，67 文档、604 相对链接、40 Python 无错误。stats.py 复核 0.532108。auto-lang 无改动，未重跑语言固定组、其他后端或图形回归。交付仍需按 013 至 017 依赖次序处理。
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-05 与 AC-01 至 AC-03 完成，AC-04 交独立终审。
+
+### 2026-12-29 · stage: review · PLAN-018 r1
+
+review_scope: final · outcome: pass · next: merge。批准 7bb2cfd67b45ff479ad3509bbb3fdebc8bc55577，执行交接 ea80a2c52baeb2cbe44f7e37cf256cb8efef643d。独立复审见 plan-018-entity-scheduler 的 docs/reviews/018-entity-scheduler.md，复审提交 9e1c4327508fccc90f2b747db57b49af8c7c8bf1 只增报告。Autustry 候选 42334ee58bb16e0b2d53feb68deb68adfce9716d。语言依赖 7e18869d7f76c880dc0a887d02f8265f8ee996ee，无语言代码差异。AC-01 至 AC-04、SD-01 和 SD-02 通过。范围为普通 Auto 中性实体管理样例及独立 AV 容量测量。保留标准 worker 限制，未验证实际图形帧性能。
+
+T-07 留待后续交付。保留 013 至 018 开发树和主线在途工作。后续需按依赖次序处理、核对合并结果、固定组并集及实际消费入口。
 
 ## 10. 待澄清事项
 
