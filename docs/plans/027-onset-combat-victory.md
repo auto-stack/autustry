@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-027
-status: executing
+status: execution_done
 feature_name: onset-combat-victory
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 0
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-026]
 affects: [autustry]
@@ -34,8 +34,8 @@ touched_goals: []
 - **复用底层（零改动 `auto-ui` / `auto-lang`）**：直接复用 `D:/autostack/plan-artifacts/plan-024/autustry-unit-control/bin/age-2d-window.exe`（SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`）。
 - **上层 `examples/onset_play/build.py`**：
   - 保留左侧 `rail` `(12, 12, 176, 608)`、顶部 `res_bar` `(240, 12, 800, 38)`、右侧 `build_bar` `(1084, 12, 184, 608)`（全部 13 个按钮及 `b_leg` `y=580` 不变）与底部 `status` `(200, 628, 980, 80)` 坐标字节级一致。
-  - `UNIT_REGIONS` 扩展至 **42 个原版 AATLS 区域**（保留 28 个 Stage B+C+D 区域 + 新增 14 个 Stage E 区域：`tank-fabricator`、`tank-fabricator-top`、`stell`、`stell-cell`、`stell-treads`、`stell-weapon`、`breach`、`breach-heat`、`reinforced-block-3`、`shell`、`missile`、`rubble-4-0`、`scorch-1-0`、`block-select`），主备 `4096 / 2048` 均完整绑定。
-  - 新增顶部第二条 **`combat_bar`** `(240, 54, 800, 50)`（含 `b_fab`、`b_breach`、`b_cmd`、`b_atk` 与 `c_stat`）与初始隐藏的 **`victory_bar`** `(320, 128, 640, 88)`。
+  - `UNIT_REGIONS` 扩展至 **43 个原版 AATLS 区域**（保留 28 个 Stage B+C+D 区域 + 新增 15 个 Stage E 区域：`tank-fabricator`、`tank-fabricator-top`、`stell`、`stell-cell`、`stell-treads`、`stell-weapon`、`breach`、`breach-heat`、`reinforced-block-3`、`shell`、`missile`、`rubble-4-0`、`scorch-1-0`、`block-select`、`circle`），主备 `4096 / 2048` 均完整绑定。
+  - 新增顶部第二条 **`combat_bar`** `(240, 54, 800, 50)`（含 `b_fab`、`b_breach`、`b_cmd`、`b_atk` 与 `c_stat`）与初始隐藏的 **`victory_bar`** `(320, 480, 640, 88)`。
   - 保持单入口 `pub fn dispatch(ctx str) Str` 覆盖全部 6 个 hook，确保启动期字节码仅编译 1 遍。
 - **上层 `examples/onset_play/onset_play.at`（`typed_ffi: true` / `Script3`）**：
   - 直接整数桶管理 Stage E 实体：`990000+s` 坦克工厂（`pt=6` 接入既有 `recompute_power_grid`）、`992000+u` 友军 `stell` 坦克、`994000+s` 友军 `breach` 炮塔、`996000+p` 弹丸、`998000+e` Malis 核心与守卫。
@@ -60,7 +60,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 
 ### 规范增量
 
-- **SD-01 · `docs/designs/autustry-game.md`**：扩展 `examples/onset_play/` 至 Stage E，新增 42 个原版 AATLS 区域绑定、顶部 `combat_bar` 与 `victory_bar`、`tank-fabricator`（需通电 + `10 Be + 10 Si`）生产 `stell` 坦克、RTS 选队与移动/进攻指挥、`breach` 炮塔自动索敌开火、玩家 `evoke` 伤害与 Malis 守卫反击、两座 Malis 核心摧毁弹坑与 **`VICTORY — THE ONSET CAPTURED!`** 胜利判定，以及 `4096 ↔ 2048` 战斗状态恢复。关联 `AC-01`–`AC-04`。
+- **SD-01 · `docs/designs/autustry-game.md`**：扩展 `examples/onset_play/` 至 Stage E，新增 43 个原版 AATLS 区域绑定、顶部 `combat_bar` 与 `victory_bar`、`tank-fabricator`（需通电 + `10 Be + 10 Si`）生产 `stell` 坦克、RTS 选队与移动/进攻指挥、`breach` 炮塔自动索敌开火、玩家 `evoke` 伤害与 Malis 守卫反击、两座 Malis 核心摧毁弹坑与 **`VICTORY — THE ONSET CAPTURED!`** 胜利判定，以及 `4096 ↔ 2048` 战斗状态恢复。关联 `AC-01`–`AC-04`。
 - **底层引擎规范**：无增量（零改动 `auto-ui` / `auto-lang`）。
 
 ### 另行声明的文档更新
@@ -71,14 +71,14 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 
 以下初始均为**未执行**；work 执行并记录，review 独立复跑与核验。全部日常自动化用例使用预建项目与预建 `age-2d-window.exe`，禁止隐式编译，单项严格 `<= 10.000s`。
 
-- **V01 · 清单与资源绑定**：`test_onset_combat.py --case manifest`，校验 `stage == "E"`、`512×512`、无残留 `.msav`、图集 SHA-256 及主备全部 42 个原版 AATLS 区域齐全。
+- **V01 · 清单与资源绑定**：`test_onset_combat.py --case manifest`，校验 `stage == "E"`、`512×512`、无残留 `.msav`、图集 SHA-256 及主备全部 43 个原版 AATLS 区域齐全。
 - **V02 · Stage E 战斗、指挥与通关验收 (`tests/inspection/test_onset_combat.py`)**：6 项（`manifest`、`fabricate_stell_tank`、`rts_command_and_move`、`breach_turret_and_damage`、`destroy_malis_cores_victory`、`pack_2048_combat`），包含负例（未通电工厂拒造 `fabBlocked=1`、无目标炮塔不误射 `turretShots=0`），日常无 `--shots` 单项严格 `<= 10.000s`。
 - **V03 · 截图目视核验与启动入口**：生成并高清目视检查 `01_fabricate_stell.png`..`06_combat_2048.png`，确认四边 HUD 及 `combat_bar`/`victory_bar` 零重叠；提供 `Open-Onset-FullGame.cmd`。
 - **V04 · 全阶段回归、文档卫生与独立终审**：在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6、Stage C `test_onset_build.py` 6/6 与 Stage B `test_onset_play.py` 6/6（单项均 `<= 10.000s`），检查 `py_compile`、Markdown 相对链接、`git diff --check` 与 `specs.json == 0`；`T-06` 独立终审出具 `pass`。
 
 ## 7. 验收标准
 
-- **AC-01 · V01**：主备包均绑定全部 42 个原版 AATLS 区域，`stage == "E"`，`manifest` 通过。
+- **AC-01 · V01**：主备包均绑定全部 43 个原版 AATLS 区域，`stage == "E"`，`manifest` 通过。
 - **AC-02 · V02**：`test_onset_combat.py` 6/6 全部通过且内层与外层 wall 均严格 `<= 10.000s`，完整覆盖 `tank-fabricator` 通电造 `stell`（含未通电拒造负例）、RTS 选队与移动指挥、`breach` 炮塔索敌射击与伤害（含空闲负例）、摧毁两座 Malis 核心达成 `victory == "true"` 以及 `2048` 切包状态保留。
 - **AC-03 · V03**：提供 `Open-Onset-FullGame.cmd`，全部 6 张截图均晚于最终构建时间并经高清目视核验准确清晰且四边 HUD 无遮挡。
 - **AC-04 · V04**：Stage E 项目通过 Stage D 6/6、Stage C 6/6 与 Stage B 6/6 全部回归（单项 `<= 10.000s`）；语法/链接/`git diff --check`/`specs.json` 检查通过。
@@ -90,17 +90,34 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 工作树：`D:/autostack/.wt/autustry-027/autustry`（分支 `plan-027-onset-combat-victory`）。
 产物根：`D:/autostack/plan-artifacts/plan-027/autustry-combat-victory/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（42 区域 AATLS 绑定、顶部 `combat_bar`、`victory_bar`、`stage="E"`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`tank-fabricator`、`stell` 坦克、RTS 指挥、`breach` 炮塔、弹丸伤害、Malis 核心/守卫与胜利横幅、切包恢复）并构建 `main`/`compact` 项目。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_combat.py` 6/6、生成并高清目视核验 6 张截图、生成 `Open-Onset-FullGame.cmd`。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（43 区域 AATLS 绑定、顶部 `combat_bar`、`victory_bar`、`stage="E"`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`tank-fabricator`、`stell` 坦克、RTS 指挥、`breach` 炮塔、弹丸伤害、Malis 核心/守卫与胜利横幅、切包恢复）并构建 `main`/`compact` 项目。AC-02。
+- [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_combat.py` 6/6、生成并高清目视核验 6 张截图、生成 `Open-Onset-FullGame.cmd`。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/027-onset-combat-victory.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-027 r1 · outcome: pass · next: work。PLAN-026（Stage D）已合入归档清理，按用户 Stage A–E 指令启动最终阶段 Stage E（单位制造、RTS 指挥、炮塔攻防与摧毁两座 Malis 核心通关），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-30 · stage: work · PLAN-027 r1 · outcome: execution_done · next: review (T-06)。
+- **工作树与基线**：`D:/autostack/.wt/autustry-027/autustry`（分支 `plan-027-onset-combat-victory`），起点 `c3bd4953f0e3cbc5c538b29abfb0b08ef33ddff8`，提交 `26500b561ad91117e7a6c9bc02816d4b27c5bb0f`（9 文件，`+1269 / -29`，含新增 `tests/inspection/test_onset_combat.py`）。零改动 `auto-ui` / `auto-lang`；直接复用 PLAN-024 预建 `age-2d-window.exe`（SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`）。
+- **作用域内优化与打磨**：(1) 选用原版 `circle`（`201×201`）绘制选框光环与 RTS 移动目标标记（共 **43** 个 AATLS 区域），替代三角角标 `block-select`，并置于 `stell-treads` 之下（`z=9`）；(2) `cmd_assault_malis` 状态文案精简为 `"Assaulting"` 消除左侧 `rail` 换行遮挡；(3) `victory_bar` 置于下居中 `(320, 480, 640, 88)`，完整露出上方 Malis Core 2 弹坑废墟与获胜坦克；(4) `is_siege_floor` 覆盖真实 `onset.msav` Malis Base 1 东/南空地 `(291..298, 314..328)` 与 Base 2 南侧空地 `(289..302, 232..238)`；(5) `destroy_malis_cores_victory` 精简多余空步（`2+4` 与 `5` 步）以保证日常运行严格 `<= 10.000s`。
+- **Stage E `test_onset_combat.py` 6/6 PASS（无 `--shots`，`OCCUPANCY_IDLE`，严格 `<= 10.000s`）**：
+  - `manifest`：`0.095749s`（outer `0.1292s`）
+  - `fabricate_stell_tank`：`7.495406s`（outer `7.5256s`，`fabBlocked=1, fabPowered=1, tanks=2, si=10`）
+  - `rts_command_and_move`：`7.938493s`（outer `7.9722s`，`tanks=3, selectedTanks=2, cmdOrders=1, tank0Moved=1`）
+  - `breach_turret_and_damage`：`6.696705s`（outer `6.7283s`，`turrets=2, turretShots=5, malis1Hp=0, enemyDef1Hp=0`）
+  - `destroy_malis_cores_victory`：`9.235116s`（outer `9.3208s`，`enemyCores=0, malis1Hp=0, malis2Hp=0, victory=true, enemyShots=1`）
+  - `pack_2048_combat`：`8.580907s`（outer `8.6122s`，`pack=fallback, fabs=1, tanks=3, selectedTanks=2`）
+- **全阶段回归（PLAN-027 工程，无 `--shots`，`task-2325`）**：
+  - Stage D `test_onset_logistics.py`：**6/6 PASS**（outer `0.1274s`–`9.2447s <= 10.000s`）
+  - Stage C `test_onset_build.py`：**6/6 PASS**（outer `0.1290s`–`8.3941s <= 10.000s`）
+  - Stage B `test_onset_play.py`：**6/6 PASS**（outer `0.1260s`–`8.1162s <= 10.000s`）
+- **产物与卫生**：`D:/autostack/plan-artifacts/plan-027/autustry-combat-victory/` 已提供 `Open-Onset-FullGame.cmd` 与全部 6 张高清目视核验截图（`01_fabricate_stell.png`..`06_combat_2048.png`，`02:48:25`–`02:49:09` 均晚于 `projects/{main,compact}` `02:48:11`/`02:48:14`，零 HUD 重叠）；`py_compile` 5/5 rc=0、Markdown 相对链接 `856/856`（0 失效）、`git diff --check` rc=0、`specs.json == 0`。
+- **待闭环门禁**：`T-06` 独立终审（`auto-plan-review`），`T-07` 合入、归档与清理。
 
 ## 10. 待澄清事项
 
