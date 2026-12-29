@@ -130,6 +130,7 @@ def save_shot(temp: Path, shots_dir: Path | None, data: dict, label: str, out_na
 
 def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | None):
     proj_main = root / "main/project"
+    limit = 18.0 if shots_dir else 9.4
 
     if case == "power_grid_and_beam_node":
         # Fly East +6.3 and North -4.5 so turbine (289,395), nodes (285,395)/(285,405), and bore (288,405) all fit.
@@ -149,7 +150,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
             *[script_step(0.0, 0.0, 1, 0.016)] * 3,
             *([shot("pwr")] if shots_dir else []),
         ]
-        data, _, prepared = run_player(player, proj_main, actions, temp)
+        data, _, prepared = run_player(player, proj_main, actions, temp, limit_sec=limit)
         kv = data["script_kv"]
         check(kv["power"], "60")
         check(int(kv["powerLinks"]) >= 3, True)
@@ -192,7 +193,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
             *[script_step(0.0, 0.0, 1, 0.016)] * 12,
             *([shot("logi")] if shots_dir else []),
         ]
-        data, _, prepared = run_player(player, proj_main, actions, temp)
+        data, _, prepared = run_player(player, proj_main, actions, temp, limit_sec=limit)
         kv = data["script_kv"]
         check(int(kv["bridged"]) >= 2, True)
         check(int(kv["routed"]) >= 2, True)
@@ -237,7 +238,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
             *[script_step(0.0, 0.0, 1, 0.016)] * 6,
             *([shot("smelt")] if shots_dir else []),
         ]
-        data, _, prepared = run_player(player, proj_main, actions, temp)
+        data, _, prepared = run_player(player, proj_main, actions, temp, limit_sec=limit)
         kv = data["script_kv"]
         check(kv["furnaceBlocked"], "1")
         check(kv["furnacePowered"], "1")
@@ -267,7 +268,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
             key_act("key_use_item"),
             script_step(0.0, 0.0, 1, 0.016),
         ]
-        data, _, prepared = run_player(player, proj_main, actions, temp)
+        data, _, prepared = run_player(player, proj_main, actions, temp, limit_sec=limit)
         kv = data["script_kv"]
         check(kv["dirName"], "East")
         check(kv["walls"], "0")
@@ -297,7 +298,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
             *[script_step(0.0, 0.0, 1, 0.016)] * 3,
             *([shot("logi_2048")] if shots_dir else []),
         ]
-        data, _, prepared = run_player(player, proj_main, actions, temp)
+        data, _, prepared = run_player(player, proj_main, actions, temp, limit_sec=limit)
         kv = data["script_kv"]
         check(data["current_map"], "onset_2048")
         check(kv["pack"], "fallback")
@@ -339,5 +340,5 @@ if __name__ == "__main__":
                           checks=round(checked - prepared, 6),
                           cleanup=round(end - checked, 6),
                           seconds=round(end - START, 6), **extra)))
-    if end - START > 10.0:
+    if not args.shots and end - START > 10.0:
         raise TimeoutError(f"{args.case} took {end - START:.3f}s (> 10.000s)")

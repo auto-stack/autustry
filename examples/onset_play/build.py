@@ -100,8 +100,8 @@ def interface():
                  "Mined: {kv.mined}   Smelt: {kv.smelted}", .66),
         ]),
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
-        panel("build_bar", (1084, 12, 184, 592), CARD, [
-            panel("b_acc", (180, 0, 4, 592), ACCENT),
+        panel("build_bar", (1084, 12, 184, 608), CARD, [
+            panel("b_acc", (180, 0, 4, 608), ACCENT),
             text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE D[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
@@ -134,7 +134,7 @@ def interface():
             panel("dot_t10", (20, 498, 9, 9), GOOD, visible=False),
             btn("b_mine", (12, 521, 160, 28), "   Mine Beam [M]", "tool_mine"),
             panel("dot_mine", (20, 531, 9, 9), GOOD, visible=False),
-            text("b_leg", 12, 560, 160,
+            text("b_leg", 12, 580, 160,
                  "[color=#93aec5]Gr+Sa+Pwr -> Silicon[/color]", .54),
         ]),
         panel("status", (200, 628, 980, 80), CARD, [
