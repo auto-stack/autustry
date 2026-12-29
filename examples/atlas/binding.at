@@ -1,0 +1,124 @@
+// The export supplies page records and content metadata, never executable map text.
+// The two controls simulate the texture limit. No GPU capability is inferred.
+type AtlasRegion {
+    name str
+    page str
+    rect str
+    digest str
+    chart str
+}
+
+fn unbound() AtlasRegion {
+    return AtlasRegion { name: "", page: "none", rect: "none", digest: "none", chart: "" }
+}
+
+fn client_atlas(limit int) Str {
+    if limit >= 4096 { return "main" }
+    return "fallback"
+}
+
+fn floor_edge(name str) Str {
+    if name == "rhyolite-crater" { return "rhyolite-edge" }
+    if name == "yellow-stone-vent" { return "yellow-stone-edge" }
+    return name + "-edge"
+}
+
+fn load_regions(name str, role str) Str {
+    if role == "base" { return name }
+    if role == "team" { return name + "-team-sharded" }
+    if role == "thruster1" { return name + "-thruster1" }
+    if role == "thruster2" { return name + "-thruster2" }
+    if role == "large" { return name + "-large" }
+    if role == "edge" { return floor_edge(name) }
+    if role == "variant1" { return name + "1" }
+    if role == "variant2" { return name + "2" }
+    if role == "variant3" { return name + "3" }
+    return ""
+}
+
+fn backup(name str, role str) Str {
+    if role == "team" { return name + "-team" }
+    if role == "thruster1" { return "clear-effect" }
+    if role == "thruster2" { return "clear-effect" }
+    return ""
+}
+
+fn atlas_find(pack str, key str) AtlasRegion {
+    if pack == "main" { return main_record(key) }
+    return fallback_record(key)
+}
+
+fn bind_region(pack str, name str, role str, probe str) Str {
+    var key = load_regions(name, role)
+    var other = backup(name, role)
+    if role == "team" {
+        // The palette-specific lookup requires a bound generic team field.
+        let generic = atlas_find(pack, other)
+        if generic.name == "" { key = "" }
+    }
+    if probe == "missing" {
+        key = "absent"
+        other = ""
+    }
+    if probe == "fallback" {
+        key = "absent"
+    }
+    var route = "direct"
+    var record = atlas_find(pack, key)
+    if record.name == "" && other != "" {
+        key = other
+        record = atlas_find(pack, key)
+        route = "fallback"
+    }
+    let memo = "kv_set|bound_" + pack + "_" + name + "_" + role + "|"
+    let detail = ";kv_set|page|" + record.page + ";kv_set|rect|" + record.rect + ";kv_set|hash|" + record.digest
+    if record.name == "" {
+        return memo + "unbound;kv_set|route|missing;kv_set|region|unbound;ui_show|chart|false;ui_show|missing|true" + detail
+    }
+    let chart_cmd = ";ui_show|missing|false;ui_show|chart|true;ui_set_tex|chart|" + record.chart
+    let result = memo + record.name + ";kv_set|route|" + route + ";kv_set|region|" + record.name
+    return result + detail + chart_cmd
+}
+
+fn present(pack str, name str, role str, probe str) Str {
+    let selected = "kv_set|pack|" + pack + ";kv_set|selected|" + name + ";kv_set|role|" + role
+    let fields = sample_info(name) + ";ui_show|mark_" + name + "|true"
+    return selected + ";" + fields + ";" + bind_region(pack, name, role, probe)
+}
+
+pub fn ready(ctx str) Str {
+    return present(client_atlas(device_limit()), "core-bastion", "base", "")
+}
+
+pub fn navigate(ctx str) Str {
+    let old = selected_content(ctx)
+    var name = clicked_content(ctx)
+    var role = selected_role(ctx)
+    var profile = "main"
+    var probe = ""
+    if ctx.contains(";kv.pack=fallback;") { profile = "fallback" }
+    if name != "" {
+        role = first_role(name)
+    } else {
+        name = old
+        if ctx.contains("event=ui_action:main;") {
+            profile = client_atlas(4096)
+        } else if ctx.contains("event=ui_action:fallback;") {
+            profile = client_atlas(2048)
+        } else if ctx.contains("event=ui_action:next;") {
+            role = next_role(name, role)
+        } else if ctx.contains("event=ui_action:missing;") {
+            probe = "missing"
+        } else if ctx.contains("event=ui_action:backup;") {
+            name = "core-bastion"
+            role = "team"
+            probe = "fallback"
+        } else if ctx.contains("event=ui_action:key_esc;") {
+            name = "core-bastion"
+            role = "base"
+        } else {
+            return ""
+        }
+    }
+    return "ui_show|mark_" + old + "|false;" + present(profile, name, role, probe)
+}
