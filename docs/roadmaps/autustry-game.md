@@ -2,6 +2,8 @@
 
 [上层设计](../designs/autustry-game.md) · [引擎依赖](age-2d-runtime.md) · [双层总路线](autustry.md)
 
+近期顺序以[总路线](autustry.md#近期顺序)为准。G4 前先验证编译期边界。首版每批工作同时交付[符号对应与偏离记录](../designs/autustry-game.md#首版对应与后续重构)和可重复行为样本。尚未具备实现条件的模块单列，不计作已迁移。
+
 每个阶段都要给出用户看得见的结果和可复核的状态。表中 G 表示 Autustry 的工作，E 指向[引擎路线](age-2d-runtime.md)中的依赖。编号仅用于交叉引用。G1 的目录实验已交付。[G2 桌面菜单](../reports/008-client-menu.md)已交付，[G3 可浏览世界](../reports/java-world-lifecycle.md)已在 [PLAN-009](../reports/009-browse-world.md) 交付。
 
 | 阶段 | 用户可见结果 | 前置条件 | 完成时必须提供的证据 |
