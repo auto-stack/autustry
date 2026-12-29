@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-020
-status: executing
+status: execution_done
 delivered: false
 feature_name: atlas-binding
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 0
+current_step: 4
 total_steps: 6
 depends_on: [PLAN-019]
 affects: [autustry]
@@ -67,16 +67,29 @@ work 执行，review 独立抽验，以下尚未运行。按已有用户授权�
 
 共享计划单写。D:/autostack/.wt/autustry-020/autustry，plan-020-atlas-binding。证据 D:/autostack/plan-artifacts/plan-020/autustry-atlas。
 
-- [ ] T-01 work · Java/Arc 走读及 AATLS 检查模块，tools 与 docs/reports 新文件，V01、AC-01。
-- [ ] T-02 work · 依赖 T-01。核心区样本、角色和 Auto 绑定，examples/atlas，V02、AC-02。
-- [ ] T-03 work · 依赖 T-02。AGE 入口和 tests/inspection 回放、负例与校验，V01 至 V03、AC-01 至 AC-03。
-- [ ] T-04 work · 依赖 T-03。设计、路线、操作说明及证据，V04、AC-03。
+- [x] T-01 work · Java/Arc 走读及 AATLS 检查模块，tools 与 docs/reports 新文件，V01、AC-01。
+- [x] T-02 work · 依赖 T-01。核心区样本、角色和 Auto 绑定，examples/atlas，V02、AC-02。
+- [x] T-03 work · 依赖 T-02。AGE 入口和 tests/inspection 回放、负例与校验，V01 至 V03、AC-01 至 AC-03。
+- [x] T-04 work · 依赖 T-03。设计、路线、操作说明及证据，V04、AC-03。
 - [ ] T-05 review · 独立终审 AC-01 至 AC-03、SD-01、SD-02。
 - [ ] T-06 merge · 后续交付时复核依赖与合并，不在本轮推送。
 
 ## 9. 复审记录
 
 2026-12-29 · stage: new · PLAN-020 r1 · outcome: pass · next: work。用户授权制定并执行。语义基线为首次计划提交 §1 至 §8。
+
+### 2026-12-29 · stage: work · PLAN-020 r1
+
+批准 1e7aec5c64a140f441696d0b30932c25a278f5de。§8 计划分支从 fix/survey-player-focus 89dc4a43e3358cd6ee577c9184174758f3a709a0 继续。读取器与来源核对 057c87526d0471476003ebff8c52ad07f710fd88，实测 83323336ce3fc58d0e64df66e7fa4748e63de667，只补文档后的候选 ba84a4e46c3a344f8fd42cecb1154ff3dd0f3df2。更改限 Autustry。SD-01、SD-02、路线和复现方式见候选 docs/designs、docs/roadmaps/autustry.md、examples/atlas/README.md。保留并行开发、019 工作树和共享库。auto-ui 有其他工作，未改动引擎和默认客户端，未跑 WindRest Haven 和固定语言回归。
+
+以下单位为秒。§8 目录内按用户既有授权隔离并行，逐轮检查占用（occ-*.json），无额外等待。播放器复用 019 核验的 auto-ui 5cec99617 dev x64 副本，SHA-256 3ac9a23d98689a8c419d92800ee336bc68930be8ab81feeb99e99d3c2fde8114。依赖、prepared 项目和日常检查分开。用 age_artifacts.py run 分别包裹准备和记录，成功后 verify。每项新增回归各有 10 秒上限，checks.py 仅按名逐项发起单独进程、测时并收集日志。
+
+- V01、AC-01。独立 Oracle 使用本地 JDK 17，javac -proc:none -g 0.581893，预建类 3388ca93b5cdfaacbd0bdf4e9bc311053ea7cba9ab2e0cbe4972cdab430ec50d。Arc 2f367c89，JAR a6eae757ee8b600fe646a08e7b14796619650b59b840f9409b819355b9d7188e。java -cp 加 AtlasOracle 与两描述 0.220044，见 oracle.txt。主 4 页、备 8 页，各 5200 条、5161 唯一名、39 重名。原序字段全摘要与 tests/inspection/test_aatls.py 冻结值吻合，初测 0.537195，含负例。measure 0.620369、delta 0.856634，原图 2208，样本每套 32 个候选中 5 个原始摘要不同，仅涉及 501 个全透明像素，未见非透明差异。
+- V02、V03、AC-02、AC-03。prepare.py 执行 examples/atlas/build.py --repo E:/github/Mindustry --compiled E:/autustry-010-check/Mindustry，构建三个入口，已生成项目见 published/releases/default、compact、calibration。文件主备与 019 玩家样本哈希见 metrics.json。build1 5.578183，改为 Auto AtlasRegion 后 typed 因 view 关键字失败，改名后 typed2 5.383315。candidate 含坐标校准准备与首轮回放 6.354103。初轮 profile.log 的 manifest 0.105279、main 3.455199、fallback 3.442660、switch 3.755413、uv 3.074850 通过。missing 3.096874、recover 3.670883 初检用颜色总数误判文字抗锯齿，empty.log 单测 2.977080，改验全部非提示区及状态。新增队标前置条件后重新准备，published.log 准备 1.982055，含演示回放合计 5.854297。
+- 18:30:49 最终 finalchecks.log 共 8/8。复现命令与入口见 examples/atlas/README.md。逐例外层时间 aatls 0.419082，manifest 0.108837，main 3.530603，fallback 3.553632，switch 3.814321，missing 3.134471，recover 3.708489，uv 3.118863。各例 setup、checks 和 cleanup 见日志。真实 AGE 脚本执行 9 类内容各 32 项字段，主备两次全覆盖。实测 4095 与 4096，按键切换、同包回退、缺失清空和恢复、校准核对核心与墙铍三组角点和中心。使用本机原图、真实图集元数据与页内像素核对，AGE 显示独立占用图和测试图。未验证原版图页上传或合成游戏画面。
+- V04、AC-03。18:32:39 verify.py 0.814605，candidate-check.log 记录工作树、祖先、批准内容、差异、语法、链接和无落地预览通过，树 f1fa14e30542fd08117f7df6b6cee380e9dfb7f0，74 文档、666 链接、50 Python。
+
+stage: work · outcome: execution_done · next: review。T-01 至 T-04 完成。保留 T-05 独立终审和 T-06 后续交付。
 
 ## 10. 待澄清事项
 
