@@ -1,6 +1,12 @@
-// Stage B controller for playable Evoke core ship on full 512x512 The Onset.
-// Uses typed_ffi Script3 hooks (node2d, vec2, state) for 360-deg aiming, flight,
-// pooled dual wingtip plasma salvos, camera follow/scout toggle, and 4096/2048 pack switch.
+// Stage B+C controller for playable Evoke ship & starting core economy on full 512x512 The Onset.
+// Uses typed_ffi Script3 hooks (node2d, vec2, state) with direct integer-ID state buckets:
+//   900000+s bores (0..4)     keys: "a","x","y","d","p","g"
+//   910000+s turbines (0..2)  keys: "a","x","y","r"(f32),"g"
+//   920000+s ducts (0..24)    keys: "a","x","y","d","g","occ"
+//   930000+s items (0..8)     keys: "a","ds","t"(f32),"g"
+//   940000+s walls (0..16)    keys: "a","x","y","g"
+//   950000+t ghosts (1..5)    key:  "g"
+//   1000000+tx*1024+ty        key:  "ds" (O(1) tile -> duct slot index)
 
 fn client_atlas(limit int) str {
     if limit >= 4096 { return "main" }
@@ -22,6 +28,38 @@ fn flip(flag str) str {
     return "true"
 }
 
+fn f32_to_i32(me int, v f32) int {
+    let _w = state.set_f32(me, "_f2i", v)
+    return state.get_i32(me, "_f2i", 0)
+}
+
+fn i32_to_f32(me int, v int) f32 {
+    let _w = state.set_i32(me, "_i2f", v)
+    return state.get_f32(me, "_i2f", 0.0)
+}
+
+fn dir_dx(d int) int {
+    if d == 0 { return 1 }
+    if d == 2 { return -1 }
+    return 0
+}
+
+fn dir_dy(d int) int {
+    if d == 1 { return -1 }
+    if d == 3 { return 1 }
+    return 0
+}
+
+// Verified AATLS orientation: duct/plasma-bore point East (+X) at rot = 0.
+fn dir_rot(d int) f32 {
+    if d == 1 { return -1.5707963 }
+    if d == 2 { return 3.1415926 }
+    if d == 3 { return 1.5707963 }
+    return 0.0
+}
+
+// --- Constant literal sprite node name lookups (strict typed_ffi str vs Str) ---
+
 fn bolt_name_a(slot int) str {
     if slot == 0 { return "bolt_a_0" }
     if slot == 1 { return "bolt_a_1" }
@@ -40,24 +78,120 @@ fn bolt_name_b(slot int) str {
     return "bolt_b_5"
 }
 
-fn spawn_one_bolt(name str, br str) Str {
-    let a = "node_spawn|" + name + "|" + br
-    let b = "|-100|-100|0.78|0.78|18"
-    let c = ";node_set_modulate|" + name + "|#FFCC55"
-    let d = ";set_visible|" + name + "|false"
-    let ab = a + b
-    let cd = c + d
-    return ab + cd
+fn duct_top_name(s int) str {
+    if s == 0 { return "dt_0" }
+    if s == 1 { return "dt_1" }
+    if s == 2 { return "dt_2" }
+    if s == 3 { return "dt_3" }
+    if s == 4 { return "dt_4" }
+    if s == 5 { return "dt_5" }
+    if s == 6 { return "dt_6" }
+    if s == 7 { return "dt_7" }
+    if s == 8 { return "dt_8" }
+    if s == 9 { return "dt_9" }
+    if s == 10 { return "dt_10" }
+    if s == 11 { return "dt_11" }
+    if s == 12 { return "dt_12" }
+    if s == 13 { return "dt_13" }
+    if s == 14 { return "dt_14" }
+    if s == 15 { return "dt_15" }
+    if s == 16 { return "dt_16" }
+    if s == 17 { return "dt_17" }
+    if s == 18 { return "dt_18" }
+    if s == 19 { return "dt_19" }
+    if s == 20 { return "dt_20" }
+    if s == 21 { return "dt_21" }
+    if s == 22 { return "dt_22" }
+    return "dt_23"
+}
+
+fn bore_b_name(s int) str {
+    if s == 0 { return "bb_0" }
+    if s == 1 { return "bb_1" }
+    if s == 2 { return "bb_2" }
+    return "bb_3"
+}
+
+fn bore_t_name(s int) str {
+    if s == 0 { return "bt_0" }
+    if s == 1 { return "bt_1" }
+    if s == 2 { return "bt_2" }
+    return "bt_3"
+}
+
+fn bore_l_name(s int) str {
+    if s == 0 { return "bl_0" }
+    if s == 1 { return "bl_1" }
+    if s == 2 { return "bl_2" }
+    return "bl_3"
+}
+
+fn turb_b_name(s int) str {
+    if s == 0 { return "tb_0" }
+    return "tb_1"
+}
+
+fn turb_r_name(s int) str {
+    if s == 0 { return "tr_0" }
+    return "tr_1"
+}
+
+fn wall_name(s int) str {
+    if s == 0 { return "bw_0" }
+    if s == 1 { return "bw_1" }
+    if s == 2 { return "bw_2" }
+    if s == 3 { return "bw_3" }
+    if s == 4 { return "bw_4" }
+    if s == 5 { return "bw_5" }
+    if s == 6 { return "bw_6" }
+    if s == 7 { return "bw_7" }
+    if s == 8 { return "bw_8" }
+    if s == 9 { return "bw_9" }
+    if s == 10 { return "bw_10" }
+    if s == 11 { return "bw_11" }
+    if s == 12 { return "bw_12" }
+    if s == 13 { return "bw_13" }
+    if s == 14 { return "bw_14" }
+    return "bw_15"
+}
+
+fn item_name(s int) str {
+    if s == 0 { return "it_0" }
+    if s == 1 { return "it_1" }
+    if s == 2 { return "it_2" }
+    if s == 3 { return "it_3" }
+    if s == 4 { return "it_4" }
+    if s == 5 { return "it_5" }
+    if s == 6 { return "it_6" }
+    return "it_7"
+}
+
+// --- Lazy spawn builders ---
+
+fn spawn_hidden(name str, reg str, sz str, z str, mod_hex str) Str {
+    let a = "node_spawn|" + name + "|" + reg + "|-100|-100|" + sz + "|" + z
+    let b = ";node_set_modulate|" + name + "|" + mod_hex
+    let c = ";set_visible|" + name + "|false"
+    return a + b + c
+}
+
+fn spawn_vis(name str, reg str, sz str, z str) Str {
+    return "node_spawn|" + name + "|" + reg + "|-100|-100|" + sz + "|" + z
+}
+
+fn spawn_vis_mod(name str, reg str, sz str, z str, mod_hex str) Str {
+    let a = spawn_vis(name, reg, sz, z)
+    return a + ";node_set_modulate|" + name + "|" + mod_hex
 }
 
 fn spawn_bolts(pack str) Str {
     let br = reg_bullet(pack)
-    let p0 = spawn_one_bolt("bolt_a_0", br) + ";" + spawn_one_bolt("bolt_b_0", br)
-    let p1 = spawn_one_bolt("bolt_a_1", br) + ";" + spawn_one_bolt("bolt_b_1", br)
-    let p2 = spawn_one_bolt("bolt_a_2", br) + ";" + spawn_one_bolt("bolt_b_2", br)
-    let p3 = spawn_one_bolt("bolt_a_3", br) + ";" + spawn_one_bolt("bolt_b_3", br)
-    let p4 = spawn_one_bolt("bolt_a_4", br) + ";" + spawn_one_bolt("bolt_b_4", br)
-    let p5 = spawn_one_bolt("bolt_a_5", br) + ";" + spawn_one_bolt("bolt_b_5", br)
+    let p0 = spawn_hidden("bolt_a_0", br, "0.78|0.78", "18", "#FFCC55") + ";" + spawn_hidden("bolt_b_0", br, "0.78|0.78", "18", "#FFCC55")
+    let p1 = spawn_hidden("bolt_a_1", br, "0.78|0.78", "18", "#FFCC55") + ";" + spawn_hidden("bolt_b_1", br, "0.78|0.78", "18", "#FFCC55")
+    let p2 = spawn_hidden("bolt_a_2", br, "0.78|0.78", "18", "#FFCC55") + ";" + spawn_hidden("bolt_b_2", br, "0.78|0.78", "18", "#FFCC55")
+    let p3 = spawn_hidden("bolt_a_3", br, "0.78|0.78", "18", "#FFCC55") + ";" + spawn_hidden("bolt_b_3", br, "0.78|0.78", "18", "#FFCC55")
+    let p4 = spawn_hidden("bolt_a_4", br, "0.78|0.78", "18", "#FFCC55") + ";" + spawn_hidden("bolt_b_4", br, "0.78|0.78", "18", "#FFCC55")
+    let p5 = spawn_hidden("bolt_a_5", br, "0.78|0.78", "18", "#FFCC55") + ";" + spawn_hidden("bolt_b_5", br, "0.78|0.78", "18", "#FFCC55")
     let a = p0 + ";" + p1
     let b = p2 + ";" + p3
     let c = p4 + ";" + p5
@@ -74,6 +208,110 @@ fn spawn_ship_cmds(pack str) Str {
     return ship + ";" + spawn_bolts(pack)
 }
 
+fn ensure_ghost_cmds(me int, tool int, pack str) Str {
+    let gen = state.get_i32(me, "zone_gen", 1)
+    if state.get_i32(950000 + tool, "g", 0) == gen {
+        return ""
+    }
+    let _g = state.set_i32(950000 + tool, "g", gen)
+    if tool == 1 {
+        let rt = reg_duct_top(pack)
+        return spawn_hidden("g_duct_ok", rt, "1.0|1.0", "16", "#66FF88AA") + ";" + spawn_hidden("g_duct_bad", rt, "1.0|1.0", "16", "#FF5555AA")
+    }
+    if tool == 2 {
+        let rb = reg_bore(pack)
+        return spawn_hidden("g_bore_ok", rb, "2.0|2.0", "16", "#66FF88AA") + ";" + spawn_hidden("g_bore_bad", rb, "2.0|2.0", "16", "#FF5555AA")
+    }
+    if tool == 3 {
+        let ru = reg_turb(pack)
+        return spawn_hidden("g_turb_ok", ru, "3.0|3.0", "16", "#66FF88AA") + ";" + spawn_hidden("g_turb_bad", ru, "3.0|3.0", "16", "#FF5555AA")
+    }
+    if tool == 4 {
+        let rw = reg_wall(pack)
+        return spawn_hidden("g_wall_ok", rw, "1.0|1.0", "16", "#66FF88AA") + ";" + spawn_hidden("g_wall_bad", rw, "1.0|1.0", "16", "#FF5555AA")
+    }
+    if tool == 5 {
+        return spawn_hidden("g_decon", reg_wall(pack), "1.0|1.0", "16", "#FF7744AA")
+    }
+    return ""
+}
+
+fn spawn_one_duct(s int, pack str) Str {
+    // duct-top-0 is opaque 32x32, so a single sprite renders the full duct cleanly.
+    return spawn_vis(duct_top_name(s), reg_duct_top(pack), "1.0|1.0", "5")
+}
+
+fn spawn_one_bore(s int, pack str) Str {
+    let a = spawn_vis(bore_b_name(s), reg_bore(pack), "2.0|2.0", "5")
+    let b = spawn_vis(bore_t_name(s), reg_bore_top(pack), "1.8125|1.75", "8")
+    let c = spawn_vis_mod(bore_l_name(s), reg_laser(pack), "0.26|1.35", "9", "#FFD37FEE")
+    let ab = a + ";" + b
+    return ab + ";" + c
+}
+
+fn spawn_one_turb(s int, pack str) Str {
+    return spawn_vis(turb_b_name(s), reg_turb(pack), "3.0|3.0", "5") + ";" + spawn_vis(turb_r_name(s), reg_turb_rot(pack), "2.125|2.125", "8")
+}
+
+fn spawn_one_wall(s int, pack str) Str {
+    return spawn_vis(wall_name(s), reg_wall(pack), "1.0|1.0", "5")
+}
+
+fn spawn_one_item(s int, pack str) Str {
+    return spawn_vis(item_name(s), reg_item_be(pack), "0.52|0.52", "8")
+}
+
+fn append_cmd(acc Str, add Str) Str {
+    if acc == "" { return add }
+    if add == "" { return acc }
+    return acc + ";" + add
+}
+
+fn spawn_active_cmds(me int, pack str, gen int) Str {
+    var out = ""
+    var s = 0
+    while s < 24 {
+        if state.get_i32(920000 + s, "a", 0) == 1 {
+            let _g = state.set_i32(920000 + s, "g", gen)
+            out = append_cmd(out, spawn_one_duct(s, pack))
+        }
+        s = s + 1
+    }
+    s = 0
+    while s < 4 {
+        if state.get_i32(900000 + s, "a", 0) == 1 {
+            let _g = state.set_i32(900000 + s, "g", gen)
+            out = append_cmd(out, spawn_one_bore(s, pack))
+        }
+        s = s + 1
+    }
+    s = 0
+    while s < 2 {
+        if state.get_i32(910000 + s, "a", 0) == 1 {
+            let _g = state.set_i32(910000 + s, "g", gen)
+            out = append_cmd(out, spawn_one_turb(s, pack))
+        }
+        s = s + 1
+    }
+    s = 0
+    while s < 16 {
+        if state.get_i32(940000 + s, "a", 0) == 1 {
+            let _g = state.set_i32(940000 + s, "g", gen)
+            out = append_cmd(out, spawn_one_wall(s, pack))
+        }
+        s = s + 1
+    }
+    s = 0
+    while s < 8 {
+        if state.get_i32(930000 + s, "a", 0) == 1 {
+            let _g = state.set_i32(930000 + s, "g", gen)
+            out = append_cmd(out, spawn_one_item(s, pack))
+        }
+        s = s + 1
+    }
+    return out
+}
+
 fn sync_layers(wl str, dk str, bl str) Str {
     let a = "set_layer_visible|walls|" + wl + ";set_layer_visible|darkness|" + dk
     let b = ";set_layer_visible|tall_blocks|" + bl + ";set_layer_visible|bldg_base|" + bl
@@ -87,6 +325,658 @@ fn sync_layers(wl str, dk str, bl str) Str {
     let abcd = ab + cd
     return abcd + ef
 }
+
+fn sync_tool_dots(t int) str {
+    if t == 1 { return "ui_show|dot_t0|false;ui_show|dot_t1|true;ui_show|dot_t2|false;ui_show|dot_t3|false;ui_show|dot_t4|false;ui_show|dot_t5|false;kv_set|toolName|Duct" }
+    if t == 2 { return "ui_show|dot_t0|false;ui_show|dot_t1|false;ui_show|dot_t2|true;ui_show|dot_t3|false;ui_show|dot_t4|false;ui_show|dot_t5|false;kv_set|toolName|Plasma Bore" }
+    if t == 3 { return "ui_show|dot_t0|false;ui_show|dot_t1|false;ui_show|dot_t2|false;ui_show|dot_t3|true;ui_show|dot_t4|false;ui_show|dot_t5|false;kv_set|toolName|Turbine" }
+    if t == 4 { return "ui_show|dot_t0|false;ui_show|dot_t1|false;ui_show|dot_t2|false;ui_show|dot_t3|false;ui_show|dot_t4|true;ui_show|dot_t5|false;kv_set|toolName|Be Wall" }
+    if t == 5 { return "ui_show|dot_t0|false;ui_show|dot_t1|false;ui_show|dot_t2|false;ui_show|dot_t3|false;ui_show|dot_t4|false;ui_show|dot_t5|true;kv_set|toolName|Deconstruct" }
+    return "ui_show|dot_t0|true;ui_show|dot_t1|false;ui_show|dot_t2|false;ui_show|dot_t3|false;ui_show|dot_t4|false;ui_show|dot_t5|false;kv_set|toolName|Fly / Fire"
+}
+
+fn dir_kv(d int) str {
+    if d == 1 { return "kv_set|dirName|North" }
+    if d == 2 { return "kv_set|dirName|West" }
+    if d == 3 { return "kv_set|dirName|South" }
+    return "kv_set|dirName|East"
+}
+
+fn kv_deliver(n int) str {
+    if n == 1 { return "kv_add|beryllium|1;kv_add|mined|1" }
+    if n == 2 { return "kv_add|beryllium|2;kv_add|mined|2" }
+    if n == 3 { return "kv_add|beryllium|3;kv_add|mined|3" }
+    if n >= 4 { return "kv_add|beryllium|4;kv_add|mined|4" }
+    return ""
+}
+
+// --- Node visibility / transform helpers ---
+
+fn hide_node(name str) int {
+    let id = node2d.find(name)
+    if id > 0 {
+        let _v = node2d.set_visible(id, false)
+        let _p = node2d.set_pos(id, -100.0, -100.0)
+    }
+    return 0
+}
+
+fn place_node(name str, wx f32, wy f32, ang f32) int {
+    let id = node2d.find(name)
+    if id > 0 {
+        let _p = node2d.set_pos(id, wx, wy)
+        let _r = node2d.set_rot(id, ang)
+        let _v = node2d.set_visible(id, true)
+    }
+    return 0
+}
+
+fn hide_all_ghosts() int {
+    let _0 = hide_node("g_duct_ok")
+    let _1 = hide_node("g_duct_bad")
+    let _2 = hide_node("g_bore_ok")
+    let _3 = hide_node("g_bore_bad")
+    let _4 = hide_node("g_turb_ok")
+    let _5 = hide_node("g_turb_bad")
+    let _6 = hide_node("g_wall_ok")
+    let _7 = hide_node("g_wall_bad")
+    let _8 = hide_node("g_decon")
+    return 0
+}
+
+// --- Occupancy & validation helpers ---
+
+fn find_duct_at(tx int, ty int) int {
+    return state.get_i32(1000000 + tx * 1024 + ty, "ds", -1)
+}
+
+fn find_bore_at(tx int, ty int) int {
+    var s = 0
+    while s < 4 {
+        let id = 900000 + s
+        if state.get_i32(id, "a", 0) == 1 {
+            let bx = state.get_i32(id, "x", -1)
+            let by = state.get_i32(id, "y", -1)
+            if tx >= bx && tx <= bx + 1 && ty >= by && ty <= by + 1 { return s }
+        }
+        s = s + 1
+    }
+    return -1
+}
+
+fn find_turb_at(tx int, ty int) int {
+    var s = 0
+    while s < 2 {
+        let id = 910000 + s
+        if state.get_i32(id, "a", 0) == 1 {
+            let ux = state.get_i32(id, "x", -1)
+            let uy = state.get_i32(id, "y", -1)
+            if tx >= ux - 1 && tx <= ux + 1 && ty >= uy - 1 && ty <= uy + 1 { return s }
+        }
+        s = s + 1
+    }
+    return -1
+}
+
+fn find_wall_at(tx int, ty int) int {
+    var s = 0
+    while s < 16 {
+        let id = 940000 + s
+        if state.get_i32(id, "a", 0) == 1 {
+            if state.get_i32(id, "x", -1) == tx && state.get_i32(id, "y", -1) == ty { return s }
+        }
+        s = s + 1
+    }
+    return -1
+}
+
+fn set_tile_occ(tx int, ty int, v int) int {
+    let _o = state.set_i32(1000000 + tx * 1024 + ty, "occ_b", v)
+    return 0
+}
+
+fn is_occupied(tx int, ty int) bool {
+    return state.get_i32(1000000 + tx * 1024 + ty, "occ_b", 0) == 1
+}
+
+fn can_place_duct(tx int, ty int) bool {
+    return map_tile_kind(tx, ty) == 0 && !is_occupied(tx, ty)
+}
+
+fn can_place_wall(tx int, ty int) bool {
+    return map_tile_kind(tx, ty) == 0 && !is_occupied(tx, ty)
+}
+
+fn bore_faces_ore(tx int, ty int, d int) bool {
+    if d == 0 { return map_tile_kind(tx + 2, ty) == 3 || map_tile_kind(tx + 2, ty + 1) == 3 }
+    if d == 1 { return map_tile_kind(tx, ty - 1) == 3 || map_tile_kind(tx + 1, ty - 1) == 3 }
+    if d == 2 { return map_tile_kind(tx - 1, ty) == 3 || map_tile_kind(tx - 1, ty + 1) == 3 }
+    return map_tile_kind(tx, ty + 2) == 3 || map_tile_kind(tx + 1, ty + 2) == 3
+}
+
+fn can_place_bore(tx int, ty int, d int) bool {
+    if map_tile_kind(tx, ty) != 0 || is_occupied(tx, ty) { return false }
+    if map_tile_kind(tx + 1, ty) != 0 || is_occupied(tx + 1, ty) { return false }
+    if map_tile_kind(tx, ty + 1) != 0 || is_occupied(tx, ty + 1) { return false }
+    if map_tile_kind(tx + 1, ty + 1) != 0 || is_occupied(tx + 1, ty + 1) { return false }
+    return bore_faces_ore(tx, ty, d)
+}
+
+fn can_place_turb(tx int, ty int) bool {
+    var dy = -1
+    while dy <= 1 {
+        var dx = -1
+        while dx <= 1 {
+            if map_tile_kind(tx + dx, ty + dy) != 1 || is_occupied(tx + dx, ty + dy) { return false }
+            dx = dx + 1
+        }
+        dy = dy + 1
+    }
+    return true
+}
+
+// --- Ghost rendering ---
+
+fn update_ghost(me int, tool int, dir int) int {
+    let _h = hide_all_ghosts()
+    if tool <= 0 { return 0 }
+    let cur = node2d.find("Cursor")
+    if cur <= 0 { return 0 }
+    let tx = f32_to_i32(me, node2d.get_x(cur))
+    let ty = f32_to_i32(me, node2d.get_y(cur))
+    let fx = i32_to_f32(me, tx)
+    let fy = i32_to_f32(me, ty)
+    let ang = dir_rot(dir)
+
+    if tool == 1 {
+        if can_place_duct(tx, ty) { return place_node("g_duct_ok", fx + 0.5, fy + 0.5, ang) }
+        return place_node("g_duct_bad", fx + 0.5, fy + 0.5, ang)
+    }
+    if tool == 2 {
+        if can_place_bore(tx, ty, dir) { return place_node("g_bore_ok", fx + 1.0, fy + 1.0, ang) }
+        return place_node("g_bore_bad", fx + 1.0, fy + 1.0, ang)
+    }
+    if tool == 3 {
+        if can_place_turb(tx, ty) { return place_node("g_turb_ok", fx + 0.5, fy + 0.5, 0.0) }
+        return place_node("g_turb_bad", fx + 0.5, fy + 0.5, 0.0)
+    }
+    if tool == 4 {
+        if can_place_wall(tx, ty) { return place_node("g_wall_ok", fx + 0.5, fy + 0.5, 0.0) }
+        return place_node("g_wall_bad", fx + 0.5, fy + 0.5, 0.0)
+    }
+    if tool == 5 && is_occupied(tx, ty) {
+        return place_node("g_decon", fx + 0.5, fy + 0.5, 0.0)
+    }
+    return 0
+}
+
+// --- Visual placement helpers ---
+
+fn show_duct_visual(me int, s int) int {
+    let id = 920000 + s
+    let fx = i32_to_f32(me, state.get_i32(id, "x", -100)) + 0.5
+    let fy = i32_to_f32(me, state.get_i32(id, "y", -100)) + 0.5
+    let ang = dir_rot(state.get_i32(id, "d", 0))
+    return place_node(duct_top_name(s), fx, fy, ang)
+}
+
+fn show_bore_visual(me int, s int) int {
+    let id = 900000 + s
+    let d = state.get_i32(id, "d", 0)
+    let fx = i32_to_f32(me, state.get_i32(id, "x", -100)) + 1.0
+    let fy = i32_to_f32(me, state.get_i32(id, "y", -100)) + 1.0
+    let ang = dir_rot(d)
+    let _1 = place_node(bore_b_name(s), fx, fy, ang)
+    let _2 = place_node(bore_t_name(s), fx, fy, ang)
+    let _3 = place_node(bore_l_name(s), fx + i32_to_f32(me, dir_dx(d)) * 1.15, fy + i32_to_f32(me, dir_dy(d)) * 1.15, ang + 1.5707963)
+    return 0
+}
+
+fn show_turb_visual(me int, s int) int {
+    let id = 910000 + s
+    let fx = i32_to_f32(me, state.get_i32(id, "x", -100)) + 0.5
+    let fy = i32_to_f32(me, state.get_i32(id, "y", -100)) + 0.5
+    let _1 = place_node(turb_b_name(s), fx, fy, 0.0)
+    let _2 = place_node(turb_r_name(s), fx, fy, state.get_f32(id, "r", 0.0))
+    return 0
+}
+
+fn show_wall_visual(me int, s int) int {
+    let id = 940000 + s
+    return place_node(wall_name(s), i32_to_f32(me, state.get_i32(id, "x", -100)) + 0.5, i32_to_f32(me, state.get_i32(id, "y", -100)) + 0.5, 0.0)
+}
+
+fn show_item_visual(me int, s int) int {
+    let iid = 930000 + s
+    let ds = state.get_i32(iid, "ds", -1)
+    if ds < 0 { return 0 }
+    let did = 920000 + ds
+    let t = state.get_f32(iid, "t", 0.0)
+    let off = t - 0.5
+    let wx = state.get_f32(did, "cx", -100.0) + state.get_f32(did, "fx", 0.0) * off
+    let wy = state.get_f32(did, "cy", -100.0) + state.get_f32(did, "fy", 0.0) * off
+    let gen = state.get_i32(me, "zone_gen", 1)
+    var nid = state.get_i32(iid, "nid", 0)
+    if nid <= 0 || state.get_i32(iid, "ng", 0) != gen {
+        nid = node2d.find(item_name(s))
+        if nid > 0 {
+            let _ng = state.set_i32(iid, "ng", gen)
+            let _ni = state.set_i32(iid, "nid", nid)
+        }
+    }
+    if nid > 0 {
+        let _p = node2d.set_pos(nid, wx, wy)
+        let _v = node2d.set_visible(nid, true)
+    }
+    return 0
+}
+
+fn restore_all_visuals(me int) int {
+    var s = 0
+    while s < 24 {
+        if state.get_i32(920000 + s, "a", 0) == 1 { let _r = show_duct_visual(me, s) }
+        s = s + 1
+    }
+    s = 0
+    while s < 4 {
+        if state.get_i32(900000 + s, "a", 0) == 1 { let _r = show_bore_visual(me, s) }
+        s = s + 1
+    }
+    s = 0
+    while s < 2 {
+        if state.get_i32(910000 + s, "a", 0) == 1 { let _r = show_turb_visual(me, s) }
+        s = s + 1
+    }
+    s = 0
+    while s < 16 {
+        if state.get_i32(940000 + s, "a", 0) == 1 { let _r = show_wall_visual(me, s) }
+        s = s + 1
+    }
+    s = 0
+    while s < 8 {
+        if state.get_i32(930000 + s, "a", 0) == 1 { let _r = show_item_visual(me, s) }
+        s = s + 1
+    }
+    return 0
+}
+
+// --- Stage C placement & deconstruction ---
+
+fn try_place_duct(me int, tx int, ty int, d int) Str {
+    if !can_place_duct(tx, ty) { return "kv_set|buildMsg|Blocked tile" }
+    let be = state.get_i32(me, "beryllium", 150)
+    if be < 1 { return "kv_set|buildMsg|Need 1 Be" }
+    var slot = -1
+    var s = 0
+    while s < 24 {
+        if slot < 0 && state.get_i32(920000 + s, "a", 0) == 0 { slot = s }
+        s = s + 1
+    }
+    if slot < 0 { return "kv_set|buildMsg|Duct cap (24)" }
+    let id = 920000 + slot
+    let _1 = state.set_i32(id, "a", 1)
+    let _2 = state.set_i32(id, "x", tx)
+    let _3 = state.set_i32(id, "y", ty)
+    let _4 = state.set_i32(id, "d", d)
+    let _5 = state.set_i32(id, "occ", 0)
+    let _6 = state.set_i32(1000000 + tx * 1024 + ty, "ds", slot)
+    let _ob = set_tile_occ(tx, ty, 1)
+    let _cx = state.set_f32(id, "cx", i32_to_f32(me, tx) + 0.5)
+    let _cy = state.set_f32(id, "cy", i32_to_f32(me, ty) + 0.5)
+    let _fx = state.set_f32(id, "fx", i32_to_f32(me, dir_dx(d)))
+    let _fy = state.set_f32(id, "fy", i32_to_f32(me, dir_dy(d)))
+    let _7 = state.set_i32(me, "ducts", state.get_i32(me, "ducts", 0) + 1)
+    let _8 = state.set_i32(me, "beryllium", be - 1)
+    let gen = state.get_i32(me, "zone_gen", 1)
+    if state.get_i32(id, "g", 0) != gen {
+        let _g = state.set_i32(id, "g", gen)
+        let _nr = state.set_i32(me, "need_restore", 1)
+        let sp = spawn_one_duct(slot, state.get_str(me, "pack", "main"))
+        return sp + ";kv_add|beryllium|-1;kv_add|ducts|1;kv_set|buildMsg|Placed Duct"
+    }
+    let _sv = show_duct_visual(me, slot)
+    return "kv_add|beryllium|-1;kv_add|ducts|1;kv_set|buildMsg|Placed Duct"
+}
+
+fn try_place_bore(me int, tx int, ty int, d int) Str {
+    if !can_place_bore(tx, ty, d) { return "kv_set|buildMsg|Face Be wall" }
+    let be = state.get_i32(me, "beryllium", 150)
+    if be < 40 { return "kv_set|buildMsg|Need 40 Be" }
+    var slot = -1
+    var s = 0
+    while s < 4 {
+        if slot < 0 && state.get_i32(900000 + s, "a", 0) == 0 { slot = s }
+        s = s + 1
+    }
+    if slot < 0 { return "kv_set|buildMsg|Bore cap (4)" }
+    let id = 900000 + slot
+    let _1 = state.set_i32(id, "a", 1)
+    let _2 = state.set_i32(id, "x", tx)
+    let _3 = state.set_i32(id, "y", ty)
+    let _4 = state.set_i32(id, "d", d)
+    let _5 = state.set_i32(id, "p", 0)
+    let _o0 = set_tile_occ(tx, ty, 1)
+    let _o1 = set_tile_occ(tx + 1, ty, 1)
+    let _o2 = set_tile_occ(tx, ty + 1, 1)
+    let _o3 = set_tile_occ(tx + 1, ty + 1, 1)
+    let _6 = state.set_i32(me, "bores", state.get_i32(me, "bores", 0) + 1)
+    let _7 = state.set_i32(me, "beryllium", be - 40)
+    let gen = state.get_i32(me, "zone_gen", 1)
+    if state.get_i32(id, "g", 0) != gen {
+        let _g = state.set_i32(id, "g", gen)
+        let _nr = state.set_i32(me, "need_restore", 1)
+        let sp = spawn_one_bore(slot, state.get_str(me, "pack", "main"))
+        return sp + ";kv_add|beryllium|-40;kv_add|bores|1;kv_set|buildMsg|Placed Bore"
+    }
+    let _sv = show_bore_visual(me, slot)
+    return "kv_add|beryllium|-40;kv_add|bores|1;kv_set|buildMsg|Placed Bore"
+}
+
+fn try_place_turb(me int, tx int, ty int) Str {
+    if !can_place_turb(tx, ty) { return "kv_set|buildMsg|Need 3x3 vent" }
+    let be = state.get_i32(me, "beryllium", 150)
+    if be < 60 { return "kv_set|buildMsg|Need 60 Be" }
+    var slot = -1
+    var s = 0
+    while s < 2 {
+        if slot < 0 && state.get_i32(910000 + s, "a", 0) == 0 { slot = s }
+        s = s + 1
+    }
+    if slot < 0 { return "kv_set|buildMsg|Turb cap (2)" }
+    let id = 910000 + slot
+    let _1 = state.set_i32(id, "a", 1)
+    let _2 = state.set_i32(id, "x", tx)
+    let _3 = state.set_i32(id, "y", ty)
+    let _4 = state.set_f32(id, "r", 0.0)
+    var ody = -1
+    while ody <= 1 {
+        var odx = -1
+        while odx <= 1 {
+            let _oo = set_tile_occ(tx + odx, ty + ody, 1)
+            odx = odx + 1
+        }
+        ody = ody + 1
+    }
+    let _5 = state.set_i32(me, "turbines", state.get_i32(me, "turbines", 0) + 1)
+    let _6 = state.set_i32(me, "power", state.get_i32(me, "power", 0) + 60)
+    let _7 = state.set_i32(me, "beryllium", be - 60)
+    let gen = state.get_i32(me, "zone_gen", 1)
+    if state.get_i32(id, "g", 0) != gen {
+        let _g = state.set_i32(id, "g", gen)
+        let _nr = state.set_i32(me, "need_restore", 1)
+        let sp = spawn_one_turb(slot, state.get_str(me, "pack", "main"))
+        return sp + ";kv_add|beryllium|-60;kv_add|power|60;kv_set|buildMsg|Placed Turbine"
+    }
+    let _sv = show_turb_visual(me, slot)
+    return "kv_add|beryllium|-60;kv_add|power|60;kv_set|buildMsg|Placed Turbine"
+}
+
+fn try_place_wall(me int, tx int, ty int) Str {
+    if !can_place_wall(tx, ty) { return "kv_set|buildMsg|Blocked tile" }
+    let be = state.get_i32(me, "beryllium", 150)
+    if be < 6 { return "kv_set|buildMsg|Need 6 Be" }
+    var slot = -1
+    var s = 0
+    while s < 16 {
+        if slot < 0 && state.get_i32(940000 + s, "a", 0) == 0 { slot = s }
+        s = s + 1
+    }
+    if slot < 0 { return "kv_set|buildMsg|Wall cap (16)" }
+    let id = 940000 + slot
+    let _1 = state.set_i32(id, "a", 1)
+    let _2 = state.set_i32(id, "x", tx)
+    let _3 = state.set_i32(id, "y", ty)
+    let _ob = set_tile_occ(tx, ty, 1)
+    let _4 = state.set_i32(me, "walls", state.get_i32(me, "walls", 0) + 1)
+    let _5 = state.set_i32(me, "beryllium", be - 6)
+    let gen = state.get_i32(me, "zone_gen", 1)
+    if state.get_i32(id, "g", 0) != gen {
+        let _g = state.set_i32(id, "g", gen)
+        let _nr = state.set_i32(me, "need_restore", 1)
+        let sp = spawn_one_wall(slot, state.get_str(me, "pack", "main"))
+        return sp + ";kv_add|beryllium|-6;kv_add|walls|1;kv_set|buildMsg|Placed Wall"
+    }
+    let _sv = show_wall_visual(me, slot)
+    return "kv_add|beryllium|-6;kv_add|walls|1;kv_set|buildMsg|Placed Wall"
+}
+
+fn try_deconstruct(me int, tx int, ty int) str {
+    let ds = find_duct_at(tx, ty)
+    if ds >= 0 {
+        var k = 0
+        while k < 8 {
+            let iid = 930000 + k
+            if state.get_i32(iid, "a", 0) == 1 && state.get_i32(iid, "ds", -1) == ds {
+                let _a = state.set_i32(iid, "a", 0)
+                let _c = state.set_i32(me, "items", state.get_i32(me, "items", 1) - 1)
+                let _h = hide_node(item_name(k))
+            }
+            k = k + 1
+        }
+        let did = 920000 + ds
+        let _1 = state.set_i32(did, "a", 0)
+        let _2 = state.set_i32(did, "occ", 0)
+        let _3 = state.set_i32(1000000 + tx * 1024 + ty, "ds", -1)
+        let _ob = set_tile_occ(tx, ty, 0)
+        let _4 = state.set_i32(me, "ducts", state.get_i32(me, "ducts", 1) - 1)
+        let _5 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 1)
+        let _ht = hide_node(duct_top_name(ds))
+        return "kv_add|beryllium|1;kv_add|ducts|-1;kv_set|buildMsg|Removed Duct"
+    }
+    let bs = find_bore_at(tx, ty)
+    if bs >= 0 {
+        let bid = 900000 + bs
+        let bx = state.get_i32(bid, "x", -1)
+        let by = state.get_i32(bid, "y", -1)
+        let _o0 = set_tile_occ(bx, by, 0)
+        let _o1 = set_tile_occ(bx + 1, by, 0)
+        let _o2 = set_tile_occ(bx, by + 1, 0)
+        let _o3 = set_tile_occ(bx + 1, by + 1, 0)
+        let _1 = state.set_i32(bid, "a", 0)
+        let _2 = state.set_i32(me, "bores", state.get_i32(me, "bores", 1) - 1)
+        let _3 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 40)
+        let _hb = hide_node(bore_b_name(bs))
+        let _ht = hide_node(bore_t_name(bs))
+        let _hl = hide_node(bore_l_name(bs))
+        return "kv_add|beryllium|40;kv_add|bores|-1;kv_set|buildMsg|Removed Bore"
+    }
+    let us = find_turb_at(tx, ty)
+    if us >= 0 {
+        let uid = 910000 + us
+        let ux = state.get_i32(uid, "x", -1)
+        let uy = state.get_i32(uid, "y", -1)
+        var ody = -1
+        while ody <= 1 {
+            var odx = -1
+            while odx <= 1 {
+                let _oo = set_tile_occ(ux + odx, uy + ody, 0)
+                odx = odx + 1
+            }
+            ody = ody + 1
+        }
+        let _1 = state.set_i32(uid, "a", 0)
+        let _2 = state.set_i32(me, "turbines", state.get_i32(me, "turbines", 1) - 1)
+        let _3 = state.set_i32(me, "power", state.get_i32(me, "power", 60) - 60)
+        let _4 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 60)
+        let _hb = hide_node(turb_b_name(us))
+        let _hr = hide_node(turb_r_name(us))
+        return "kv_add|beryllium|60;kv_add|power|-60;kv_set|buildMsg|Removed Turbine"
+    }
+    let ws = find_wall_at(tx, ty)
+    if ws >= 0 {
+        let _1 = state.set_i32(940000 + ws, "a", 0)
+        let _ob = set_tile_occ(tx, ty, 0)
+        let _2 = state.set_i32(me, "walls", state.get_i32(me, "walls", 1) - 1)
+        let _3 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 6)
+        let _hw = hide_node(wall_name(ws))
+        return "kv_add|beryllium|6;kv_add|walls|-1;kv_set|buildMsg|Removed Wall"
+    }
+    return "kv_set|buildMsg|Nothing here"
+}
+
+// --- Mining & duct item simulation (O(1) tile & occupancy lookups) ---
+
+fn duct_has_item(ds int) bool {
+    return state.get_i32(920000 + ds, "occ", 0) == 1
+}
+
+fn spawn_item_on_duct(me int, ds int) int {
+    if duct_has_item(ds) { return -1 }
+    var slot = -1
+    var k = 0
+    while k < 8 {
+        if slot < 0 && state.get_i32(930000 + k, "a", 0) == 0 { slot = k }
+        k = k + 1
+    }
+    if slot < 0 { return -1 }
+    let iid = 930000 + slot
+    let _1 = state.set_i32(iid, "a", 1)
+    let _2 = state.set_i32(iid, "ds", ds)
+    let _3 = state.set_f32(iid, "t", 0.25)
+    let _4 = state.set_i32(920000 + ds, "occ", 1)
+    let _5 = state.set_i32(me, "items", state.get_i32(me, "items", 0) + 1)
+    let gen = state.get_i32(me, "zone_gen", 1)
+    if state.get_i32(iid, "g", 0) == gen {
+        let _sv = show_item_visual(me, slot)
+        return -1
+    }
+    let _g = state.set_i32(iid, "g", gen)
+    return slot
+}
+
+fn try_output_from_bore(me int, bx int, by int) int {
+    var ds = find_duct_at(bx - 1, by)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    ds = find_duct_at(bx - 1, by + 1)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    ds = find_duct_at(bx, by - 1)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    ds = find_duct_at(bx + 1, by - 1)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    ds = find_duct_at(bx, by + 2)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    ds = find_duct_at(bx + 1, by + 2)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    ds = find_duct_at(bx + 2, by)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    ds = find_duct_at(bx + 2, by + 1)
+    if ds >= 0 && !duct_has_item(ds) { return spawn_item_on_duct(me, ds) }
+    return -2
+}
+
+fn bore_touches_core(bx int, by int) bool {
+    if is_core_tile(bx - 1, by) || is_core_tile(bx - 1, by + 1) { return true }
+    if is_core_tile(bx + 2, by) || is_core_tile(bx + 2, by + 1) { return true }
+    if is_core_tile(bx, by - 1) || is_core_tile(bx + 1, by - 1) { return true }
+    if is_core_tile(bx, by + 2) || is_core_tile(bx + 1, by + 2) { return true }
+    return false
+}
+
+fn step_economy(me int) Str {
+    var cmds = ""
+    var delivered = 0
+    let pack = state.get_str(me, "pack", "main")
+    if state.get_i32(me, "turbines", 0) > 0 {
+        var u = 0
+        while u < 2 {
+            let uid = 910000 + u
+            if state.get_i32(uid, "a", 0) == 1 {
+                let r = state.get_f32(uid, "r", 0.0) + 0.09
+                let _r = state.set_f32(uid, "r", r)
+                let rid = node2d.find(turb_r_name(u))
+                if rid > 0 { let _sr = node2d.set_rot(rid, r) }
+            }
+            u = u + 1
+        }
+    }
+
+    if state.get_i32(me, "bores", 0) > 0 {
+        var step_p = 1
+        if state.get_i32(me, "power", 0) > 0 { step_p = 2 }
+        var b = 0
+        while b < 4 {
+            let bid = 900000 + b
+            if state.get_i32(bid, "a", 0) == 1 {
+                let p = state.get_i32(bid, "p", 0) + step_p
+                if p >= 2 {
+                    let bx = state.get_i32(bid, "x", 0)
+                    let by = state.get_i32(bid, "y", 0)
+                    let out_res = try_output_from_bore(me, bx, by)
+                    if out_res != -2 {
+                        let _p0 = state.set_i32(bid, "p", 0)
+                        if out_res >= 0 {
+                            cmds = append_cmd(cmds, spawn_one_item(out_res, pack))
+                        }
+                    } else if bore_touches_core(bx, by) {
+                        delivered = delivered + 1
+                        let _p0 = state.set_i32(bid, "p", 0)
+                    } else {
+                        let _p1 = state.set_i32(bid, "p", 2)
+                    }
+                } else {
+                    let _p1 = state.set_i32(bid, "p", p)
+                }
+            }
+            b = b + 1
+        }
+    }
+
+    if state.get_i32(me, "items", 0) > 0 {
+        var k = 0
+        while k < 8 {
+            let iid = 930000 + k
+            if state.get_i32(iid, "a", 0) == 1 {
+                let ds = state.get_i32(iid, "ds", -1)
+                let did = 920000 + ds
+                if ds < 0 || state.get_i32(did, "a", 0) == 0 {
+                    if ds >= 0 { let _o0 = state.set_i32(did, "occ", 0) }
+                    let _a = state.set_i32(iid, "a", 0)
+                    let _c = state.set_i32(me, "items", state.get_i32(me, "items", 1) - 1)
+                    let _h = hide_node(item_name(k))
+                } else {
+                    let t = state.get_f32(iid, "t", 0.0) + 1.0
+                    if t >= 1.0 {
+                        let dd = state.get_i32(did, "d", 0)
+                        let nx = state.get_i32(did, "x", 0) + dir_dx(dd)
+                        let ny = state.get_i32(did, "y", 0) + dir_dy(dd)
+                        if is_core_tile(nx, ny) {
+                            delivered = delivered + 1
+                            let _o0 = state.set_i32(did, "occ", 0)
+                            let _a = state.set_i32(iid, "a", 0)
+                            let _c = state.set_i32(me, "items", state.get_i32(me, "items", 1) - 1)
+                            let _h = hide_node(item_name(k))
+                        } else {
+                            let nd = find_duct_at(nx, ny)
+                            if nd >= 0 && !duct_has_item(nd) {
+                                let _o0 = state.set_i32(did, "occ", 0)
+                                let _o1 = state.set_i32(920000 + nd, "occ", 1)
+                                let _d = state.set_i32(iid, "ds", nd)
+                                let _t = state.set_f32(iid, "t", 0.50)
+                                let _sv = show_item_visual(me, k)
+                            } else {
+                                let _t = state.set_f32(iid, "t", 0.90)
+                                let _sv = show_item_visual(me, k)
+                            }
+                        }
+                    } else {
+                        let _t = state.set_f32(iid, "t", t)
+                        let _sv = show_item_visual(me, k)
+                    }
+                }
+            }
+            k = k + 1
+        }
+    }
+
+    if delivered > 0 {
+        let _b = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + delivered)
+        let _m = state.set_i32(me, "mined", state.get_i32(me, "mined", 0) + delivered)
+        cmds = append_cmd(cmds, kv_deliver(delivered))
+    }
+    return cmds
+}
+
+// --- Stage B combat helpers ---
 
 fn cull_bolt(name str, px f32, py f32) {
     let bid = node2d.find(name)
@@ -142,7 +1032,6 @@ fn do_fire(me int, use_cursor bool) str {
     if hu > 0 { let _ = node2d.set_rot(hu, ang) }
     if ce > 0 { let _ = node2d.set_rot(ce, ang) }
 
-    // Wingtip perpendicular unit vector.
     let rx = 0.0 - fy
     let ry = fx
     let lax = px - rx * 0.48 + fx * 0.58
@@ -164,7 +1053,9 @@ fn do_fire(me int, use_cursor bool) str {
     return "cam_shake|0.05;kv_add|shots|1;kv_set|status|Firing"
 }
 
-pub fn ready(ctx str) Str {
+// --- Entrypoints ---
+
+fn ready(ctx str) Str {
     let me = node2d.self_id()
     let pack = client_atlas(device_limit())
     let _1 = state.set_i32(me, "follow", 1)
@@ -175,20 +1066,53 @@ pub fn ready(ctx str) Str {
     let _6 = state.set_f32(me, "last_x", 277.0)
     let _7 = state.set_f32(me, "last_y", 404.0)
     let _8 = state.set_str(me, "pack", pack)
+    let _g = state.set_i32(me, "zone_gen", 1)
+
+    let _e0 = state.set_i32(me, "beryllium", 150)
+    let _e1 = state.set_i32(me, "graphite", 50)
+    let _e2 = state.set_i32(me, "power", 0)
+    let _e3 = state.set_i32(me, "mined", 0)
+    let _e4 = state.set_i32(me, "tool", 0)
+    let _e5 = state.set_i32(me, "dir", 0)
+    let _e6 = state.set_i32(me, "ducts", 0)
+    let _e7 = state.set_i32(me, "bores", 0)
+    let _e8 = state.set_i32(me, "turbines", 0)
+    let _e9 = state.set_i32(me, "walls", 0)
+    let _e10 = state.set_i32(me, "items", 0)
 
     let ship = spawn_ship_cmds(pack)
     let lay = sync_layers("true", "true", "true")
     let k1 = ";kv_set|pack|" + pack + ";kv_set|packLabel|" + pack_label(pack)
     let k2 = ";kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true"
     let k3 = ";kv_set|shots|0;kv_set|status|Ready"
+    let k4 = ";kv_set|beryllium|150;kv_set|graphite|50;kv_set|power|0;kv_set|mined|0;kv_set|bores|0;kv_set|ducts|0;kv_set|walls|0"
+    let k5 = ";kv_set|toolName|Fly / Fire;kv_set|dirName|East;kv_set|buildMsg|Ready"
     let sl = ship + ";" + lay
-    let kk = k1 + k2
-    return sl + kk + k3
+    let kk1 = k1 + k2
+    let kk2 = k3 + k4
+    let kk12 = kk1 + kk2
+    let kk = kk12 + k5
+    return sl + kk
 }
 
-pub fn update(ctx str) str {
+fn update(ctx str) Str {
     let me = node2d.self_id()
-    let pl = node2d.find("Player")
+    let gen = state.get_i32(me, "zone_gen", 1)
+    var pl = state.get_i32(me, "nid_pl", 0)
+    var sh = state.get_i32(me, "nid_sh", 0)
+    var hu = state.get_i32(me, "nid_hu", 0)
+    var ce = state.get_i32(me, "nid_ce", 0)
+    if state.get_i32(me, "nid_gen", 0) != gen || pl <= 0 || sh <= 0 || hu <= 0 || ce <= 0 {
+        pl = node2d.find("Player")
+        sh = node2d.find("ship_shadow")
+        hu = node2d.find("ship_hull")
+        ce = node2d.find("ship_cell")
+        let _ng = state.set_i32(me, "nid_gen", gen)
+        let _np = state.set_i32(me, "nid_pl", pl)
+        let _ns = state.set_i32(me, "nid_sh", sh)
+        let _nh = state.set_i32(me, "nid_hu", hu)
+        let _nc = state.set_i32(me, "nid_ce", ce)
+    }
     if pl <= 0 { return "" }
     let px = node2d.get_x(pl)
     let py = node2d.get_y(pl)
@@ -225,9 +1149,6 @@ pub fn update(ctx str) str {
     let _4 = state.set_f32(me, "fy", fy)
     let _5 = state.set_f32(me, "angle", ang)
 
-    let sh = node2d.find("ship_shadow")
-    let hu = node2d.find("ship_hull")
-    let ce = node2d.find("ship_cell")
     if sh > 0 { let _ = node2d.set_pos(sh, px + 0.35, py + 0.48) }
     if hu > 0 {
         let _a = node2d.set_pos(hu, px, py)
@@ -238,24 +1159,98 @@ pub fn update(ctx str) str {
         let _b = node2d.set_rot(ce, ang)
     }
 
-    if state.get_i32(me, "follow", 1) == 1 {
-        if moving { return "camera_focus|player;kv_set|status|Flying" }
-        return "camera_focus|player"
+    if state.get_i32(me, "need_restore", 0) == 1 {
+        let _nr = state.set_i32(me, "need_restore", 0)
+        let _rv = restore_all_visuals(me)
     }
-    if moving { return "kv_set|status|Flying" }
-    return ""
+    let tool = state.get_i32(me, "tool", 0)
+    if tool > 0 {
+        let _ug = update_ghost(me, tool, state.get_i32(me, "dir", 0))
+    }
+
+    var out = ""
+    if moving {
+        if state.get_i32(me, "follow", 1) == 1 {
+            out = "camera_focus|player;kv_set|status|Flying"
+        } else {
+            out = "kv_set|status|Flying"
+        }
+    }
+    if state.get_i32(me, "turbines", 0) > 0 || state.get_i32(me, "bores", 0) > 0 || state.get_i32(me, "items", 0) > 0 {
+        out = append_cmd(out, step_economy(me))
+    }
+    return out
 }
 
-pub fn fire_at(ctx str) str {
+fn fire_at(ctx str) Str {
     let me = node2d.self_id()
-    return do_fire(me, true)
+    let tool = state.get_i32(me, "tool", 0)
+    if tool == 0 {
+        return do_fire(me, true)
+    }
+    let cur = node2d.find("Cursor")
+    if cur <= 0 {
+        return "kv_set|buildMsg|Move cursor"
+    }
+    let tx = f32_to_i32(me, node2d.get_x(cur))
+    let ty = f32_to_i32(me, node2d.get_y(cur))
+    let d = state.get_i32(me, "dir", 0)
+    if tool == 1 { return try_place_duct(me, tx, ty, d) }
+    if tool == 2 { return try_place_bore(me, tx, ty, d) }
+    if tool == 3 { return try_place_turb(me, tx, ty) }
+    if tool == 4 { return try_place_wall(me, tx, ty) }
+    return try_deconstruct(me, tx, ty)
 }
 
-pub fn navigate(ctx str) str {
+fn navigate(ctx str) Str {
     let me = node2d.self_id()
+    let pack = state.get_str(me, "pack", "main")
     var wl = read_flag(ctx, "l_walls")
     var dk = read_flag(ctx, "l_dark")
     var bl = read_flag(ctx, "l_buildings")
+
+    if ctx.contains("event=ui_action:tool_fire;") || ctx.contains("event=ui_action:key_1;") || ctx.contains("event=ui_action:key_c;") {
+        let _ = state.set_i32(me, "tool", 0)
+        let _hg = hide_all_ghosts()
+        return sync_tool_dots(0)
+    }
+    if ctx.contains("event=ui_action:tool_duct;") || ctx.contains("event=ui_action:key_2;") {
+        let _ = state.set_i32(me, "tool", 1)
+        let gc = ensure_ghost_cmds(me, 1, pack)
+        let _ug = update_ghost(me, 1, state.get_i32(me, "dir", 0))
+        return append_cmd(gc, sync_tool_dots(1))
+    }
+    if ctx.contains("event=ui_action:tool_bore;") || ctx.contains("event=ui_action:key_3;") {
+        let _ = state.set_i32(me, "tool", 2)
+        let gc = ensure_ghost_cmds(me, 2, pack)
+        let _ug = update_ghost(me, 2, state.get_i32(me, "dir", 0))
+        return append_cmd(gc, sync_tool_dots(2))
+    }
+    if ctx.contains("event=ui_action:tool_turbine;") || ctx.contains("event=ui_action:key_4;") {
+        let _ = state.set_i32(me, "tool", 3)
+        let gc = ensure_ghost_cmds(me, 3, pack)
+        let _ug = update_ghost(me, 3, state.get_i32(me, "dir", 0))
+        return append_cmd(gc, sync_tool_dots(3))
+    }
+    if ctx.contains("event=ui_action:tool_wall;") || ctx.contains("event=ui_action:key_5;") {
+        let _ = state.set_i32(me, "tool", 4)
+        let gc = ensure_ghost_cmds(me, 4, pack)
+        let _ug = update_ghost(me, 4, state.get_i32(me, "dir", 0))
+        return append_cmd(gc, sync_tool_dots(4))
+    }
+    if ctx.contains("event=ui_action:tool_decon;") || ctx.contains("event=ui_action:key_6;") {
+        let _ = state.set_i32(me, "tool", 5)
+        let gc = ensure_ghost_cmds(me, 5, pack)
+        let _ug = update_ghost(me, 5, state.get_i32(me, "dir", 0))
+        return append_cmd(gc, sync_tool_dots(5))
+    }
+    if ctx.contains("event=ui_action:tool_rot;") || ctx.contains("event=ui_action:key_r;") {
+        let nd = (state.get_i32(me, "dir", 0) + 1) % 4
+        let _ = state.set_i32(me, "dir", nd)
+        let t = state.get_i32(me, "tool", 0)
+        if t > 0 { let _ug = update_ghost(me, t, nd) }
+        return dir_kv(nd)
+    }
 
     if ctx.contains("event=ui_action:tog_follow;") || ctx.contains("event=ui_action:key_f;") {
         let cur = state.get_i32(me, "follow", 1)
@@ -267,8 +1262,10 @@ pub fn navigate(ctx str) str {
         return "kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true;camera_focus|player"
     }
     if ctx.contains("event=ui_action:go_core;") || ctx.contains("event=ui_action:key_esc;") {
-        let _ = state.set_i32(me, "follow", 1)
-        return "kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true;camera_focus|277|404"
+        let _1 = state.set_i32(me, "follow", 1)
+        let _2 = state.set_i32(me, "tool", 0)
+        let _hg = hide_all_ghosts()
+        return "ui_show|dot_t0|true;ui_show|dot_t1|false;ui_show|dot_t2|false;ui_show|dot_t3|false;ui_show|dot_t4|false;ui_show|dot_t5|false;kv_set|toolName|Fly / Fire;kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true;camera_focus|277|404"
     }
     if ctx.contains("event=ui_action:go_malis1;") {
         let _ = state.set_i32(me, "follow", 0)
@@ -304,17 +1301,31 @@ pub fn navigate(ctx str) str {
     return ""
 }
 
-pub fn on_sig(ctx str) Str {
+fn on_sig(ctx str) Str {
     if ctx.contains("event=signal:zone_entered;") {
         let me = node2d.self_id()
         let pack = state.get_str(me, "pack", "main")
+        let gen = state.get_i32(me, "zone_gen", 1) + 1
+        let _g = state.set_i32(me, "zone_gen", gen)
+        let _nr = state.set_i32(me, "need_restore", 1)
         let wl = read_flag(ctx, "l_walls")
         let dk = read_flag(ctx, "l_dark")
         let bl = read_flag(ctx, "l_buildings")
         let ship = spawn_ship_cmds(pack)
+        let act = spawn_active_cmds(me, pack, gen)
         let lay = sync_layers(wl, dk, bl)
-        let sh_lay = ship + ";" + lay
-        return sh_lay + ";kv_set|packLabel|" + pack_label(pack)
+        let se = append_cmd(ship, act)
+        let sel = append_cmd(se, lay)
+        return sel + ";kv_set|packLabel|" + pack_label(pack)
     }
+    return ""
+}
+
+pub fn dispatch(ctx str) Str {
+    if ctx.contains("event=update:") { return update(ctx) }
+    if ctx.contains("event=tile_click:") { return fire_at(ctx) }
+    if ctx.contains("event=ui_action:") { return navigate(ctx) }
+    if ctx.contains("event=signal:") { return on_sig(ctx) }
+    if ctx.contains("event=ready:") { return ready(ctx) }
     return ""
 }

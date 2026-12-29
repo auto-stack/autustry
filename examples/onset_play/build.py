@@ -1,6 +1,7 @@
-"""Build the Stage B playable The Onset (512x512 + Evoke ship) project using bundled Mindustry GPL-3.0 assets."""
+"""Build the Stage B+C playable The Onset (512x512 + Evoke ship + Build/Economy) project."""
 import argparse
 from hashlib import sha256
+import json
 from pathlib import Path
 import shutil
 import sys
@@ -15,6 +16,7 @@ from client.build import button, control, style, text, write
 from examples.onset.build import _save_alpha_map, build_tilemap, build_tileset
 from examples.onset.rules import extract_onset
 from tools.aatls import load_atlas
+from tools.msav_inspect import load_grid
 
 BG = [.008, .012, .020, 1]
 CARD = [.012, .020, .034, .92]
@@ -26,7 +28,17 @@ THEME = dict(panel=style(CARD), button_normal=style([.024, .042, .070, 1]),
              progress_bg=style(LINE), progress_fill=ACCENT, accent_color=ACCENT,
              text_color=[.93, .95, .99, 1])
 
-UNIT_REGIONS = ["evoke", "evoke-cell", "circle-shadow", "bullet", "bullet-back"]
+# 5 Stage B regions + 9 Stage C regions (all bundled Mindustry 40da0047 GPL-3.0 sprites).
+UNIT_REGIONS = [
+    "evoke", "evoke-cell", "circle-shadow", "bullet", "bullet-back",
+    "duct-bottom", "duct-top-0",
+    "plasma-bore", "plasma-bore-top", "minelaser",
+    "turbine-condenser", "turbine-condenser-rotator",
+    "beryllium-wall", "item-beryllium",
+]
+
+# Starting player core basin in AGE coordinates (x_lo, x_hi, y_lo, y_hi inclusive).
+BASIN_BOUNDS = (255, 305, 385, 420)
 
 
 def panel(key, bounds, color, children=(), visible=True):
@@ -40,6 +52,7 @@ def btn(key, xywh, caption, action):
 
 def interface():
     ui = [
+        # Left rail (12, 12, 176, 608) kept byte-identical in coordinates for Stage B compatibility.
         panel("rail", (12, 12, 176, 608), CARD, [
             panel("accent", (0, 0, 4, 608), ACCENT),
             text("u_hdr", 14, 8, 152, "[color=#ffbd68]UNIT · EVOKE[/color]", .74),
@@ -70,9 +83,44 @@ def interface():
             btn("p4096", (12, 519, 152, 28), "Main 4096", "pack_4096"),
             btn("p2048", (12, 552, 152, 28), "Fallback 2048", "pack_2048"),
         ]),
+        # Top-center Core Resource Bar (Stage C).
+        panel("res_bar", (310, 12, 660, 38), CARD, [
+            text("r_line", 14, 9, 632,
+                 "[color=#6ef0a4]Be: {kv.beryllium}[/color]   "
+                 "[color=#9ec5ff]Gr: {kv.graphite}[/color]   "
+                 "[color=#ffd37f]Pwr: +{kv.power}[/color]   "
+                 "Mined: {kv.mined}   Bores: {kv.bores}   Ducts: {kv.ducts}", .68),
+        ]),
+        # Right-side Build Palette (Stage C).
+        panel("build_bar", (1084, 12, 184, 444), CARD, [
+            panel("b_acc", (180, 0, 4, 444), ACCENT),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE C[/color]", .70),
+            text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
+            text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
+            text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
+            panel("b_sep0", (12, 94, 160, 1), LINE),
+            btn("b_t0", (12, 104, 160, 28), "   [1] Fly / Fire", "tool_fire"),
+            panel("dot_t0", (20, 114, 9, 9), GOOD, visible=True),
+            btn("b_t1", (12, 137, 160, 28), "   [2] Duct (1)", "tool_duct"),
+            panel("dot_t1", (20, 147, 9, 9), GOOD, visible=False),
+            btn("b_t2", (12, 170, 160, 28), "   [3] Bore (40)", "tool_bore"),
+            panel("dot_t2", (20, 180, 9, 9), GOOD, visible=False),
+            btn("b_t3", (12, 203, 160, 28), "   [4] Turbine (60)", "tool_turbine"),
+            panel("dot_t3", (20, 213, 9, 9), GOOD, visible=False),
+            btn("b_t4", (12, 236, 160, 28), "   [5] Wall (6)", "tool_wall"),
+            panel("dot_t4", (20, 246, 9, 9), GOOD, visible=False),
+            btn("b_t5", (12, 269, 160, 28), "   [6] Deconstruct", "tool_decon"),
+            panel("dot_t5", (20, 279, 9, 9), GOOD, visible=False),
+            panel("b_sep1", (12, 306, 160, 1), LINE),
+            btn("b_rot", (12, 316, 160, 28), "Rotate [R]", "tool_rot"),
+            text("b_leg", 12, 354, 160,
+                 "[color=#93aec5]Bore: face Be wall\nTurbine: 3x3 vent\nDuct -> Core: +Be[/color]", .56),
+        ]),
         panel("status", (200, 628, 980, 80), CARD, [
-            text("st_top", 14, 8, 952, "[color=#ffbd68]{kv.packLabel}[/color]  /  {kv.camMode}  /  {kv.status}  /  Shots: {kv.shots}", .70),
-            text("st_hint", 14, 42, 952, "[color=#93aec5]WASD/Arrows: Fly  /  Mouse: Aim  /  Click or X: Fire  /  F: Follow  /  Wheel: Zoom  /  Esc: Core[/color]", .62),
+            text("st_top", 14, 8, 952,
+                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  /  Pwr: +{kv.power}  /  {kv.camMode}  /  {kv.status}  /  Shots: {kv.shots}", .68),
+            text("st_hint", 14, 42, 952,
+                 "[color=#93aec5]WASD: Fly  /  Mouse: Aim  /  Click/X: Fire or Build  /  1-6: Tools  /  R: Rotate  /  F: Follow  /  Wheel: Zoom  /  Esc: Core[/color]", .58),
         ]),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -82,7 +130,6 @@ def interface():
 
 def _inject_unit_pages(project: Path, sprites_dir: Path, prefix: str, ts_name: str):
     """Ensure all UNIT_REGIONS pages are present in project/ and listed in tileset JSON."""
-    import json
     atlas = load_atlas(sprites_dir / "sprites.aatls")
     ts_path = project / ts_name
     ts_doc = json.loads(ts_path.read_bytes())
@@ -127,6 +174,100 @@ def _rect_fn(name: str, main_reg: dict, fb_reg: dict) -> str:
     )
 
 
+def _compress_spans(cells_by_y: dict[int, list[int]]) -> list[tuple[int, int, int]]:
+    spans: list[tuple[int, int, int]] = []
+    for ty in sorted(cells_by_y):
+        xs = sorted(cells_by_y[ty])
+        lo = hi = xs[0]
+        for x in xs[1:]:
+            if x == hi + 1:
+                hi = x
+            else:
+                spans.append((ty, lo, hi))
+                lo = hi = x
+        spans.append((ty, lo, hi))
+    return spans
+
+
+def _build_map_tile_kind(msav_path: Path):
+    """Generate Auto is_core_tile and map_tile_kind(tx, ty) directly from onset.msav.
+
+    Return codes: 0=open floor, 1=open vent, 2=wall/obstacle, 3=ore-wall-beryllium, 4=core-bastion.
+    """
+    grid = load_grid(msav_path)
+    w, h = grid.width, grid.height
+    names = grid.names
+    x_lo, x_hi, y_lo, y_hi = BASIN_BOUNDS
+
+    core_cells: list[tuple[int, int]] = []
+    ore_cells: list[tuple[int, int]] = []
+    vent_by_y: dict[int, list[int]] = {}
+    wall_by_y: dict[int, list[int]] = {}
+
+    for ay in range(y_lo, y_hi + 1):
+        fy = h - 1 - ay
+        for ax in range(x_lo, x_hi + 1):
+            fi = fy * w + ax
+            blk = names[grid.block[fi]]
+            ov = names[grid.overlay[fi]]
+            fl = names[grid.floor[fi]]
+            if blk == "core-bastion":
+                core_cells.append((ax, ay))
+            elif ov == "ore-wall-beryllium":
+                ore_cells.append((ax, ay))
+            elif blk != "air":
+                wall_by_y.setdefault(ay, []).append(ax)
+            elif "vent" in fl:
+                vent_by_y.setdefault(ay, []).append(ax)
+
+    lines = [
+        "// Auto-generated from onset.msav by examples/onset_play/build.py.",
+        "// Codes: 0=floor, 1=vent, 2=wall/block, 3=ore-wall-beryllium, 4=core-bastion.",
+        "fn is_core_tile(tx int, ty int) bool {",
+    ]
+    if core_cells:
+        cxs = [c[0] for c in core_cells]
+        cys = [c[1] for c in core_cells]
+        if len(core_cells) == (max(cxs) - min(cxs) + 1) * (max(cys) - min(cys) + 1):
+            lines.append(
+                f"    return tx >= {min(cxs)} && tx <= {max(cxs)} && ty >= {min(cys)} && ty <= {max(cys)}"
+            )
+        else:
+            for cx, cy in core_cells:
+                lines.append(f"    if tx == {cx} && ty == {cy} {{ return true }}")
+            lines.append("    return false")
+    else:
+        lines.append("    return false")
+    lines.append("}")
+    lines.append("fn map_tile_kind(tx int, ty int) int {")
+    lines.append(f"    if tx < {x_lo} || tx > {x_hi} || ty < {y_lo} || ty > {y_hi} {{ return 2 }}")
+    lines.append("    if is_core_tile(tx, ty) { return 4 }")
+    for ox, oy in ore_cells:
+        lines.append(f"    if tx == {ox} && ty == {oy} {{ return 3 }}")
+    for ty, lo, hi in _compress_spans(vent_by_y):
+        if lo == hi:
+            lines.append(f"    if ty == {ty} && tx == {lo} {{ return 1 }}")
+        else:
+            lines.append(f"    if ty == {ty} && tx >= {lo} && tx <= {hi} {{ return 1 }}")
+    wall_spans = _compress_spans(wall_by_y)
+    for ty, lo, hi in wall_spans:
+        if lo == hi:
+            lines.append(f"    if ty == {ty} && tx == {lo} {{ return 2 }}")
+        else:
+            lines.append(f"    if ty == {ty} && tx >= {lo} && tx <= {hi} {{ return 2 }}")
+    lines.append("    return 0")
+    lines.append("}")
+
+    meta = dict(
+        economy_basin=list(BASIN_BOUNDS),
+        core_tiles=len(core_cells),
+        ore_wall_beryllium_basin=[list(c) for c in ore_cells],
+        vent_basin_tiles=sum(len(v) for v in vent_by_y.values()),
+        wall_spans=len(wall_spans),
+    )
+    return "\n".join(lines) + "\n", meta
+
+
 def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     if out.exists():
         raise FileExistsError(out)
@@ -158,12 +299,23 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     build_tilemap(project, "map_4096.tilemap.json", ts4096, data, ids4096)
     build_tilemap(project, "map_2048.tilemap.json", ts2048, data, ids2048)
 
+    tile_kind_fn, basin_meta = _build_map_tile_kind(msav)
+
     helpers = [
         f"fn device_limit() int {{ return {limit} }}\n",
         _rect_fn("reg_evoke", main_regs["evoke"], fb_regs["evoke"]),
         _rect_fn("reg_evoke_cell", main_regs["evoke-cell"], fb_regs["evoke-cell"]),
         _rect_fn("reg_shadow", main_regs["circle-shadow"], fb_regs["circle-shadow"]),
         _rect_fn("reg_bullet", main_regs["bullet"], fb_regs["bullet"]),
+        _rect_fn("reg_duct_top", main_regs["duct-top-0"], fb_regs["duct-top-0"]),
+        _rect_fn("reg_bore", main_regs["plasma-bore"], fb_regs["plasma-bore"]),
+        _rect_fn("reg_bore_top", main_regs["plasma-bore-top"], fb_regs["plasma-bore-top"]),
+        _rect_fn("reg_laser", main_regs["minelaser"], fb_regs["minelaser"]),
+        _rect_fn("reg_turb", main_regs["turbine-condenser"], fb_regs["turbine-condenser"]),
+        _rect_fn("reg_turb_rot", main_regs["turbine-condenser-rotator"], fb_regs["turbine-condenser-rotator"]),
+        _rect_fn("reg_wall", main_regs["beryllium-wall"], fb_regs["beryllium-wall"]),
+        _rect_fn("reg_item_be", main_regs["item-beryllium"], fb_regs["item-beryllium"]),
+        tile_kind_fn,
     ]
     script_text = (HERE / "onset_play.at").read_text(encoding="utf8") + "\n" + "\n".join(helpers)
     (project / "onset_play.at").write_bytes(script_text.encode("utf8"))
@@ -175,7 +327,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     write(project / "project.json", dict(
         schema="age.game2d/2",
-        title="Autustry · The Onset Playable (Stage B · Evoke)",
+        title="Autustry · The Onset Playable (Stage B+C · Evoke & Economy)",
         viewport=[1280, 720],
         base_viewport=[1280, 720],
         stretch_mode="canvas_items",
@@ -205,15 +357,16 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
             node_name="OnsetPlayCtrl",
             script="onset_play.at",
             typed_ffi=True,
-            on_ready="ready",
-            on_update="update",
-            on_tile_click="fire_at",
-            on_ui_action="navigate",
-            on_signal="on_sig",
+            on_ready="dispatch",
+            on_update="dispatch",
+            on_tile_click="dispatch",
+            on_ui_action="dispatch",
+            on_signal="dispatch",
         )]),
     ))
 
     metrics = dict(
+        stage="C",
         source_sha256=data.source_sha256,
         injected_limit=limit,
         initial_zone=initial_zone,
@@ -222,6 +375,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         cores=data.cores,
         unit_regions=dict(main=main_regs, fallback=fb_regs),
         pack_meta=dict(main=meta4, fallback=meta2),
+        **basin_meta,
     )
     write(out / "metrics.json", metrics)
     return project

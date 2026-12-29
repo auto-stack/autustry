@@ -203,6 +203,8 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 **SD-01 · PLAN-024 Stage B · 玩家飞船 `evoke`、操控与双联等离子射击。** [onset_play 验证工程](../../examples/onset_play/README.md)在完整 512×512 The Onset 地图上绑定原版 `evoke`、`evoke-cell`（Sharded 金黄）、`circle-shadow` 与 `bullet` / `bullet-back` 区域（主包 4096 与备包 2048 均齐备），通过 `typed_ffi` `Script3` 控制器 `onset_play.at` 实现 WASD/方向键全向飞行（`9.0` 格/秒）、360° 光标/速度向量平滑旋转（`atan2(dy, dx) + pi/2`）、12 发预生成对象池双联翼尖等离子射击（左键点击 / `X`，纯 `f32` `node2d.set_pos` / `set_rot` / `set_vel` / `set_visible` 复用槽位）、`Follow Ship [F]` / 自由侦察模式（`Malis Base 1/2`、`Esc` 回核心并恢复跟随）与主备切包重建飞船。
 
+**SD-01 · PLAN-025 Stage C · 建造、采集、导管运输与发电入库。** 在不改动底层 `auto-ui` / `auto-lang`、直接复用 PLAN-024 预建 `age-2d-window.exe` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md)：保留左侧导航栏全部坐标不变以兼容 Stage B，新增顶部核心资源栏（`Be` / `Gr` / `Pwr` / `Mined` / `Bores` / `Ducts`，初态 `Beryllium 150`、`Graphite 50`）与右侧建造工具栏（`[1] Fly / Fire`、`[2] Duct (1)`、`[3] Bore (40)`、`[4] Turbine (60)`、`[5] Wall (6)`、`[6] Deconstruct`、`Rotate [R]`）。主备 4096/2048 包共绑定 14 个原版 AATLS 区域（保留 Stage B 5 项 + 新增 9 项 Stage C 区域）；`build.py` 从 `onset.msav` 自动压缩生成起始盆地（`x=255..305, y=385..420`）的 `map_tile_kind(tx, ty)`。`onset_play.at` 采用直接整数 ID `state.*` 桶（`900000+s` 钻头、`910000+s` 涡轮、`920000+s` 导管、`930000+s` 物品、`940000+s` 墙、`950000+t` 虚影、`1000000+tx*1024+ty` O(1) 格→导管索引）、`zone_gen` 懒生成对象池与单精灵不透明 `duct-top-0` 渲染，实现绿/红网格吸附虚影预览、墙矿激光开采（`plasma-bore` 面向 `ore-wall-beryllium`）、旋转导管链平滑运送 `item-beryllium` 入库 `core-bastion` 实时增数、`turbine-condenser` 地热 `3×3` 喷口发电（`+60`、旋转转子并使钻头 2× 加速）、含多格建筑子格命中的全额拆除退款及主备 `4096 ↔ 2048` 切包状态保留。
+
 ## 最早能看见和验证什么
 
 - **可交互客户端**需要内容目录、真实业务菜单、设置往返和没有世界副作用的空闲状态。

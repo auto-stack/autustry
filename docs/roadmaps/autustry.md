@@ -40,6 +40,7 @@ G 和 E 是跨文档的阶段编号。实施计划另行立项。独立实现 PL
 | [PLAN-022 已交付](../reports/022-mindustry-assets-terrain.md) | [导入 Mindustry GPL-3.0 原始图集与地图](../../assets/ATTRIBUTION.md)，`examples/terrain/` 默认直接绑定并渲染真实 AATLS 贴图（3×3 `-edge`、2×2 `-large`、3×3 喷口、双线性 `shadow_map.png`、静止 `core-bastion` + Sharded 队标），保留 `--mode synthetic` | 零改动，直接复用 PLAN-021 已交付的 AGE 2D 播放器 |
 | [PLAN-023 已交付](../reports/023-onset-full-map.md) | [Stage A · The Onset 512×512 全图完整静态复刻](../../examples/onset/README.md)：15 地表、2 矿石、8 静态墙、2 水晶、16 类常规建筑 + `world-processor` / 743 中心、3 基地跳转、双线性阴影与深层暗化（`darkRadius = 4`）。后续 Stage 1 路线：B（飞船/玩家操控）→ C（建造/采集/运输/生产）→ D（炮塔/波次/AI）→ E（HUD/技能/胜负） | E1 `grid`/`rle` + 16 MiB + 懒分块；E3 `rot90`（`SpriteQuad`）与 `camera_focus|<x>|<y>` |
 | [PLAN-024 已交付](../reports/024-onset-unit-control.md) | [Stage B · The Onset 可操控玩家飞船 `evoke`](../../examples/onset_play/README.md)：WASD/方向键全向飞行（9.0 格/秒）、360° 鼠标/航向旋转、12 发循环对象池双联 Sharded 等离子射击、`Follow Ship [F]` 与自由侦察模式（Malis 基地快速跳转）、实时 HUD 与 4096/2048 切包重建。后续 Stage 1 路线：C（建造/采集/运输/生产）→ D（炮塔/波次/AI）→ E（HUD/技能/胜负） | E2 `step_fixed` `on_update` 派发；E3 虚拟 `"Cursor"` 节点与 `camera_focus\|player` |
+| PLAN-025 验证中（Stage C） | [Stage C · The Onset 建造、采集、导管运输与发电入库](../../examples/onset_play/README.md)：顶部资源栏（`Be`/`Gr`/`Pwr`/`Mined`）、右侧 `1–6` 建造栏与 `R` 旋转、绿/红吸附虚影、`onset.msav` 校验、`plasma-bore` 激光采矿、`duct` 运矿入 `core-bastion`、`turbine-condenser` 喷口发电（`+60`/2× 加速）、子格拆除全额退款与 4096/2048 切包状态保留 | 零改动，直接复用 PLAN-024 播放器 |
 | 后续玩法 | G4 在 G3 的两张自有地图上验证建造、拆除与资源变化 | E2 连接提交后的状态，E3 验证 UI 和世界命令互斥 |
 | 规则与持久化 | G4 建造和拆除，G5 生产线，G6 单位与战斗，G7 保存和恢复 | 复用 E2、E3，按 E4 测量规模和瓶颈，按 E5 验证存档与恢复 |
 
