@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-025
-status: reviewed
+status: archived
 feature_name: onset-build-economy
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-024]
 affects: [autustry]
@@ -93,7 +93,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - [x] T-04 work · 依赖 T-02、T-03 · 用新构建 Stage C 项目复跑 `test_onset_play.py` 6/6 并复跑 `test_onset.py` 9/9。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/025-onset-build-economy.md` 并置 `reviewed`。AC-05。
-- [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
+- [x] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
 
@@ -115,7 +115,9 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - **卫生检查**：`py_compile` 3/3 OK、Markdown 相对链接 749/749（0 失效）、`specs.json == 0`、`git diff --check` rc=0。
 - **待闭环门禁**：`T-06` 独立终审（`auto-plan-review`），`T-07` 合入与清理（仅用户审阅授权后执行，本轮未合入、未推送）。
 
-2026-12-30 · stage: review · PLAN-025 r1 · scope: final · outcome: pass · next: merge (T-07, awaiting user authorization). 独立终审子代理 `58390b04-9a15-4a7d-adea-e3a0e2e0e08d` 核验冻结提交 `55763deff109144aad6e43a8e8ecf57e92d384b1`（`AC-01`–`AC-05`、`SD-01`），仅文档提交评审报告 [025-onset-build-economy.md](../reviews/025-onset-build-economy.md)（分支 `plan-025-onset-build-economy`，`REVIEW_COMMIT` `e647998ba8adbb202293c6e60584d3f458dbfd9f`，合入时发布）。`OCCUPANCY_IDLE` 下独立复跑：Stage C `test_onset_build.py` 6/6 `PASS`（outer `0.1388s`–`7.7362s <= 10.000s`），Stage B `test_onset_play.py` 6/6 `PASS`（outer `0.2250s`–`8.5553s <= 10.000s`），Stage A `test_onset.py` 9/9 复用通过（`0.2592s`–`7.1853s`）；6 张最终截图目视核验零 HUD 重叠；卫生检查 `py_compile` 3/3、Markdown 相对链接 838/838（0 失效）、`git diff --check` rc=0、`specs.json == 0`；`auto-ui`/`auto-lang` 零 PLAN-025 改动；非阻断备注（DWM 4 Hz 节流、`turbine_power_on_vent` 未同测 2× 钻头加速、切包后虚影按点击重建、8 物品池与 `duct-bottom` 绑定说明）已载入评审报告。待闭环门禁：`T-07` 本地合入、归档与工作树清理（待用户审阅确认）。
+2026-12-30 · stage: review · PLAN-025 r1 · scope: final · outcome: pass · next: merge (T-07, awaiting user authorization). 独立终审子代理 `58390b04-9a15-4a7d-adea-e3a0e2e0e08d` 核验冻结提交 `55763deff109144aad6e43a8e8ecf57e92d384b1`（`AC-01`–`AC-05`、`SD-01`），仅文档提交评审报告 [025-onset-build-economy.md](../../reviews/025-onset-build-economy.md)（分支 `plan-025-onset-build-economy`，`REVIEW_COMMIT` `e647998ba8adbb202293c6e60584d3f458dbfd9f`，合入时发布）。`OCCUPANCY_IDLE` 下独立复跑：Stage C `test_onset_build.py` 6/6 `PASS`（outer `0.1388s`–`7.7362s <= 10.000s`），Stage B `test_onset_play.py` 6/6 `PASS`（outer `0.2250s`–`8.5553s <= 10.000s`），Stage A `test_onset.py` 9/9 复用通过（`0.2592s`–`7.1853s`）；6 张最终截图目视核验零 HUD 重叠；卫生检查 `py_compile` 3/3、Markdown 相对链接 838/838（0 失效）、`git diff --check` rc=0、`specs.json == 0`；`auto-ui`/`auto-lang` 零 PLAN-025 改动；非阻断备注（DWM 4 Hz 节流、`turbine_power_on_vent` 未同测 2× 钻头加速、切包后虚影按点击重建、8 物品池与 `duct-bottom` 绑定说明）已载入评审报告。待闭环门禁：`T-07` 本地合入、归档与工作树清理（待用户审阅确认）。
+
+2026-12-30 · stage: merge · PLAN-025 r1 · checkpoints: `prepared`, `landed`, `canonical_verified`, `archived` · `cleanup: pending`。已变基并快进合入本地 `main`（未推送远端）：`range-diff` 完全等价（实现 `55763de = 6601e19eb4ea8849e5a22dd9a3f97b06b99f9a67`、终审 `e647998 = 36977c0a8ebd74f4d897ab924a45cf4ace24ec47`）；`auto-ui`/`auto-lang` 零改动。变基后 `main` 在 `HOST_IDLE` 下复跑 `test_onset_build.py` 6/6 全部 `PASS`：`manifest` `0.1267s`（outer `0.2191s`）、`build_ghost_and_rotate` `5.0770s`（outer `5.1118s`）、`mine_and_transport_to_core` `7.8847s`（outer `7.9173s`，`mined=3, be=104`）、`turbine_power_on_vent` `5.4265s`（outer `5.4597s`，`power=60, be=90`）、`wall_and_deconstruct_refund` `5.6130s`（outer `5.6472s`，`be=150`）、`pack_2048_economy` `6.6193s`（outer `6.6515s`，`fallback`）。交付报告：[025-onset-build-economy.md](../../reports/025-onset-build-economy.md)。
 
 ## 10. 待澄清事项
 
