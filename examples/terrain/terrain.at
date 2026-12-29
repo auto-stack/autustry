@@ -47,8 +47,7 @@ fn marker_at(tx str, ty str) Str {
 }
 
 fn pack_label(pack str) Str {
-    if pack == "main" { return "Main 4096 (2x 4096)" }
-    return "Fallback 2048 (2x 2048)"
+    return pack_label_for(pack)
 }
 
 pub fn ready(ctx str) Str {

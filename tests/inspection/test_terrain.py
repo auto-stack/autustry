@@ -74,9 +74,11 @@ def run_player(player, project, actions, temp, limit_sec=9.3):
     return data, frames, prepared
 
 
-def check_manifest(root: Path, compiled: Path | None):
+def check_manifest(root: Path, compiled: Path | None, mode: str):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
+    check(m.get("mode", "synthetic"), mode)
+    check(c.get("mode", "synthetic"), mode)
     check(m["source_sha256"], REFERENCE["onset"][0])
     check(m["oracle_sha256"], EXPECTED_ORACLE)
     check(c["oracle_sha256"], EXPECTED_ORACLE)
@@ -87,43 +89,91 @@ def check_manifest(root: Path, compiled: Path | None):
     check(m["counts"], EXPECTED_COUNTS)
     check(c["counts"], EXPECTED_COUNTS)
 
-    # Verify atlas page sizes and active origin/far-corner tile placements.
-    for pack, edge, tpx in (("main", 4096, 128), ("fallback", 2048, 64)):
-        pages = m["atlases"][pack]
-        check([(p["width"], p["height"]) for p in pages[:2]], [(edge, edge), (edge, edge)])
-        rects = m["rects"][pack]
-        check(rects["rhyolite1"], [f"{pack}_p0", [0, 0, tpx, tpx]])
-        check(rects["yellow-stone-wall1"], [f"{pack}_p1", [edge - tpx, edge - tpx, tpx, tpx]])
-        # Cross-page split check: floor on p0, walls/core/ore on p1.
-        check(rects["yellow-stone1"][0], f"{pack}_p0")
-        check(rects["core-bastion"][0], f"{pack}_p1")
-        check(rects["ore-wall-beryllium1"][0], f"{pack}_p1")
+    if mode == "mindustry":
+        check(m["region_count_full"], {"main": 5200, "fallback": 5200})
+        check(m["page_count_full"], {"main": 4, "fallback": 8})
+        main_pages = m["atlases"]["main"]
+        fb_pages = m["atlases"]["fallback"]
+        check([(p["path"], p["width"], p["height"]) for p in main_pages[:2]],
+              [("main_sprites.png", 4096, 4096), ("main_sprites2.png", 2048, 2048)])
+        check([(p["path"], p["width"], p["height"]) for p in fb_pages[:2]],
+              [("fallback_sprites3.png", 2048, 2048), ("fallback_sprites5.png", 2048, 2048)])
+        # Verify cross-page binding and exact AATLS sub-rects.
+        for pack, p_core, p_floor in (("main", "main_sprites", "main_sprites2"),
+                                      ("fallback", "fallback_sprites3", "fallback_sprites5")):
+            rects = m["rects"][pack]
+            check(rects["core-bastion"][0], p_core)
+            check(rects["core-bastion"][1][2:], [128, 128])
+            check(rects["core-bastion-team-sharded"][0], p_core)
+            check(rects["rhyolite1"][0], p_floor)
+            check(rects["yellow-stone1"][0], p_floor)
+            check(rects["yellow-stone-wall1"][0], p_floor)
+            check(rects["ore-wall-beryllium1"][0], p_floor)
+            check(rects["yellow-stone-vent1"][1][2:], [96, 96])
+            check(rects["yellow-stone-edge-0-1"][1][2:], [32, 32])
+            check(rects["yellow-stone-wall-large-0-0"][1][2:], [32, 32])
+            check(rects["shadow-map"], ["shadow_map", [0, 0, 1152, 704]])
 
-    # Verify zero original MSAV or compiled sprite page SHA-256 overlap.
-    forbidden = set()
-    if compiled:
-        for rel in ("sprites", "sprites/fallback"):
-            d = compiled / "core/assets" / rel
-            if d.exists():
-                for png in d.glob("*.png"):
-                    forbidden.add(sha256(png.read_bytes()).hexdigest())
-    for folder in ("main", "compact"):
-        proj = root / folder / "project"
-        check(list(proj.rglob("*.msav")), [])
-        for ts_name in ("tileset_4096.json", "tileset_2048.json"):
-            ts = read(proj / ts_name)
-            for a in ts["atlases"]:
-                digest = sha256((proj / a["path"]).read_bytes()).hexdigest()
-                check(digest, a["sha256"])
-                if forbidden:
-                    check(digest in forbidden, False)
-        ts4 = read(proj / "tileset_4096.json")
-        ts2 = read(proj / "tileset_2048.json")
-        check(ts4.get("max_atlas_edge"), 4096)
-        check("max_atlas_edge" in ts2, False)
+        # Every embedded Mindustry PNG must match repo assets (or --compiled) byte-for-byte.
+        assets_dir = (compiled / "core/assets/sprites") if compiled else (ROOT / "assets/sprites")
+        expected_sha = {
+            "main_sprites.png": sha256((assets_dir / "sprites.png").read_bytes()).hexdigest(),
+            "main_sprites2.png": sha256((assets_dir / "sprites2.png").read_bytes()).hexdigest(),
+            "fallback_sprites3.png": sha256((assets_dir / "fallback/sprites3.png").read_bytes()).hexdigest(),
+            "fallback_sprites5.png": sha256((assets_dir / "fallback/sprites5.png").read_bytes()).hexdigest(),
+        }
+        for folder in ("main", "compact"):
+            proj = root / folder / "project"
+            check(list(proj.rglob("*.msav")), [])
+            for ts_name in ("tileset_4096.json", "tileset_2048.json"):
+                ts = read(proj / ts_name)
+                for a in ts["atlases"]:
+                    digest = sha256((proj / a["path"]).read_bytes()).hexdigest()
+                    check(digest, a["sha256"])
+                    if a["path"] in expected_sha:
+                        check(digest, expected_sha[a["path"]])
+            ts4 = read(proj / "tileset_4096.json")
+            ts2 = read(proj / "tileset_2048.json")
+            check(ts4.get("max_atlas_edge"), 4096)
+            check("max_atlas_edge" in ts2, False)
+    else:
+        # Verify synthetic atlas page sizes and active origin/far-corner tile placements.
+        for pack, edge, tpx in (("main", 4096, 128), ("fallback", 2048, 64)):
+            pages = m["atlases"][pack]
+            check([(p["width"], p["height"]) for p in pages[:2]], [(edge, edge), (edge, edge)])
+            rects = m["rects"][pack]
+            check(rects["rhyolite1"], [f"{pack}_p0", [0, 0, tpx, tpx]])
+            check(rects["yellow-stone-wall1"], [f"{pack}_p1", [edge - tpx, edge - tpx, tpx, tpx]])
+            # Cross-page split check: floor on p0, walls/core/ore on p1.
+            check(rects["yellow-stone1"][0], f"{pack}_p0")
+            check(rects["core-bastion"][0], f"{pack}_p1")
+            check(rects["ore-wall-beryllium1"][0], f"{pack}_p1")
+
+        # Verify zero original MSAV or compiled sprite page SHA-256 overlap.
+        forbidden = set()
+        if compiled:
+            for rel in ("sprites", "sprites/fallback"):
+                d = compiled / "core/assets" / rel
+                if d.exists():
+                    for png in d.glob("*.png"):
+                        forbidden.add(sha256(png.read_bytes()).hexdigest())
+        for folder in ("main", "compact"):
+            proj = root / folder / "project"
+            check(list(proj.rglob("*.msav")), [])
+            for ts_name in ("tileset_4096.json", "tileset_2048.json"):
+                ts = read(proj / ts_name)
+                for a in ts["atlases"]:
+                    digest = sha256((proj / a["path"]).read_bytes()).hexdigest()
+                    check(digest, a["sha256"])
+                    if forbidden:
+                        check(digest in forbidden, False)
+            ts4 = read(proj / "tileset_4096.json")
+            ts2 = read(proj / "tileset_2048.json")
+            check(ts4.get("max_atlas_edge"), 4096)
+            check("max_atlas_edge" in ts2, False)
 
 
-def run_case(case, root: Path, player: Path, temp: Path, shots_dir: Path | None):
+def run_case(case, root: Path, player: Path, temp: Path, shots_dir: Path | None, mode: str):
     proj_main = root / "main/project"
     proj_compact = root / "compact/project"
     metrics = read(root / "main/metrics.json")
@@ -225,9 +275,9 @@ def run_case(case, root: Path, player: Path, temp: Path, shots_dir: Path | None)
         vent_pt = world_to_px(cam, 289.5, 395.5)
         check(frames["plus_edges"].getpixel(vent_pt) != frames["plus_vents"].getpixel(vent_pt), True)
 
-        # 4. Shadow darkens SE side of core (cell (278,405) shifted +0.12,+0.12 by anchor [0.38,0.38])
-        #    compared to floor+edges+vents, and turning shadows off restores brighter ground.
-        sh_pt = world_to_px(cam, 278.95, 405.95)
+        # 4. Shadow darkens ground adjacent to the 4x4 core compared to floor+edges+vents,
+        #    and turning shadows off restores brighter ground.
+        sh_pt = world_to_px(cam, 279.15, 404.0) if mode == "mindustry" else world_to_px(cam, 278.95, 405.95)
         lum = lambda rgb: rgb[0] + rgb[1] + rgb[2]
         check(lum(frames["plus_shadows"].getpixel(sh_pt)) < lum(frames["plus_vents"].getpixel(sh_pt)), True)
         check(lum(frames["rebuilt_all"].getpixel(sh_pt)) < lum(frames["no_shadows"].getpixel(sh_pt)), True)
@@ -295,6 +345,7 @@ if __name__ == "__main__":
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--compiled", type=Path, default=None)
     parser.add_argument("--shots", type=Path, default=None)
+    parser.add_argument("--mode", choices=["mindustry", "synthetic"], default="mindustry")
     parser.add_argument("--case", required=True,
                         choices=["manifest", "atlas_4096", "atlas_2048", "pack_switch", "layers", "camera"])
     args = parser.parse_args()
@@ -302,17 +353,17 @@ if __name__ == "__main__":
     with TemporaryDirectory(prefix="terrain-check-") as temp:
         prepared = perf_counter()
         if args.case == "manifest":
-            check_manifest(args.root.resolve(), args.compiled.resolve() if args.compiled else None)
+            check_manifest(args.root.resolve(), args.compiled.resolve() if args.compiled else None, args.mode)
         else:
             if args.shots:
                 args.shots.mkdir(parents=True, exist_ok=True)
             prepared, extra = run_case(
                 args.case, args.root.resolve(), args.player.resolve(), Path(temp),
-                args.shots.resolve() if args.shots else None,
+                args.shots.resolve() if args.shots else None, args.mode,
             )
         checked = perf_counter()
     end = perf_counter()
-    print(json.dumps(dict(case=args.case, prep=round(prepared - START, 6),
+    print(json.dumps(dict(case=args.case, mode=args.mode, prep=round(prepared - START, 6),
                           checks=round(checked - prepared, 6),
                           cleanup=round(end - checked, 6),
                           seconds=round(end - START, 6), **extra)))

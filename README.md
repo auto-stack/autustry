@@ -8,7 +8,7 @@
 
 [用 Auto 与 AGE 检查核心区图集绑定](examples/atlas/README.md) · [Java 加载与生成字段](docs/reports/java-atlas-loading.md)
 
-[可浏览分层地形渲染与 4096/2048 整页图集验证](examples/terrain/README.md) · [Java 分层地形走读](docs/reports/java-terrain-rendering.md)
+[可浏览分层地形渲染（默认 Mindustry 原版贴图 + 4096/2048 整页图集）](examples/terrain/README.md) · [素材归属](assets/ATTRIBUTION.md) · [Java 分层地形走读](docs/reports/java-terrain-rendering.md)
 
 [The Onset 原版启动观察](docs/reports/onset-lifecycle.md) · [MSAV v11 读取](docs/reports/msav-v11.md) · [原图和运行时绑定](docs/reports/java-sprite-binding.md) · [运行独立数据检查器](examples/inspection/README.md)
 
@@ -61,4 +61,4 @@ python -B tests/age_boot/check.py --player "$bin/age-2d-window.exe"
 
 Autustry 的 `independent` 保留 PLAN-001 至 PLAN-005、早期场景、测试和评审记录，汇总提交 `5b3c1651388a731b0408f321749ba403e55a5655`。配套 auto-ui 的 `independent` 指向 `e65f5b1d15d0f185a101b1b3e229226d15da9848`。共享引擎中已合入的通用能力继续保留。查看已有工作树可运行 `git worktree list`，也可在当前仓库用 `git show independent:README.md` 查看旧版入口。
 
-本仓自有代码和文档采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。外部源码链接用于架构研究，各项目保留其原有声明。
+本仓自有代码和文档采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。`assets/` 下收录的 Mindustry 编译图集与 `onset.msav` 同样遵循 `GNU GPL v3.0`，来源与 SHA-256 见 [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md)。外部源码链接用于架构研究，各项目保留其原有声明。
