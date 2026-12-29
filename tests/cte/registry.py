@@ -17,7 +17,37 @@ ALARM = '"Alarm", "alarm siren"'
 # Pulse ticks yield 1, 23, 67. The replacement gets only its first tick.
 # Alarm starts at 2, then ticks three times to 17.
 SAMPLE = 670117
+# One mutation of the real declaration. Every rejection must precede execution.
+INVALID = {
+    "id-negative": (HISTORY, "-1=pulse 19=alarm", "cte.registry"),
+    "id-large": (HISTORY, "256=pulse 19=alarm", "cte.registry"),
+    "id-noncanonical": (HISTORY, "04=pulse 19=alarm", "cte.registry"),
+    "id-missing": (HISTORY, "19=alarm", "cte.registry"),
+    "id-empty": (HISTORY, "", "cte.registry"),
+    "id-conflict": (HISTORY, "4=pulse 4=old 19=alarm", "cte.duplicate"),
+    "key-conflict": (HISTORY, "4=pulse 7=pulse 19=alarm", "cte.duplicate"),
+    "key-syntax": (HISTORY, "4=pulse 7=old-key 19=alarm", "cte.registry"),
+    "key-empty": ("pulse meter", "", "cte.registry"),
+    "alias-conflict": ("alarm siren", "alarm meter", "cte.duplicate"),
+    "alias-retired": ("alarm siren", "alarm old", "cte.duplicate"),
+    "alias-primary": ("pulse meter", "pulse alarm", "cte.duplicate"),
+    "alias-illegal": ("pulse meter", "pulse 1meter", "cte.registry"),
+    "alias-budget": ("pulse meter", "pulse a b c d e f g h", "cte.budget"),
+    "name-budget": ("pulse meter", "pulse " + "a" * 124, "cte.budget"),
+    "same-type": ('"Alarm"', '"Pulse"', "cte.duplicate"),
+    "missing-import": ('"Alarm"', '"Absent"', "cte.registry"),
+    "wrong-arity": (ALARM, '"Alarm"', "attribute-argument"),
+    "non-literal": (ALARM, '"Alarm", 2', "attribute-argument"),
+    "type-budget": (ALARM, ", ".join([ALARM] * 8), "cte.budget"),
+    "not-empty": ("SlotRule {}", "SlotRule { value int }", "cte.record"),
+    "mixed": ("pub type", '#[ct_getters("get_{field}")]\npub type', "cte.record"),
+}
+EXTRA = (
+    "nominal", "projection", "hook-signature", "field-auth", "method-auth",
+    "name-bound", "bool-initial", "extended", "reg-recovery", "two-aliases",
+)
 CASES = (
+    *INVALID, *EXTRA,
     "sample", "order", "reorder", "aliases", "lookup", "unknown", "retire", "bounds",
     "invalid", "factory", "inactive", "repeat", "reenter", "dispatch", "no-hooks",
     "early", "priority", "changed", "tickets", "full", "rejected", "overflow",
@@ -58,7 +88,54 @@ def exercise(case, worker, root):
         data = bundle[path].encode()
         require(0 <= lo < hi <= len(data) and token.encode() in data[lo:hi], result)
 
-    if case == "sample":
+    if case in INVALID:
+        before, after, code = INVALID[case]
+        check(code, modules={REG: change(reg, before, after)})
+    elif case in ("nominal", "projection"):
+        source = files[TYPES].split('#[ct_entity("Alarm"')[0]
+        if case == "nominal":
+            source += "pub type Alarm { level int }\n"
+        else:
+            source += '#[ct_from("Buzzer", "Alarm", "{field}")]\npub type Rule {}\n'
+        check("cte.registry", modules={TYPES: source})
+    elif case == "hook-signature":
+        source = change(parts, "mut fn add() void {\n        self.level = self.level + 2",
+                        "fn add() int {\n        return self.level")
+        check("cte.method", modules={PARTS: source})
+    elif case == "field-auth":
+        check("cte.meta-capability", caps=(AV, BODIES))
+    elif case == "method-auth":
+        check("cte.method-capability", caps=(AV, META))
+    elif case == "name-bound":
+        key = "a" * 123
+        source = change(reg, "4=pulse", "4=" + key)
+        source = change(source, "pulse meter", key + " meter a-b c d e f g")
+        check(4, calls=2, entry=slot('    return Slot.create(Slot.id_for("a-b")).kind'),
+              modules={REG: source})
+    elif case == "bool-initial":
+        source = change(parts, "level int", "#[readonly]\n    visible bool\n    level int")
+        check(1, calls=1, entry=slot("""
+    let x = Slot.create(19)
+    if x.data_alarm.visible { return 0 }
+    return 1"""), modules={PARTS: source})
+    elif case == "extended":
+        # A third entity is appended without changing either previous ID.
+        source = change(reg, HISTORY, HISTORY + " 20=echo")
+        source = 'use y_types.Echo\n' + change(source, ALARM, ALARM + ', "Echo", "echo"')
+        types = files[TYPES] + '\n#[ct_entity("Echo", "Buzzer")]\npub type Extra {}\n'
+        check(721, calls=7, modules={REG: source, TYPES: types}, entry=slot("""
+    var x = Slot.create(Slot.id_for("echo"))
+    x.add()
+    x.update()
+    return x.data_echo.level * 100 + x.class_id() + 1"""))
+    elif case == "reg-recovery":
+        original = check(SAMPLE)
+        check("cte.duplicate", modules={REG: change(reg, "alarm siren", "alarm old")})
+        require(original == check(SAMPLE), "failed registry polluted the next request")
+    elif case == "two-aliases":
+        source = 'use y_types.Pulse as Signal\n' + change(reg, '"Alarm"', '"Signal"')
+        check("cte.duplicate", modules={REG: source})
+    elif case == "sample":
         check(SAMPLE)
     elif case == "order":
         original = check(SAMPLE)
