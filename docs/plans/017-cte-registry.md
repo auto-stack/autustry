@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-017
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: cte-registry
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-016]
 affects: [autustry, auto-lang]
@@ -76,7 +76,7 @@ work 执行 V01 至 V05，review 独立核查，merge 另验实际合入。正�
 - [x] T-03 work · 依赖 T-02。工厂和生命周期生成及 Auto 管理器。V02、V03，AC-02。
 - [x] T-04 work · 依赖 T-02、T-03。新增 examples/cte/registry 与 tests/cte/registry.py，完成 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 完成 SD-01 至 SD-03、报告与路线，V05，AC-04。
-- [ ] T-06 review · 独立终审核对两仓候选、V01 至 V05。
+- [x] T-06 review · 独立终审核对两仓候选、V01 至 V05。
 - [ ] T-07 merge · 待后续合入、归档与交付。
 
 ## 9. 复审记录
@@ -524,6 +524,12 @@ stage: work · outcome: execution_done · next: review。T-01 至 T-05、AC-01 �
 ### 2026-12-29 · stage: work · PLAN-017 r1 · 文档复核
 
 终审指出实测报告中“所有字段为零值”可能将 kind 误读为零。暂停终审提交，仅在 docs/reports/cte-registry.md 澄清载荷字段为零值，kind 初始为活动类型编号或 -1，active 为 false。Autustry 最终候选 e0ba4bf8f531c1b1db6234f095c48abf7fb5b960，相对实测 9429ca8b72bc3c80c14fc6b46c84236c8558b023 仅此一处文档差异。auto-lang 仍为 7e18869d7f76c880dc0a887d02f8265f8ee996ee。复用输入不变的 V01 至 V04。16:59:05 运行 verify.py 0.999070，核对唯一文档差异与 V05，预览树 d95f074a73bb4d21bd5dc33c88344a3beb2ca9a1，63 份 Markdown、574 条链接和 37 个 Python 文件无错误。原批准范围和 AC、SD 不变。outcome: execution_done · next: review。
+
+### 2026-12-29 · stage: review · PLAN-017 r1
+
+review_scope: final · outcome: pass · next: merge。批准 af6cd7e828c27ee1b03578c39841d88d659843d1，执行交接 91a50e48f3c1f77e2226883d7da15df9ea3d4030。独立终审见 plan-017-cte-registry 分支 docs/reviews/017-cte-registry.md，仅复审文档提交 eaa88bf81bb133b26d1b352430a7642d78f7ceae。Autustry 候选 e0ba4bf8f531c1b1db6234f095c48abf7fb5b960。auto-lang 候选 7e18869d7f76c880dc0a887d02f8265f8ee996ee，相对实测 78c320c09e69748ca66ff3473f99ced066502346 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
+
+本轮验证普通 Auto AV 中的稳定编号、注册绑定、类型工厂、生命周期钩子和实际实例调度。保留 013 至 017 开发分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
 
 ## 10. 待澄清事项
 
