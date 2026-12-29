@@ -21,6 +21,7 @@ from tools.msav_inspect import Grid, MSAVError, inspect_map, load_grid
 def checked_grid(path):
     grid = load_grid(path)
     check(isinstance(grid, Grid), True)
+    check(grid.source_sha256, sha256(path.read_bytes()).hexdigest())
     with patch("tools.msav_inspect.array", side_effect=AssertionError("allocated a layer")):
         summary = inspect_map(path)
     check(grid.summary, summary)

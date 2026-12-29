@@ -1,9 +1,10 @@
-"""Inspect stored MSAV v11 references without loading a scene or emitting a grid."""
+"""Inspect MSAV v11 statistics, optionally retaining cells for local analysis."""
 import argparse
 from array import array
 from collections import Counter
 from dataclasses import dataclass
 import json
+from hashlib import sha256
 from pathlib import Path
 import struct
 import zlib
@@ -42,6 +43,7 @@ class Grid:
     block: array
     building: bytearray
     summary: dict
+    source_sha256: str
 
 
 class _Region:
@@ -104,7 +106,7 @@ def _inflate(path):
         raise MSAVError("inflated input exceeds budget")
     if not decoder.eof or decoder.unused_data:
         raise MSAVError("truncated stream or trailing compressed data")
-    return len(packed), memoryview(data)
+    return packed, memoryview(data)
 
 
 def _metadata(src):
@@ -214,7 +216,7 @@ def _histograms(src, names, cells, grid):
 
 
 def _read(path, *, keep_grid):
-    size, data = _inflate(Path(path))
+    packed, data = _inflate(Path(path))
     stream = _Region(data, "file")
     if stream.take(4) != b"MSAV":
         raise MSAVError("invalid MSAV header")
@@ -242,12 +244,12 @@ def _read(path, *, keep_grid):
     if (str(width), str(height)) != (meta["width"], meta["height"]):
         raise MSAVError("map: dimensions disagree with metadata")
     summary = dict(name=meta["name"], version=version, width=width, height=height, cells=cells,
-                   compressed_bytes=size, inflated_bytes=len(data), regions=regions,
+                   compressed_bytes=len(packed), inflated_bytes=len(data), regions=regions,
                    content_count=len(names), patch_count=patches)
     grid = None
     if keep_grid:
         grid = Grid(width, height, meta["name"], tuple(names), array("H"), array("H"),
-                    array("H"), bytearray(cells), summary)
+                    array("H"), bytearray(cells), summary, sha256(packed).hexdigest())
     counts, occupied, centers = _histograms(src, names, cells, grid)
     summary.update(counts=counts, building_cells=occupied, building_centers=centers)
     return grid if keep_grid else summary

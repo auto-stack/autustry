@@ -1,0 +1,32 @@
+pub fn ready(ctx str) Str {
+    return "kv_set|page|map;kv_set|sector|none"
+}
+
+pub fn navigate(ctx str) Str {
+    if ctx.contains("event=ui_action:overview;") {
+        return "ui_show|sheet|true;kv_set|page|overview"
+    }
+    if ctx.contains("event=ui_action:close;") {
+        return "ui_show|sheet|false;kv_set|page|map"
+    }
+    if ctx.contains("event=ui_action:key_esc;") {
+        if ctx.contains(";kv.page=overview;") {
+            return "ui_show|sheet|false;kv_set|page|map"
+        }
+        return "ui_show|details|false;kv_set|sector|none;" + clear_frame()
+    }
+    return ""
+}
+
+fn clear_frame() Str {
+    return "remove_prop|north;remove_prop|east;remove_prop|south;remove_prop|west"
+}
+
+fn select_sector(label str, counts str, edges str) Str {
+    return clear_frame() + edges + ";kv_set|sector|" + label + ";ui_set_text|stats|" + counts + ";ui_show|details|true"
+}
+
+pub fn inspect(ctx str) Str {
+    if ctx.contains(";kv.page=map;") { return lookup(ctx) }
+    return ""
+}
