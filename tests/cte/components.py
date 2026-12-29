@@ -86,6 +86,19 @@ CONTROL = {
     "fallthrough": (change(PLAIN_OTHER, "self.n = 7\n            return", "self.n = 7"), 7),
     "plain-nested": (FREE, 42),
     "plain-loop": ("fn choose() void { loop { return } }\nfn main() int { choose()\nreturn 42 }", 42),
+    "plain-loop-break": ("fn choose(x int) int { loop { if x > 0 { break } else { return 4 } }\n"
+                         "return 8 }\nfn main() int { return choose(1) + choose(0) }", 12),
+    "plain-loop-nested": ("fn choose() void { loop { loop { return } } }\n"
+                          "fn main() int { choose()\nreturn 42 }", 42),
+    "break-bypasses-return": ("fn choose(x int) void { loop { if x > 0 { break }\nreturn } }\n"
+                              "fn main() int { choose(1)\nreturn 42 }", 42),
+    "break-before-arms": ("fn choose(x int) void { loop { if x > 0 { break }\n"
+                          "if x < 0 { return } else { return } } }\n"
+                          "fn main() int { choose(0)\nchoose(1)\nreturn 42 }", 42),
+    "break-inner": ("fn choose() void { loop { loop { break }\nreturn } }\n"
+                    "fn main() int { choose()\nreturn 42 }", 42),
+    "continue-only": ("fn choose(x int) void { loop { if x > 0 { continue }\nreturn } }\n"
+                      "fn main() int { choose(0)\nreturn 42 }", 42),
     "script-return": ("if true { return } else { return }", None),
     "script-fallthrough": ("if true { return }", None),
     "explicit-dead": (change(PLAIN, "        }\n    }", "        }\n        self.n = 12\n    }"), "dead"),
@@ -107,7 +120,8 @@ def control(case, worker, root):
         require(row["outcome"] == "success" and row["diag"] is None
                 and row["value"] == expected, row)
         require(row["channel"] == ("unit" if expected is None else "value"), row)
-        require(row["counters"]["runtime_calls"] == (0 if expected is None else 1), row)
+        calls = 2 if case in {"plain-loop-break", "break-before-arms"} else 1
+        require(row["counters"]["runtime_calls"] == (0 if expected is None else calls), row)
 
 
 CASES = (
