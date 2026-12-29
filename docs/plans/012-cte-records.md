@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-012
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: cte-records
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-011]
 affects: [autustry, auto-lang]
@@ -78,7 +78,7 @@ Autustry 共享主检出单写计划。专属组 D:/autostack/.wt/autustry-012/�
 - [x] T-03 work · 依赖 T-01、T-02，在 examples/cte 与 tests/cte 增加独立正反例并执行 V02、V03。AC-01 至 AC-03。
 - [x] T-04 work · 在候选上执行 V04 回归并记录工具和实际覆盖。AC-03。
 - [x] T-05 work · 同步 SD-01 至 SD-03、路线和实测记录，V05，AC-04。
-- [ ] T-06 review · 独立终审 V01 至 V05、两仓实现和交付范围。
+- [x] T-06 review · 独立终审 V01 至 V05、两仓实现和交付范围。
 - [ ] T-07 merge · 后续获授权再完成合入、报告、归档、清理。
 
 ## 9. 复审记录
@@ -198,6 +198,12 @@ Autustry 共享主检出单写计划。专属组 D:/autostack/.wt/autustry-012/�
 SD-03 在 docs/designs/autustry-game.md 首版对应章节说明代码归属，14458e0、fd58c00 对照 README、路线、两份历史研究、当前报告及样例命令。无 specs.json 写入。用 python -B validate.py 核对候选、批准的语义文本、改动范围、git diff --check 及 git merge-tree --write-tree 后的预览。verifyC.log 计 0.878571。预览 a29c977d37728bd22276a3dea8e4b364ca4b1564 的 42 份 Markdown、405 条相对链接及 30 个 Python 文件均通过。未执行实际合入。AC-01 至 AC-03 的实施证据齐备，AC-04 待独立终审裁定。
 
 stage: work · outcome: execution_done · next: review。T-06、T-07 待执行。
+
+### 2026-12-29 · stage: review · PLAN-012 r1
+
+review_scope: final · outcome: pass · next: merge。批准 3d797d009de04f2ba6b1ab60571432900e9b4cbd，执行交接 1e3ed0934f1d31e2291790bac62057da91abfcce。独立终审见 plan-012-cte-records 分支 docs/reviews/012-cte-records.md，仅复审文档提交 fec4c6dd38d4a931ea32e1ef8ec7ada65e63f0eb。冻结的实现为 Autustry fd58c001f22f3f1d7b36b4e35864f4e82c05996e 与 auto-lang e812b0f32bf853cfad8e2c18517d60a70197bb48。AC-01 至 AC-04 通过。SD-01、SD-02 归 auto-lang，SD-03 及上层路线归 Autustry。保留单文件、有限模板和分阶段验证范围。
+
+正式合入前应核对两仓基线、编译器依赖与固定组覆盖，按真实入口处理新冲突和复测。此轮交付授权限 PLAN-011。PLAN-012 进入 reviewed，T-07 待后续合入、交付和归档。
 
 ## 10. 待澄清事项
 
