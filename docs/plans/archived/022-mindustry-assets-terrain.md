@@ -1,12 +1,13 @@
 ---
 plan_id: PLAN-022
-status: reviewed
+status: archived
+delivered: true
 feature_name: mindustry-assets-terrain
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-020, PLAN-021]
 affects: [autustry]
@@ -83,7 +84,7 @@ Windows x64，Python 3.14 + Pillow，Auto，复用 PLAN-021 预建 dev `age-2d-w
 - [x] T-04 work · 依赖 T-03 · 生成 `Open-Mindustry-Terrain-Viewer.cmd`，更新设计/路线/README 文档，执行 `py_compile`、链接检查、`git diff --check` 及既有检查回归。V04、AC-05。
 - [x] T-05 work · 依赖 T-04 · 工作树提交全部改动，更新共享计划 §9 为 `execution_done`。
 - [x] T-06 review · 依赖 T-05 · 独立审查者核验 `AC-01`–`AC-05` 与 `SD-01`，独立复跑 6+6 用例并目视检查真实贴图截图，提交 `docs/reviews/022-mindustry-assets-terrain.md`，更新共享计划为 `reviewed`。
-- [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
+- [x] T-07 merge · 已按用户授权合入本地 `main`、出具交付报告并归档，未推送远端。
 
 ## 9. 复审记录
 
@@ -112,6 +113,15 @@ review_scope: final · outcome: pass · next: merge。独立审查者 `9b831110-
 - **目视核验**：抽检 `01_all_4096.png`、`02_all_2048.png`、`03_switch_2048_no_bldg.png`、`05_floor_edges.png`、`06_with_shadows.png`、`07_walls_ores.png`、`09_picked_ore.png`、`10_camera_zoomed.png`，原版像素艺术、8 向边缘、2×2 大墙、3×3 喷口、双线性阴影、墙铍矿、静止 Sharded 核心及单行状态栏均清晰无误。`live-loading.json` 报告 `outcome: "ready"`（`4.594s`）。
 - **洁净度与非阻断说明**：`py_compile` 4/4、Markdown 相对链接 160+13 条 0 断裂、`git diff --check` exit `0`、`specs.json` 数量 `0`。非阻断文字微瑕：`docs/designs/autustry-game.md:200` 的 `原原创测试纹理路径` 可在 T-07 收尾时顺手修正。
 - T-06 通过，`status: reviewed`。T-07 留待用户审阅后授权合入与清理；本次未合入、未推送。
+
+### 2026-12-29 · stage: merge · PLAN-022 r1
+
+- **checkpoints**
+  - `prepared`：复核 `status: reviewed`、终审 `outcome: pass`（[独立终审](../../reviews/022-mindustry-assets-terrain.md)）、语义基线 `d4ec2ebc…` 与干净工作树 `plan-022-mindustry-assets`（`3a5fa2a0`）一致。
+  - `landed`：`plan-022-mindustry-assets` 变基至 `main`（`24986611`），`git range-diff` 完全等价（`7eba01e` → `870b0f1`、`3a5fa2a` → `fab21c6`），`git diff --check` 返回 `0`，`git merge --ff-only` 快进 `main` 至 `fab21c6a2acc69ca3014f90c0f7b1408c120e96e`。变基后在 `main` 复跑 `py_compile` 4/4、`test_aatls.py`（`0.772984s`）与 `test_terrain.py --mode mindustry` 全 6 项通过（均 `<= 10.000s`）：`manifest` `0.116845s`、`atlas_4096` `7.097683s`、`atlas_2048` `5.249602s`、`pack_switch` `7.010853s`、`layers` `9.098733s`、`camera` `7.314231s`。
+  - `canonical_verified`：核验 `docs/designs/autustry-game.md`（顺手修正 `原原创` 叠字）、`assets/ATTRIBUTION.md`、`docs/reviews/022-mindustry-assets-terrain.md`、`examples/terrain/README.md`、`README.md`；`specs.json` 数量 `0`。
+  - `archived`：出具[交付报告](../../reports/022-mindustry-assets-terrain.md)，更新 `docs/roadmaps/autustry.md` 状态为已交付，计划 `git mv` 归档至 `docs/plans/archived/022-mindustry-assets-terrain.md`，`status: archived`、`delivered: true`、`current_step: 7`、T-07 完成。未推送远端。
+  - `cleaned`：待下步执行受护工作树/分支/产物清理并补记回执。
 
 ## 10. 待澄清事项
 
