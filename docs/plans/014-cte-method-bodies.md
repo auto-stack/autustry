@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-014
-status: executing
+status: execution_done
 delivered: false
 feature_name: cte-method-bodies
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 3
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-013]
 affects: [autustry, auto-lang]
@@ -76,8 +76,8 @@ work 实施、review 独立复核。以下初始均未执行。隔离并行沿�
 - [x] T-01 work · 调研与验证生成物和旧版入口，V01，AC-01。
 - [x] T-02 work · 依赖 T-01，扩展标注与写入方法，V02，AC-01、AC-03。
 - [x] T-03 work · 依赖 T-01，实现语法树重写、组合与绑定，V03，AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-02、T-03，补 examples/cte、tests/cte 和原生用例并执行 V02 至 V04，AC-01 至 AC-03。
-- [ ] T-05 work · 同步 SD-01 至 SD-03 和路线、报告，V05，AC-04。
+- [x] T-04 work · 依赖 T-02、T-03，补 examples/cte、tests/cte 和原生用例并执行 V02 至 V04，AC-01 至 AC-03。
+- [x] T-05 work · 同步 SD-01 至 SD-03 和路线、报告，V05，AC-04。
 - [ ] T-06 review · 独立终审两仓候选及 V01 至 V05。
 - [ ] T-07 merge · 后续合入、报告、归档、清理。
 
@@ -248,6 +248,35 @@ work 实施、review 独立复核。以下初始均未执行。隔离并行沿�
 | probe-recovery | 0.046213 | 0.196853 | 0.001535 | 0.287895 | main.at source.type-mismatch → 121 |
 | probe-revoked | 0.060853 | 0.242947 | 0.001207 | 0.345880 | 121 → main.at source.cte.meta-capability → 121 |
 | probe-local-query | 0.044404 | 0.086946 | 0.000621 | 0.171606 | 102 |
+
+#### T-04 · V04 固定回归
+
+14:23 cargo build --locked --offline --manifest-path scripts/full-regression-driver/Cargo.toml 0.308995，cargo t --list 0.321550，cargo t ace-source ace-comptime --select-only 0.178470。选择清单只供核对。修改了 ace-source-ast 和 ace-core 的字段与方法展开，使用对应 ace-source 和 ace-comptime 完整固定组，未改 AV，使用独立 worker 验其消费。组驱动为 cargo t 所转发的 scripts/fixed-tests.py。证据目录以 $s 表示。
+
+- python -B scripts/fixed-tests.py ace-source ace-comptime --prepare-only --debug-tools --out "$s/prep2"。外层 808.669945，驱动 808.198。两组 nextest archive 含编译分别为 315.603165 和 198.084742。归档和所需工具均完成。prep2/prepared.json SHA-256 0d5e752f02059f6a17c355fd0aa19626899a36f928eb10f8c26dfdf5fc8cbd95。
+- python -B scripts/fixed-tests.py ace-source ace-comptime --run-prepared "$s/prep2/prepared.json" --out "$s/run2" --timings。外层 28.392374，驱动 27.056。run2/results.json SHA-256 7768b2350c9670dd0bf0974c6eef01164035984dbde8833747d0c881fe7e25f7。准备与执行源码状态一致，debug_tools、gate_passed 均为真。fixednote.py 首次汇总时误将 discovery_complete 作为执行条件。查固定驱动第 1389 行，该位仅在 discover-only 模式设置。已按执行模式核对两组发现与执行退出码均为零、明确的通过事件和总门禁。nextest 原始摘要分别显示 1 和 19 skipped，与下面列出的显式忽略项口径有重叠，不重复计算。gates.py 用时 0.079711，核验 1622 个成功事件、子项、无错误与选中未运行 0。已有忽略或筛除未计入成功。没有单独计时的组准备和清理开销含在相应总时间。
+- ace-source 通过 1480/1480。发现 0.639072，执行 10.361367，组计 11.035736。原有排除 link::tests::run_exe_60s_deadline_bounds_descendant_pipe_hold。
+- ace-comptime 通过 142/142。发现 2.073292，执行 13.896222，组计 15.980281。原有排除 cte_resources_tests::resources_revision_cost_probe、cte_resources_tests::resources_short_cost_probe。
+
+14:28:46 另执行 python -B native.py native2，在首组归档内核验 ace-core lib 可执行文件 SHA-256 091acc3b90619f1e5a05d9db39e627e8006f3f528333546419bcff3f3403e20e。对 source::record_expansion::setters::tests 与 source::record_expansion::bodies::tests 逐项 --exact --nocapture。列名 0.186549，含解包核对、列名及七次调用 0.805691。已包含在固定组通过数中，下表不重复计数。另于 14:32 复核同版生成目录中 Unitc、UnitEntity、EntityMapping、Call、Tex、Icon、Sounds、Musics、ContentRegions 的实际类型声明，0.286521。
+
+| 原生用例 | 外层秒 | 结果 |
+| --- | ---: | --- |
+| a_late_invalid_source_or_collision_cannot_publish_partial_writes | 0.067735 | 通过 |
+| combines_writes_in_request_order_and_rebinds_a_second_projection | 0.068620 | 通过 |
+| node_budget_is_shared_across_selected_methods | 0.053408 | 通过 |
+| rewrites_instance_reads_and_keeps_only_the_chosen_method | 0.055147 | 通过 |
+| conflicts_preserve_existing_getters_without_partial_setters | 0.056689 | 通过 |
+| no_writable_fields_still_requires_a_valid_setter_template | 0.052424 | 通过 |
+| setters_preserve_indices_types_and_write_the_projected_field | 0.054431 | 通过 |
+
+#### T-05 · V05 · AC-04
+
+SD-01 与 SD-02 见 auto-lang a41cf190a141a639324da0cf27a8a25a399881af。这是相对于实测版本 08c8f7b79f258792f6d31b9e24cb08f738aa5fc4 的单一规范文件提交，git diff --name-only 已核验。预建与执行全程锁定上述实测版本。SD-03、路线、README、代码与实测报告见 Autustry 51442e896a79c757227a7c9930a6db35d54a0630。没有更改 013、AGE、WindRest、共享 rust/ 或 specs.json，未运行图形回归及周期性全仓批次。
+
+verify.py 核对分支、批准快照与方案正文、实际变动、git diff --check、语言依赖和两仓未落地合并预览。当前应用预览 0a77091e8314e6ba800220dc9f7d0e8ad23af45f。核验耗时 1.189802，候选 50 份 Markdown、474 条相对链接和 32 个 Python 文件。应用预览还包含本计划，共 51 份 Markdown、475 条相对链接和 32 个 Python 文件。两仓 013 分支保留，实际交付时须先处理 013 再重验 014。
+
+stage: work · outcome: execution_done · next: review。T-01 至 T-05 及 AC-01 至 AC-03 的实施验证完成，AC-04 交独立终审。
 
 ## 10. 待澄清事项
 
