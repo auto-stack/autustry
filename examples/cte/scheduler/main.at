@@ -1,0 +1,21 @@
+use world.World
+use a_registry.Slot
+
+fn main() int {
+    var w = World.empty(5)
+    w.spawn(Slot.id_for("meter"), 3)
+    w.spawn(Slot.id_for("siren"), 2)
+    w.begin(3, 2)
+    w.advance(1)
+    w.despawn(1)
+    w.despawn(3)
+    w.advance(2)
+    if w.order != 7120 { return 0 }
+    if w.visits != 5 { return 0 }
+    if w.slots[2].data_pulse.ticks != 1 { return 0 }
+    if w.slots[0].data_pulse.stops != 1 { return 0 }
+    w.tick(2, 1)
+    w.spawn(19, 2)
+    w.despawn(1)
+    return w.live.len() * 10000 + w.reused * 1000 + w.slots[3].data_alarm.level * 10 + w.slots[0].data_alarm.level
+}

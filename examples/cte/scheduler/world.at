@@ -206,4 +206,72 @@ pub type World {
     mut fn clear() void {
         self.retireEvery(1)
     }
+
+    // mask 1 = Pulse, 2 = Alarm, 3 = both. Invalid starts have no effect.
+    mut fn begin(selection int, width int) void {
+        if self.phase != 0 { return }
+        if selection < 1 { return }
+        if selection > 3 { return }
+        if width < 1 { return }
+        if width > 65536 { return }
+        self.updatePooling()
+        self.mask = selection
+        self.width = width
+        self.visits = 0
+        self.batches = 0
+        self.largest = 0
+        self.order = 7
+        self.cursor = 0
+        self.phase = 1
+        if selection == 2 { self.phase = 2 }
+    }
+
+    // Resume at the current dense position. No tail swaps during traversal.
+    // Each phase takes one local list reference for all batches in this call.
+    mut fn advance(quota int) void {
+        if quota < 1 { return }
+        if self.phase == 0 { return }
+        let slots = self.slots
+        var remaining = quota
+        while self.phase > 0 {
+            var group = self.pulses
+            if self.phase == 2 { group = self.alarms }
+            let size = group.len()
+            while self.cursor < size {
+                if remaining == 0 { return }
+                if self.cursor == 0 {
+                    self.order = self.order * 10 + self.phase
+                }
+                var i = self.cursor
+                var stop = i + self.width
+                if stop > size { stop = size }
+                if stop - i > self.largest { self.largest = stop - i }
+                while i < stop {
+                    let pos = group[i]
+                    var item = slots[pos]
+                    item.update()
+                    slots[pos] = item
+                    i = i + 1
+                }
+                self.visits = self.visits + stop - self.cursor
+                self.batches = self.batches + 1
+                self.cursor = stop
+                remaining = remaining - 1
+            }
+            self.cursor = 0
+            if self.phase == 1 {
+                if self.mask == 3 { self.phase = 2 } else { self.phase = 0 }
+            } else {
+                self.phase = 0
+            }
+        }
+        self.commit()
+        self.order = self.order * 10
+    }
+
+    mut fn tick(selection int, width int) void {
+        if self.phase != 0 { return }
+        self.begin(selection, width)
+        self.advance(65536)
+    }
 }
