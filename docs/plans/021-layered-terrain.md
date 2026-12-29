@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-021
-status: executing
+status: execution_done
 feature_name: layered-terrain
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 0
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-019, PLAN-020]
 affects: [autustry, auto-ui]
@@ -80,17 +80,55 @@ Windows x64，Python 3.14 + Pillow，JDK 17（仅用于独立 `TerrainOracle.jav
 实现工作树：`D:/autostack/.wt/autustry-021/autustry`（分支 `plan-021-layered-terrain`）、`D:/autostack/.wt/autustry-021/auto-ui`（分支 `plan-021-age-terrain`）、`D:/autostack/.wt/autustry-021/auto-lang`（分离只读 `7e18869d7f76c880dc0a887d02f8265f8ee996ee`）。
 证据与隔离构建根：`D:/autostack/plan-artifacts/plan-021/autustry-terrain/`。
 
-- [ ] T-01 work · 依赖无 · Java/Arc 分层地形走读、`tests/inspection/TerrainOracle.java` 与 `docs/reports/java-terrain-rendering.md`。V01、AC-02。
-- [ ] T-02 work · 依赖无 · AGE 2D 最小扩展（`png.rs`、`assets/mod.rs`、`tileset.rs`、`tilemap_v2.rs`、`sprite.rs`、`window2d/`）及原生测试 `plan021_atlas_4096.rs` / `window2d::tests`。V02、AC-01、AC-03。
-- [ ] T-03 work · 依赖 T-01 · `examples/terrain/`（`rules.py`、`textures.py`、`terrain.at`、`build.py`、`README.md`）。V01、V03、AC-02、AC-03、AC-04。
-- [ ] T-04 work · 依赖 T-02、T-03 · `tests/inspection/test_terrain.py`、实窗截图与 `Open-Terrain-Viewer.cmd`。V03、V04、AC-02、AC-03、AC-04。
-- [ ] T-05 work · 依赖 T-02、T-04 · 既有回归与 WindRest Haven 隔离兼容性回归、文档更新（设计/路线/README）与两仓工作树提交。V05、V06、AC-05。
+- [x] T-01 work · 依赖无 · Java/Arc 分层地形走读、`tests/inspection/TerrainOracle.java` 与 `docs/reports/java-terrain-rendering.md`。V01、AC-02。
+- [x] T-02 work · 依赖无 · AGE 2D 最小扩展（`png.rs`、`assets/mod.rs`、`tileset.rs`、`tilemap_v2.rs`、`sprite.rs`、`window2d/`）及原生测试 `plan021_atlas_4096.rs` / `window2d::tests`。V02、AC-01、AC-03。
+- [x] T-03 work · 依赖 T-01 · `examples/terrain/`（`rules.py`、`textures.py`、`terrain.at`、`build.py`、`README.md`）。V01、V03、AC-02、AC-03、AC-04。
+- [x] T-04 work · 依赖 T-02、T-03 · `tests/inspection/test_terrain.py`、实窗截图与 `Open-Terrain-Viewer.cmd`。V03、V04、AC-02、AC-03、AC-04。
+- [x] T-05 work · 依赖 T-02、T-04 · 既有回归与 WindRest Haven 隔离兼容性回归、文档更新（设计/路线/README）与两仓工作树提交。V05、V06、AC-05。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01 至 AC-05、SD-01 至 SD-03，出具 `docs/reviews/021-layered-terrain.md`。
 - [ ] T-07 merge · 留待后续授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
 
-2026-12-29 · stage: new · PLAN-021 r1 · outcome: pass · next: work。用户授权从最新主线制定并执行 PLAN-021，允许扩展 AGE 通用能力，保留所有并行修改，修改 AGE 后完整执行 WindRest Haven 兼容性回归。语义基线为本计划首次提交 §1 至 §8。
+2026-12-29 · stage: new · PLAN-021 r1 · outcome: pass · next: work。用户授权从最新主线制定并执行 PLAN-021，允许扩展 AGE 通用能力，保留所有并行修改，修改 AGE 后完整执行 WindRest Haven 兼容性回归。语义基线为本计划首次提交 `ec8e7354517e68536df423d62c7d1b5026a94cb1` §1 至 §8。
+
+### 2026-12-29 · stage: work · PLAN-021 r1
+
+- **工作树与提交**
+  - Autustry：`D:/autostack/.wt/autustry-021/autustry`，分支 `plan-021-layered-terrain`，基线 `57b981a6d764ff0d183434285bea0c4833467076` → 提交 `899be7500f55e1297eee0e0f4d5bc44678cac05e`（13 文件，+1521/-1）。
+  - auto-ui：`D:/autostack/.wt/autustry-021/auto-ui`，分支 `plan-021-age-terrain`，基线 `origin/master` `96fa0d27b24f7e8576779241d3edcab74831af14` → 提交 `4590185b4bc967b2d61d457e6b826530d90b2a54`（11 文件，+375/-20）。
+  - auto-lang（只读分离依赖）：`D:/autostack/.wt/autustry-021/auto-lang` @ `7e18869d7f76c880dc0a887d02f8265f8ee996ee`。
+  - 主检出 `auto-lang`（9 项并行改动）、`auto-ui`（626 项并行改动）与 `age-examples` 均未触碰；未关闭既有 019/020 演示窗口。
+- **构建产物（隔离 `CARGO_TARGET_DIR=D:/autostack/plan-artifacts/plan-021/autustry-terrain/target`，dev/debug 增量）**
+  - `age-2d-window.exe` SHA-256：`49BDD896281EEB726B31D1EE032B920DD31FC90B8A6050F50B723ABAE91E210F`
+  - `age-2d-studio.exe` SHA-256：`F1E63799D42DAF16ECAC2685A327838E07D0A0D1DE693B7BEEF077FC0DB02396`
+  - 基线复跑（PLAN-020 dev 播放器 `3AC9A23D…`）：`test_grid` 1.637s、`test_aatls` 0.677s、`test_atlas manifest` 0.141s、`test_atlas main` 5.093s，均通过。
+- **V01 · Java/Arc 确定性对照**
+  - `TerrainOracle.java`（JDK 17 + `arc-core 2f367c89`）：792 格 SHA-256 `887f282b63a782e21b22f6e995d621a1f3ff7ebf18cdfa150a4fc0e8b1e842eb`。
+  - `examples/terrain/rules.py` `ArcRand` 逐格一致：`MATCH: True`。
+  - 统计：792 格、792 地面变体、275 边缘放置（`edge_0`: 0, `edge_1`: 14, `edge_2`: 261）、1 个 3×3 喷口中心 `(289,116)`、81 阴影格、65 岩墙格（21 格属 2×2 大墙）、6 墙铍矿格、1 个 4×4 核心建筑（12 个有序 `TileLayerV2` 子层，含拆分的 `bldg_thruster1` / `bldg_thruster2`）。
+- **V02 · AGE 2D 原生测试（预建二进制，无隐式编译）**
+  - `plan196_tilemap_v2`：4/4 通过，0.77s（外层 0.963s）。默认 2048 拒绝 4096 保持不变。
+  - `plan021_atlas_4096`（新增 2 项）：2/2 通过，1.92s（外层 2.114s），真实 GPU 4096×4096 上传、原点 `[0,0,128,128]` / 远角 `[3968,3968,128,128]` 采样、透明边沿零红渗色。
+  - `window2d::tests::set_layer_visible_toggles_named_and_indexed_layers_and_reports_gpu_limit`（新增 1 项）：通过，0.32s（外层 0.728s）。
+  - `window2d::` + `studio2d::` 全组：134/134 通过，31.53s（外层 31.640s）。
+- **V03 / V04 · `test_terrain.py` 与实窗截图（无并发构建，每项 <= 10.000s）**
+  - `manifest`：0.097s 通过（`prep` 0.076 / `checks` 0.022 / `cleanup` 0.000），与原版图集 SHA-256 零重叠。
+  - `atlas_4096`：4.914s 通过（`gpu_max_texture_dimension_2d: 32768`，注入 `--limit: 4096`）。
+  - `atlas_2048`：4.359s 通过（`gpu_max_texture_dimension_2d: 32768`，注入 `--limit: 2048`）。
+  - `pack_switch`：6.765s 通过（`kept_layer_state_across_warp: true`）。
+  - `layers`：8.560s 通过（`layer_checks: 7`）。
+  - `camera`：7.110s 通过（点选 `(290, 105)` 更新 `File (290, 105)   AGE (290, 406) / floor=yellow-stone1 / ore-wall-beryllium1`，指针锚定缩放、中键平移、复位 `[259.5, 394.15625, 35.0, 19.6875]`）。
+  - 实窗 `--window --staged-loading`：`outcome: "ready"`，`[1440, 900]`，原 HWND 复用，`WM_CLOSE` 正常退出，4.214s（`live-loading.json`）。
+  - 截图目录：`D:/autostack/plan-artifacts/plan-021/autustry-terrain/screenshots/`（`01_all_4096.png`..`11_camera_panned.png`）；一键入口：`D:/autostack/plan-artifacts/plan-021/autustry-terrain/Open-Terrain-Viewer.cmd`。
+- **V05 · 既有回归与 WindRest Haven 隔离兼容性回归**
+  - 既有 Autustry 回归（`run_regress.py`，58s）：**27/27 通过**（`boot:check*` 4/4、`staged:*` 6/6、`client:build` + `world:*` 6/6、`survey:*` 4/4、`atlas:*` 7/7）。
+  - 冻结 7 区 WindRest Haven 样本（`plan-008/autustry-menu/seven`）：`staged.py --external-project` 新 3.931s / 基线 4.019s 均通过；`wind-desktop` 新 3.844s 通过；**37 动作 7 区无窗回放 6/6 帧 SHA-256 逐字节一致**（新 7.601s / 基线 7.538s，`state diffs: {}`）。
+  - 在研 `age-examples/games/windrest-haven` 隔离副本（`windrest-iso/`）：14 个带 `--runtime` 的验证脚本与 `staged.py --external-project` 在新播放器与基线播放器（`3AC9A23D…`）上均报完全相同的未知字段 schema 拒绝（`equipment_catalog`, `loot_tables`, `affix_pool` 等，因在研项目依赖主检出未提交扩展）；`verify_meadow_defense.py` 双方均缺 `--out`（rc=2）；3 个无 `--runtime` 标志跳过。**未发现本轮 AGE 改动引入的新回归。**
+- **V06 · 语法/链接检查**：`py_compile` 通过，`git diff --check` 通过，195 条 Markdown 相对链接 0 断裂。
+- **过程修正留档**：修复 Auto 跨行 `+` 语法、将 792 分支 `lookup_cell` 拆分为 22 个按行函数避免 16 MiB MIR 所有权预算溢出、修复 `kv.coord` 含 `,404;` 与行分发子串碰撞、拆分 `bldg_thruster1/2` 消除同格覆盖、将 `player.atlas` 改为透明 `blank.png`、调整阴影探针至 `(278.95, 405.95)` 并优化左侧竖栏与底部状态栏间距。首轮并发编译时的 3 项超时及所有初跑诊断记录保留于会话日志。
+
+stage: work · outcome: execution_done · next: review。T-01 至 T-05 完成。保留 T-06 独立终审与 T-07 后续授权合入。
 
 ## 10. 待澄清事项
 
