@@ -4,6 +4,8 @@
 
 [启动与操作](tests/client/README.md) · [菜单模块走读](docs/reports/java-menu-lifecycle.md) · [普通地图、战役和编辑器](docs/reports/java-world-lifecycle.md)
 
+**[在 AGE 打开本机 The Onset](examples/survey/README.md)** · 读取 MSAV 文件位置，浏览全图和分区，核对矿物与建筑。独立入口，不启动战役。
+
 [The Onset 原版启动观察](docs/reports/onset-lifecycle.md) · [MSAV v11 读取](docs/reports/msav-v11.md) · [原图和运行时绑定](docs/reports/java-sprite-binding.md) · [运行独立数据检查器](examples/inspection/README.md)
 
 [Java 注解处理与生成物核对](docs/reports/java-compile-time.md) · [Auto 字段查询](docs/reports/cte-evidence.md) · [字段枚举与多轮生成](docs/reports/cte-records.md) · [方法体与跨文件生成](docs/reports/cte-methods.md) · [Java 源码与图集产物](docs/reports/java-outputs.md) · [既有方法重写、组合与写入](docs/reports/cte-bodies.md) · [EntityProcess 方法选择](docs/reports/java-component-order.md) · [跨组件方法与提前返回](docs/reports/cte-components.md) · [实体生成流程](docs/reports/cte-entities.md) · [实体登记与调度](docs/reports/cte-registry.md) · [实体分组与批量调度](docs/reports/entity-scheduler.md) · [运行 Java 与 Auto 自有对照](examples/cte/README.md)
