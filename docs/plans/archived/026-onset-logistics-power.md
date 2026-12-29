@@ -153,6 +153,11 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - **报告与路线图**：发布 [交付报告](../../reports/026-onset-logistics-power.md)，更新 [路线图](../../roadmaps/autustry.md)，移入归档 `docs/plans/archived/026-onset-logistics-power.md`。
 - **待闭环**：执行受护工作树/分支移除与 `policy.json` 保留登记。
 
+2026-12-30 · stage: merge (cleaned) · PLAN-026 r1 · outcome: pass · next: Stage E (PLAN-027)。
+- **受护清理**：`wt-guard.ps1` 返回 `clean`；已移除工作树 `D:/autostack/.wt/autustry-026/autustry`、本地分支 `plan-026-onset-logistics-power`（`ec61024`）与空组目录 `D:/autostack/.wt/autustry-026`。
+- **产物登记**：`D:/autostack/plan-artifacts/plan-026/autustry-logistics-power/` 登记为 `archived (held)`（`40` 文件 / `40001626` 字节 / `38.149 MiB`，含 `projects/{main,compact}`、`screenshots/01_power_grid.png`..`05_logistics_2048.png` 与 `Open-Onset-Logistics.cmd`），写入 `D:/autostack/plan-artifacts/.retention/policy.json`。
+- **交付与归档提交**：落地 `ec6102451749c99cfddd837ab6ebd25c2e182cb5`，归档 `cc2e479c262ca97ed2e6a1ce2c3527eb720f0dfe`（未推送远端）。
+
 ## 10. 待澄清事项
 
 无阻断。若新增 Stage D 逻辑导致 `onset_play.at` 启动超过 `4.5s` 或任一用例超过 `10.000s`，则立即暂停优化或回到规划阶段决策。
