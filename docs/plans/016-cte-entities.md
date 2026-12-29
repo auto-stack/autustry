@@ -7,7 +7,7 @@ author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 0
+current_step: 1
 total_steps: 7
 depends_on: [PLAN-015]
 affects: [autustry, auto-lang]
@@ -71,7 +71,7 @@ Windows x64，Auto、Rust、Python、dev AV worker。Java 只读分析。此处�
 
 单写共享计划。D:/autostack/.wt/autustry-016/ 下 autustry 分支 plan-016-cte-entities 与 auto-lang 分支 autustry-016-cte，从各自 015 审查后提交派生。证据 D:/autostack/plan-artifacts/plan-016/autustry-cte/。
 
-- [ ] T-01 work · 对照处理器和 015 旧入口。V01，AC-01。
+- [x] T-01 work · 对照处理器和 015 旧入口。V01，AC-01。
 - [ ] T-02 work · 依赖 T-01。标注、实际身份、自动发现和字段归属。V02，AC-01、AC-03。
 - [ ] T-03 work · 依赖 T-02。多方法、访问器与跨轮生成。V02、V03，AC-02、AC-03。
 - [ ] T-04 work · 依赖 T-02、T-03。实施 examples/cte/entities 和 tests/cte/entities.py，执行 V02 至 V04，AC-01 至 AC-03。
@@ -82,6 +82,33 @@ Windows x64，Auto、Rust、Python、dev AV worker。Java 只读分析。此处�
 ## 9. 复审记录
 
 2026-12-29 · stage: new · PLAN-016 r1 · outcome: pass · next: work。批准快照为本计划首次提交 §1 至 §8。
+
+### 2026-12-29 · stage: work · PLAN-016 r1
+
+批准 1160299d4cb9ebbdf91fc17bbe37f71b372cc56a。按 §4、§8 操作。D 盘专树从两仓 015 终审提交建立。D:/autostack/plan-artifacts/plan-016/autustry-cte/ 为本组证据目录，以下称 $s。用户允许隔离并行。构建、统一预建与执行前在 occ-*.json 保留进程、父进程、创建时间和命令。存在其他 Python、Cargo 等进程，未操作其他任务，无额外排队。下列日期 2026-12-29，时区 +08:00，单位为秒。
+
+#### T-01 · V01 · AC-01
+
+- 本地只读核对 E:/github/Mindustry 40da0047a1，python -B java.py 逐一确认实体处理器及注解的 13 个源码片段、关键字与行号，本地文件与固定提交相符，0.429726，含启动 0.527403。docs/reports/java-entity-generation.md SHA-256 efac468aaeda80b65c156c08bbd109ef883ecccde6072015880d4a6f8f036335。未重新编译 Java。
+- 15:56 baseline.py 复用 015 实测 3a31396040 的 worker，核对至 d2edf85323 只增规范。SHA-256 3f81e07c1386934bc9021e900eb800a9bb30e558240a13283bfc5b4826e47b99。原合并入口 1812、一次运行调用，0.140784。新实体、新组件标注各在相应模块报 source.attribute-unknown，零运行调用，0.090211、0.097102。含启动共 0.448401。
+
+#### T-02 至 T-04 · 早期验证
+
+- 81049176cb 标注与参数，9dc0ae15b2 图、归属和方法，0486e5ffdf 声明与轮次，bf9ace5e3a 新增原生检查。Windows x64、CPython 3.14.2、rustc 与 cargo 1.98.0。cargo build --locked --offline -p ace-av --bin av-worker -j 6。15:58 dev0 42.770491，16:01 dev3 0.375769。独立工作树预建，Cargo.lock SHA-256 95D3482696657D4B1765097B9ACDE232ACB82606BAC400C739F704A893D90CF1，两次 worker 相同 23ba3a8a4aa5ac8fd296b0eca22c06906c7d0820a904f5a6f8ea642ac9c8f55a。
+- 初步 walk.py 0.814532。七文件样例 211812、最小投影 5，循环、双重拥有和缺少所有者均在绑定期拒绝，五例 0.294854、0.132711、0.096219、0.098106、0.098109。e303ba5 的样例，0db82bb 的验收脚本。AV1 56/56，外层逐项合计 11.948055，最长 0.578733。all1 282/282，外层逐项合计 63.283276，最长 0.891258。spec_check.py 直接运行拟提交规范中的三个文件，返回 71，运行时调用两次，内部 0.224631，外层 0.291258。
+- 16:01 预建 cargo build --locked --offline --manifest-path scripts/full-regression-driver/Cargo.toml 0.323648，cargo t --list 0.240823，cargo t ace-source ace-comptime --select-only 0.130067。首次 prep3 的第一组打包后，于 16:04:35 运行 native3.py native3，核对实际归档和可执行文件，共 0.933363。六项中两项通过，四项共用的输入在文本解析阶段失败。保留逐项首测秒数如下。
+
+| 原生用例 | 首测 | 耗时 |
+| --- | --- | ---: |
+| cycle_through_an_implicit_base_is_diagnosed_at_the_entity | 失败 | 0.070488 |
+| entity_and_following_projections_share_one_round_limit | 失败 | 0.074211 |
+| implicit_base_and_diamond_publish_one_slot_per_owner_and_all_method_origins | 失败 | 0.070880 |
+| ownership_fails_before_emitting_accessors_or_partial_methods | 失败 | 0.071941 |
+| same_simple_name_in_two_modules_keeps_distinct_identities_and_stable_indices | 通过 | 0.134979 |
+| support_vertices_count_toward_the_reachable_limit | 通过 | 0.138738 |
+
+- parts.py 对照 0.947126。将共享输入字段 shared 改名 link 后可直接运行。原输入、改名、改类型名、改其他字段名、借用不兼容、隐式基础环分别 0.110064、0.149672、0.169235、0.184872、0.135777、0.135634。后两项恢复到预期的 source.cte.ownership 与 source.cte.cycle。
+- parts2.py 0.1 至 0.3 秒级逐项核对，外层 1.735464。七次后续投影成功，第八次在 next7 的 ct_from 报预算。双重拥有和写只读分别报重复和方法错误。Iter 可作显式根别名。普通字段类型引用中将 Iter 作别名时，手写与标注记录均拒绝，使用 ValueType 时两者均正常。九项依次 0.249822、0.187792、0.137037、0.158381、0.209030、0.155905、0.150424、0.196445、0.204967。该边界沿用普通类型注解规则。
 
 ## 10. 待澄清事项
 
