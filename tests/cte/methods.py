@@ -89,9 +89,45 @@ fn main() int {
     return p.x
 }
 """
+CYCLE = {
+    "a_rule.at": """use b_rule.BRow as Input
+#[ct_from("Input", "ARow", "a_{field}")]
+pub type Rule {}
+""",
+    "b_rule.at": """use a_rule.ARow as Input
+#[ct_from("Input", "BRow", "b_{field}")]
+pub type Rule {}
+""",
+}
+CYCLE_MAIN = "use a_rule.ARow\nfn main() int { return 1 }"
+PAIR = '"{type}R", "{field}"'
+EIGHT = '#[ct_fields(' + ', '.join([PAIR] * 8) + ')]\npub type Level { n int }\n'
+READONLY = """use a_wire.InputWire as Packet
+fn main() int {
+    var p = Packet { w_c0_low: 2, w_c1_high: 5 }
+    p.w_c0_low = 9
+    return p.w_c0_low
+}
+"""
+# A mutation, the diagnostic code suffix, and its precise attribute or import.
+WIRE_ERRORS = {
+    "missing": ("ReadingRow", "Gone", "module-symbol", "Gone"),
+    "nonempty": ("Rule {}", "Rule { key int }", "cte.record", "ct_from"),
+    "duplicate": ("Rule {}", "Rule {}\npub type InputWire { key int }", "cte.duplicate", "ct_from"),
+    "same-method": ("read_{field}", "one", "cte.duplicate", "ct_getters"),
+    "field-method": ("read_{field}", "{field}", "cte.duplicate", "ct_getters"),
+    "keyword": ("read_{field}", "i64", "cte.name", "ct_getters"),
+    "bad-field": ("w_{field}", "{unknown}", "cte.name", "ct_from"),
+    "rule-type": ('"w_{field}"', "5", "attribute-argument", "ct_from"),
+    "getter-arity": ('"read_{field}"', '"ok", "bad"', "attribute-argument", "ct_getters"),
+    "two-rules": ("#[ct_from", '#[ct_fields("Alt","x_{field}")]\n#[ct_from',
+                  "cte.duplicate", "ct_from"),
+}
 CASES = (
     "sample", "single", "values", "rename", "nested", "three", "changed",
-    "meta-only", "plain",
+    "meta-only", "plain", "alias", "private", "private-output", "revoked",
+    "no-meta", "cycle", "ninth", "readonly", "unknown", "wrong-type", "orphan",
+    "standalone", "no-getters", "recovery", *WIRE_ERRORS,
 )
 
 
@@ -127,7 +163,69 @@ def exercise(case, worker, root):
             require(row["source_hash"] == project_hash(main, files), row)
         return row["source_hash"]
 
-    if case == "sample":
+    def reject(main, files, code, token, *, path="main.at", caps=ALL):
+        row = send(worker, root / "store", main, caps, files=files)
+        require(row["outcome"] == "diag" and row["value"] is None, row)
+        counts = row["counters"]
+        require(all(counts[k] == 0 for k in ("ct_execute", "ct_hits", "runtime_calls")), row)
+        d = row["diag"]
+        require((d["stage"], d["code"], d["path"]) == ("bind", "source." + code, path), d)
+        data = (main if path == "main.at" else files[path]).encode()
+        a, b = d["span"]["start"], d["span"]["end"]
+        require(0 <= a < b <= len(data) and token.encode() in data[a:b], d)
+
+    def with_wire(text):
+        return {**modules, "a_wire.at": text}
+
+    def with_source(text):
+        return {**modules, "z_measure.at": text}
+
+    if case in WIRE_ERRORS:
+        old, new, code, token = WIRE_ERRORS[case]
+        reject(source, with_wire(change(wire, old, new)), code, token, path="a_wire.at")
+    elif case == "alias":
+        run(change(source, "InputWire", "IterWire"), with_wire(wire.replace("Input", "Iter")),
+            227, calls=4)
+    elif case == "private":
+        reject(source, with_source(change(measure, "pub type", "type")),
+               "module-private", "ReadingRow", path="a_wire.at")
+    elif case == "private-output":
+        reject(source, with_wire(change(wire, "pub type", "type")), "module-private", "InputWire")
+    elif case == "revoked":
+        run(source, modules, 227, calls=4)
+        reject(source, modules, "cte.meta-capability", "ct_from", path="a_wire.at", caps=ALL[:2])
+        run(source, modules, 227, calls=4)
+    elif case == "no-meta":
+        reject(SINGLE, None, "cte.meta-capability", "ct_fields", caps=(AV,))
+    elif case == "cycle":
+        reject(CYCLE_MAIN, CYCLE, "cte.cycle", "ct_from", path="a_rule.at")
+    elif case == "ninth":
+        last = change(wire, "ReadingRow", "LevelRRRRRRRR")
+        reject(WIDTH, {"z_measure.at": EIGHT, "a_wire.at": last},
+               "cte.budget", "ct_from", path="a_wire.at")
+    elif case == "readonly":
+        using = change(measure, "    low int", "    #[readonly]\n    low int")
+        reject(READONLY, with_source(using), "immutable-field", "w_c0_low")
+    elif case == "unknown":
+        reject(change(source, "read_w_c0_low", "read_x"), modules, "undefined", "read_x")
+    elif case == "wrong-type":
+        reject(change(source, "w_c0_low: row.get_c0_low()", "w_c0_low: true"),
+               modules, "type-mismatch", "true")
+    elif case == "orphan":
+        reject(change(SINGLE, '#[ct_fields("{type}Row", "{field}")]', ""), None,
+               "cte.record", "ct_getters")
+    elif case == "standalone":
+        reject(change(SINGLE, 'ct_fields("{type}Row",', 'ct_from("Pair", "{type}Row",'),
+               None, "attribute-position", "ct_from")
+    elif case == "no-getters":
+        body = change(measure, '#[ct_getters("get_{field}")]', "")
+        reject(source, with_source(body), "undefined", "get_c0_low")
+    elif case == "recovery":
+        bad = change(wire, '"Input",', '"Other",')
+        reject("fn main() int { return 0 }", with_wire(bad), "cte.record", "ct_from",
+               path="a_wire.at")
+        run(source, modules, 227, calls=4)
+    elif case == "sample":
         run(source, modules, 227, calls=4)
     elif case == "single":
         run(SINGLE, None, 1482, calls=4, caps=(AV, META))
