@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-027
-status: execution_done
+status: executing
 feature_name: onset-combat-victory
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 2
 total_steps: 7
 depends_on: [PLAN-026]
 affects: [autustry]
@@ -91,9 +91,9 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 产物根：`D:/autostack/plan-artifacts/plan-027/autustry-combat-victory/`。
 
 - [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（43 区域 AATLS 绑定、顶部 `combat_bar`、`victory_bar`、`stage="E"`）。V01、AC-01。
-- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`tank-fabricator`、`stell` 坦克、RTS 指挥、`breach` 炮塔、弹丸伤害、Malis 核心/守卫与胜利横幅、切包恢复）并构建 `main`/`compact` 项目。AC-02。
-- [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_combat.py` 6/6、生成并高清目视核验 6 张截图、生成 `Open-Onset-FullGame.cmd`。V02、V03、AC-02、AC-03。
-- [x] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
+- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`tank-fabricator`、`stell` 坦克、RTS 指挥、`breach` 炮塔、弹丸伤害、Malis 核心/守卫与胜利横幅、切包恢复）并构建 `main`/`compact` 项目。AC-02。
+- [ ] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_combat.py` 6/6、生成并高清目视核验 6 张截图、生成 `Open-Onset-FullGame.cmd`。V02、V03、AC-02、AC-03。
+- [ ] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/027-onset-combat-victory.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
@@ -118,6 +118,12 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
   - Stage B `test_onset_play.py`：**6/6 PASS**（outer `0.1260s`–`8.1162s <= 10.000s`）
 - **产物与卫生**：`D:/autostack/plan-artifacts/plan-027/autustry-combat-victory/` 已提供 `Open-Onset-FullGame.cmd` 与全部 6 张高清目视核验截图（`01_fabricate_stell.png`..`06_combat_2048.png`，`02:48:25`–`02:49:09` 均晚于 `projects/{main,compact}` `02:48:11`/`02:48:14`，零 HUD 重叠）；`py_compile` 5/5 rc=0、Markdown 相对链接 `856/856`（0 失效）、`git diff --check` rc=0、`specs.json == 0`。
 - **待闭环门禁**：`T-06` 独立终审（`auto-plan-review`），`T-07` 合入、归档与清理。
+
+2026-12-30 · stage: review · PLAN-027 r1 · outcome: needs_fix · next: work（定向修复 `F-01` 启动编译耗时）。
+- **审阅基线**：`reviewed_commit: 26500b561ad91117e7a6c9bc02816d4b27c5bb0f`；Round 1 独立终审报告提交 `c6d027f59cca5442b06b77c790f069c2e1a337ad`（`docs/reviews/027-onset-combat-victory.md`）。
+- **已通过项**：`AC-01` PASS、`AC-02` PASS（6/6，但 `destroy_malis_cores_victory` `9.16s–9.27s` 裕量偏紧）、`AC-03` PASS（6 张高清截图与 `Open-Onset-FullGame.cmd` 零重叠）、`SD-01` PASS、Stage C 6/6、Stage B 6/6、卫生检查全通过。
+- **阻断项 `F-01`（`AC-04`，重开 `T-02`–`T-04`）**：`onset_play.at`（含尾段）由 PLAN-026 的 `2,941` 行增至 `3,874` 行（`+31.7%`），使启动编译开销增加 `+0.48s–0.70s`；Stage D `test_onset_logistics.py::router_and_bridge_logistics` 在空闲宿主下 `4/5` 超时（`limit_sec=9.4`，实测 `9.27s–9.50s`）。
+- **修复范围**：精简 `onset_play.at` 死代码、过量对象池分支与重复 2×2/3×3/槽位扫描循环（目标削减 `>= 600` 行，零玩法回退），同步修正 `build.py` 第 31 行区域数注释（`14 -> 15`），重建主备工程、刷新 6 张截图，验证 `router_and_bridge_logistics` 连续 3/3 及全套 24/24 严格 `<= 10.000s` 且留出充足裕量。
 
 ## 10. 待澄清事项
 
