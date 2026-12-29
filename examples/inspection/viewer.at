@@ -1,0 +1,47 @@
+// Auto owns the selected dataset, the visible breakdown and keyboard return.
+// The builder supplies only fixed keys, validated scalar summaries and charts.
+fn select_sample(ctx str) Str {
+    if ctx.contains("event=ui_action:sample_aegis;") { return "aegis" }
+    if ctx.contains("event=ui_action:sample_onset;") { return "onset" }
+    return select_sample_before(ctx)
+}
+
+fn select_tab(ctx str) Str {
+    if ctx.contains("event=ui_action:tab_layers;") { return "layers" }
+    if ctx.contains("event=ui_action:tab_file;") { return "file" }
+    if ctx.contains("event=ui_action:tab_art;") { return "art" }
+    if ctx.contains("event=ui_action:key_esc;") { return "layers" }
+    return select_tab_before(ctx)
+}
+
+fn publish(sample str, tab str) Str {
+    let screen = sample + "_" + tab
+    let status = "kv_set|sample|" + sample + ";kv_set|tab|" + tab
+    let show_cmd = ";ui_show|" + screen + "|true;ui_show|mark_" + tab + "|true;ui_show|mark_" + sample + "|true"
+    return status + show_cmd + ";" + summary_values(sample)
+}
+
+pub fn ready(ctx str) Str {
+    return publish("onset", "layers")
+}
+
+pub fn navigate(ctx str) Str {
+    let old_sample = select_sample_before(ctx)
+    let old_tab = select_tab_before(ctx)
+    let sample = select_sample(ctx)
+    let tab = select_tab(ctx)
+    if sample == old_sample && tab == old_tab { return "" }
+    let hide = "ui_show|" + old_sample + "_" + old_tab + "|false;ui_show|mark_" + old_tab + "|false;ui_show|mark_" + old_sample + "|false;"
+    return hide + publish(sample, tab)
+}
+
+fn select_sample_before(ctx str) Str {
+    if ctx.contains(";kv.sample=aegis;") { return "aegis" }
+    return "onset"
+}
+
+fn select_tab_before(ctx str) Str {
+    if ctx.contains(";kv.tab=art;") { return "art" }
+    if ctx.contains(";kv.tab=file;") { return "file" }
+    return "layers"
+}

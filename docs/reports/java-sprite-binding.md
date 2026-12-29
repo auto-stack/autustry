@@ -2,7 +2,7 @@
 
 2026-12-29 · PLAN-010 · [桌面加载顺序](java-client-lifecycle.md) · [区域与图集实验](age-atlas-probe.md) · [AGE 设计](../designs/age-2d-runtime.md) · [检查工具](../../tools/sprite_audit.py)
 
-**The Onset 引用的 45 个不同名称中，有 18 个同名原图候选，24 个连续编号候选，2 个需要看组件，另有 1 个空内容。** 只搜索同名文件会遗漏一半以上的名称。反过来，文件名匹配也不能证明运行时绑定成功。对照使用本地 [Mindustry 40da0047](https://github.com/Anuken/Mindustry/tree/40da0047a1b78bd11d384ca5ea82e5722b84e0b5)。Java 路径默认相对 `core/src/mindustry/`。未运行 Java 游戏、打包任务或原端渲染，未保存图片、地图布局或资产副本。
+**The Onset 引用的 45 个不同名称中，有 18 个同名原图候选，24 个连续编号候选，2 个需要看组件，另有 1 个空内容。** 只搜索同名文件会遗漏一半以上的名称。反过来，文件名匹配也不能证明运行时绑定成功。对照使用本地 [Mindustry 40da0047](https://github.com/Anuken/Mindustry/tree/40da0047a1b78bd11d384ca5ea82e5722b84e0b5)。Java 路径默认相对 `core/src/mindustry/`。本节的静态检查在未打包的检出上完成，不读取地图布局用于绘制。随后在同一提交的独立工作树编译并运行了原版，见[运行时对照](onset-lifecycle.md)。
 
 ## 1. 三种标识各自解决的问题
 
