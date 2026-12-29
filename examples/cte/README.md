@@ -117,3 +117,20 @@ foreach ($case in $cases) {
 ```
 
 sample 返回 1812，priority 返回 1321，early 返回 812 和 612。tie 必须在绑定阶段报歧义并且没有运行时调用。见[用例与断言](../../tests/cte/components.py)、[Java 选择顺序](../../docs/reports/java-component-order.md)和[Auto 合并与控制流实测](../../docs/reports/cte-components.md)。
+
+## 自动生成实体
+
+用 auto-lang `1fdf128fdcf278ce6010f2f0fe0b45cb87ab9d35` 或含相同能力的版本按一次性准备步骤构建 worker，回到 Autustry 根目录执行。先读 [b_make.at](entities/b_make.at) 和 [main.at](entities/main.at)。规则只选择一个根。根所在的 [z_top.at](entities/z_top.at) 通过两种字段类型关联 [Alpha](entities/z_left.at) 和 [Beta](entities/z_right.at)。二者共享 [Reading 和基础组件 Trace](entities/z_state.at) 的数据。[a_next.at](entities/a_next.at) 导入实体并生成快照。
+
+```powershell
+python -B tests/cte/entities.py --worker $worker --case sample
+if ($LASTEXITCODE) { throw 'sample' }
+$cases = python -B -c "import sys; sys.path.insert(0,'tests/cte'); import entities; print(*entities.CASES, sep=chr(10))"
+if ($LASTEXITCODE -or !$cases) { throw 'entities inventory' }
+foreach ($case in $cases) {
+    python -B tests/cte/entities.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+```
+
+sample 返回 211812。early 返回 110812。priority 返回 161321。all-rounds 会额外生成 SeedRow 和 Envelope，返回值与 sample 相同。用 recovery 可复核失败后的恢复。见[全部输入和断言](../../tests/cte/entities.py)与[结果拆解](../../docs/reports/cte-entities.md)。
