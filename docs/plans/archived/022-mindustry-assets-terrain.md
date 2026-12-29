@@ -39,7 +39,7 @@ Windows x64，Python 3.14 + Pillow，Auto，复用 PLAN-021 预建 dev `age-2d-w
 ## 4. 需求分析与背景调查
 
 - 主线起点：`D:/autostack/autustry` `main` `aca825787c15d8c78d7611d82d5678433f0d1ece`（PLAN-021 已合入并归档）。
-- 上游来源与协议：`E:/autustry-010-check/Mindustry/core/assets/`（Mindustry `40da0047`，`GNU GPL v3.0`，与本仓 [LICENSE](../../LICENSE) `GPL-3.0-only` 兼容；用户已明确确认可直接拷贝 Mindustry 素材入库）。
+- 上游来源与协议：`E:/autustry-010-check/Mindustry/core/assets/`（Mindustry `40da0047`，`GNU GPL v3.0`，与本仓 [LICENSE](../../../LICENSE) `GPL-3.0-only` 兼容；用户已明确确认可直接拷贝 Mindustry 素材入库）。
 - 实测核对的关键 AATLS 区域：主包 4 页 / 5200 区域（`sprites.png` 4096×4096、`sprites2.png` 2048×2048、`sprites3.png` 4096×2048、`sprites4.png` 2048×2048）；备包 8 页 / 5200 区域（均 2048×2048）。所涉 6 个渲染页均为 RGBA PNG，可直接被 AGE 2D 解码上传；`yellow-stone-edge`（96×96）3×3 alpha 分布验证 `col = 1 - dx`、`row = 1 + dy` 与 `Floor.edges[1-dx][2-(1-dy)]` 一致；`core-bastion` / `core-bastion-team-sharded` 为 128×128，无 `core-bastion-shadow`（阴影来自 `BlockRenderer.drawShadows` 全图 FBO + 双线性过滤）；落地推进器仅在 `thrusterTime > 0` 绘制，静止状态不绘制。
 - 关联文档：`docs/plans/archived/021-layered-terrain.md`、`docs/reports/021-layered-terrain.md`、`docs/reports/java-terrain-rendering.md`、`docs/reports/java-atlas-loading.md`、`docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/terrain/README.md`、`README.md`。
 - 授权范围：在独立工作树 `D:/autostack/.wt/autustry-022/autustry`（分支 `plan-022-mindustry-assets`）实施与提交，完成 `T-06` 独立终审后停在 `status: reviewed`，不合入 `main`、不推送远端、不改动 `auto-ui` / `auto-lang` / `age-examples`、不关闭既有 019/020 窗口、不修改 019/020/021 产物目录、不写 `specs.json`。
@@ -121,7 +121,7 @@ review_scope: final · outcome: pass · next: merge。独立审查者 `9b831110-
   - `landed`：`plan-022-mindustry-assets` 变基至 `main`（`24986611`），`git range-diff` 完全等价（`7eba01e` → `870b0f1`、`3a5fa2a` → `fab21c6`），`git diff --check` 返回 `0`，`git merge --ff-only` 快进 `main` 至 `fab21c6a2acc69ca3014f90c0f7b1408c120e96e`。变基后在 `main` 复跑 `py_compile` 4/4、`test_aatls.py`（`0.772984s`）与 `test_terrain.py --mode mindustry` 全 6 项通过（均 `<= 10.000s`）：`manifest` `0.116845s`、`atlas_4096` `7.097683s`、`atlas_2048` `5.249602s`、`pack_switch` `7.010853s`、`layers` `9.098733s`、`camera` `7.314231s`。
   - `canonical_verified`：核验 `docs/designs/autustry-game.md`（顺手修正 `原原创` 叠字）、`assets/ATTRIBUTION.md`、`docs/reviews/022-mindustry-assets-terrain.md`、`examples/terrain/README.md`、`README.md`；`specs.json` 数量 `0`。
   - `archived`：出具[交付报告](../../reports/022-mindustry-assets-terrain.md)，更新 `docs/roadmaps/autustry.md` 状态为已交付，计划 `git mv` 归档至 `docs/plans/archived/022-mindustry-assets-terrain.md`，`status: archived`、`delivered: true`、`current_step: 7`、T-07 完成。未推送远端。
-  - `cleaned`：待下步执行受护工作树/分支/产物清理并补记回执。
+  - `cleaned`：工作树 `D:/autostack/.wt/autustry-022/autustry` 与空目录 `D:/autostack/.wt/autustry-022` 经 `wt-guard.ps1` 确认 `clean` 后移除，删除本地分支 `plan-022-mindustry-assets`。产物目录经 `wt-guard.ps1` 确认 `clean` 后清理 `projects-synthetic/`（26 个文件 / 4,797,422 字节 / 4.575 MiB），保留 41 个文件（17,932,388 字节 / 17.102 MiB：`projects/`、`screenshots/`、`Open-Mindustry-Terrain-Viewer.cmd`、`live-loading.json`）并于 `D:/autostack/plan-artifacts/.retention/policy.json` 登记 `autustry-022` 具名持有。清理后复跑 `manifest` 通过（`0.106218s`）。同步修正本文件归档后 `../../../LICENSE` 相对链接。归档提交 `39f45ccef664b67fb016e99aeac70c4dbd90d691`。
 
 ## 10. 待澄清事项
 
