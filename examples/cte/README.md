@@ -2,7 +2,7 @@
 
 [Java 处理器研究](../../docs/reports/java-compile-time.md) · [实验结论](../../docs/reports/cte-evidence.md) · [自有 Java 对照](java/README.md)
 
-四个 Auto 样例可以单独运行。输入均为自有的静态文本。AV worker 读取源文件，在同一个请求中完成编译器前端、编译期处理和 AV 执行。没有使用 Java 游戏文件或图形窗口。
+以下四个 Auto 单文件样例可以单独运行。输入均为自有的静态文本。AV worker 读取源文件，在同一个请求中完成编译器前端、编译期处理和 AV 执行。没有使用 Java 游戏文件或图形窗口。
 
 | 文件 | 验证内容 | 预期结果 |
 | --- | --- | --- |
@@ -66,3 +66,20 @@ foreach ($case in $cases) {
 ```
 
 样例的类型和字段名完全由两个模板对产生。每一轮以当轮输入名替换 `{type}`，逐个字段替换 `{field}` 和零起始的 `{index}`。探针只提供输入、构造和断言。只授权字段能力也能生成记录，使用标量表达式时还需原标量能力。见[机制与实测](../../docs/reports/cte-records.md)。
+
+## 多文件与生成方法
+
+自动生成只读实例方法与跨文件记录需要 auto-lang `23112279a9820bd99f5f4ad8c9a4b8cce2344b32`。先按上面的准备步骤在对应独立检出预建 worker。三个源文件为 [z_measure.at](modules/z_measure.at)、[a_wire.at](modules/a_wire.at)、[main.at](modules/main.at)。[探针](../../tests/cte/methods.py)把每份文件分别传给 worker，入口构造并读取两轮产物。
+
+```powershell
+python -B tests/cte/methods.py --worker $worker --case sample
+if ($LASTEXITCODE) { throw 'sample' }
+$cases = python -B -c "import sys; sys.path.insert(0,'tests/cte'); import methods; print(*methods.CASES, sep=chr(10))"
+if ($LASTEXITCODE -or !$cases) { throw 'methods inventory' }
+foreach ($case in $cases) {
+    python -B tests/cte/methods.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+```
+
+sample 预期 227 和四次真实方法调用，three 预期 272 和六次。changed 只改上游字段，末轮宽度应为 2、2、3、2。拒绝用例同样需要正确的文件名和源位置。见[编译流程与限制](../../docs/reports/cte-methods.md)及[Java 注解处理对照](../../docs/reports/java-method-rounds.md)。

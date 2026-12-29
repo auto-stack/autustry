@@ -6,7 +6,7 @@
 
 [The Onset 原版启动观察](docs/reports/onset-lifecycle.md) · [MSAV v11 读取](docs/reports/msav-v11.md) · [原图和运行时绑定](docs/reports/java-sprite-binding.md) · [运行独立数据检查器](examples/inspection/README.md)
 
-[Java 注解处理与生成物核对](docs/reports/java-compile-time.md) · [Auto 字段查询](docs/reports/cte-evidence.md) · [字段枚举与多轮生成](docs/reports/cte-records.md) · [运行 Java 与 Auto 自有对照](examples/cte/README.md)
+[Java 注解处理与生成物核对](docs/reports/java-compile-time.md) · [Auto 字段查询](docs/reports/cte-evidence.md) · [字段枚举与多轮生成](docs/reports/cte-records.md) · [方法体与跨文件生成](docs/reports/cte-methods.md) · [运行 Java 与 Auto 自有对照](examples/cte/README.md)
 
 G3 浏览版需要配套的 [PLAN-009 播放器](docs/reports/009-browse-world.md)（auto-ui 上游 `5cec99617`）。选择 **Select map → Copper Mesa 或 Tidal Reach → Explore**。中键拖动、滚轮缩放、左键查看站点，Esc 返回首页。两张地图均可反复进入。当前仅支持浏览，建造、生产和战斗尚未接入。图像和界面由项目自有代码生成，未引入 Mindustry 的代码或素材。
 
