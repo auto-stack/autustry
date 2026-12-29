@@ -83,3 +83,20 @@ foreach ($case in $cases) {
 ```
 
 sample 预期 227 和四次真实方法调用，three 预期 272 和六次。changed 只改上游字段，末轮宽度应为 2、2、3、2。拒绝用例同样需要正确的文件名和源位置。见[编译流程与限制](../../docs/reports/cte-methods.md)及[Java 注解处理对照](../../docs/reports/java-method-rounds.md)。
+
+## 已有方法与写入
+
+按上面的准备步骤在 auto-lang `08c8f7b79f258792f6d31b9e24cb08f738aa5fc4` 或含相同扩展的检出预建 worker。使用 [z_counter.at](bodies/z_counter.at)、[a_output.at](bodies/a_output.at) 与 [main.at](bodies/main.at)。三个文件分别作为模块输入，[测试](../../tests/cte/bodies.py) 负责提供字段与方法能力、输入变体和断言。
+
+```powershell
+python -B tests/cte/bodies.py --worker $worker --case sample
+if ($LASTEXITCODE) { throw 'sample' }
+$cases = python -B -c "import sys; sys.path.insert(0,'tests/cte'); import bodies; print(*bodies.CASES, sep=chr(10))"
+if ($LASTEXITCODE -or !$cases) { throw 'bodies inventory' }
+foreach ($case in $cases) {
+    python -B tests/cte/bodies.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+```
+
+sample 返回 209，reverse 返回 159。changed 在同一工作目录修改上游方法，依次得到 209、89、209。还可单独运行 view、local、readonly、restore 与 wrong-value。见[实测和限制](../../docs/reports/cte-bodies.md)。
