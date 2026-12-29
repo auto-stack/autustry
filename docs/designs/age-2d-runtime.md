@@ -104,6 +104,22 @@ PLAN-010 把[源端资源调查](../reports/java-sprite-binding.md)与 AGE 自�
 
 `window2d/script_cmd.rs` 新增 `HostScriptCmd::SetLayerVisible { layer: String, visible: bool }`（协议 `set_layer_visible|<layer_name_or_index>|<bool>`），直接调用既有 `TileMapV2::set_layer_visible`。优先按图层名查找，未命中再尝试解析数字索引；未知图层名安全忽略。与 `try_warp_zone` 配合时，上层 Auto 可在 `zone_entered` 信号中重新下发各层开关状态。
 
+### SD-02 · 紧凑 `grid`/`rle` 瓦片层与懒分块构建（PLAN-023）
+
+为承载 512×512（262,144 格）及以上大地图且不改变旧 `cells` 格式和 `TileSetV2` 4 MiB 限制：
+
+- `render2d/tilemap_v2.rs` 新增 `MAX_TILEMAP_JSON_BYTES = 16 MiB` 与 `MAX_TILEMAP_GRID_CELLS = 1,048,576`，为 `TileLayerV2` 新增可选紧凑载荷 `grid`（`TileLayerGridDoc`）与 `rle`（`TileLayerRleDoc` / `TileRleRun`），兼容既有 `cells` 数组。
+- `TileMapV2::from_doc` 解析完成后清空 `dirty_chunks`，改为在渲染时按可见视口懒构建分块；运行期调用 `set_tile` 仍保留即时脏块重建，维持 `plan196_tilemap_v2` 契约不变。
+
+### SD-03 · `rot90` 四分之一圈逆时针瓦片旋转（PLAN-023）
+
+- `renderer/sprite.rs` 保留既有 `SpriteCmd` 结构完全不变，新增 `SpriteQuad` 与 `render_quads_with`，将实例缓冲区扩展至 64 字节步长（尾部 `rot_pad: vec4<f32>`），在 WGSL 顶点着色器按 `rot90 & 3` 执行逆时针 90° 旋转。
+- `TileCellV2` 新增可选字段 `rot90`（缺省为 `0`），`tilemap_v2.rs` 通过 `SpriteQuad` / `render_quads_with` 绘制带朝向瓦片（如 `duct`、`plasma-bore`、`breach`、`tank-fabricator` 等），零旋转瓦片与既有视觉逐字节一致。
+
+### SD-04 · 保留缩放的镜头聚焦命令（PLAN-023）
+
+`window2d/browse.rs` 新增 `focus_browse_camera`，`window2d/script_cmd.rs` 新增 `HostScriptCmd::CameraFocus { x, y }`（协议 `camera_focus|<x>|<y>`）。在保持当前缩放比例的前提下将浏览镜头中心移至 `(x, y)` 并按 `camera_bounds` 钳位（视野超界轴自动居中），用于基地快速跳转等书签导航。
+
 ## 时间、脚本和表现
 
 | 问题 | 已知行为 | 下一步需量化的差异 |

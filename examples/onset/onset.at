@@ -1,0 +1,158 @@
+// Auto controller for PLAN-023 full 512x512 The Onset static map viewer.
+// Owns pack selection, 8 layer group toggles, and 3 base focus bookmarks.
+// AGE 2D owns rendering, lazy chunk building, camera, and input routing.
+
+fn client_atlas(limit int) Str {
+    if limit >= 4096 { return "main" }
+    return "fallback"
+}
+
+fn zone_for_pack(pack str) Str {
+    if pack == "main" { return "onset_4096" }
+    return "onset_2048"
+}
+
+fn read_flag(ctx str, key str) Str {
+    if ctx.contains(";kv." + key + "=false;") { return "false" }
+    return "true"
+}
+
+fn flip(flag str) Str {
+    if flag == "true" { return "false" }
+    return "true"
+}
+
+fn sync_edges(ed str) Str {
+    let a = ";set_layer_visible|edge_0|" + ed + ";set_layer_visible|edge_1|" + ed
+    let b = ";set_layer_visible|edge_2|" + ed + ";set_layer_visible|edge_3|" + ed
+    let c = ";set_layer_visible|edge_4|" + ed + ";set_layer_visible|edge_5|" + ed
+    let d = ";set_layer_visible|edge_6|" + ed + ";set_layer_visible|edge_7|" + ed
+    let e = ";set_layer_visible|edge_8|" + ed + ";set_layer_visible|edge_9|" + ed
+    let f = ";set_layer_visible|edge_10|" + ed
+    let ab = a + b
+    let cd = c + d
+    let ef = e + f
+    let abcd = ab + cd
+    return abcd + ef
+}
+
+fn sync_kv(fl str, ed str, vn str, sh str, wl str, dk str, ov str, bl str) Str {
+    let a = ";kv_set|l_floor|" + fl + ";kv_set|l_edges|" + ed
+    let b = ";kv_set|l_vents|" + vn + ";kv_set|l_shadows|" + sh
+    let c = ";kv_set|l_walls|" + wl + ";kv_set|l_dark|" + dk
+    let d = ";kv_set|l_overlays|" + ov + ";kv_set|l_buildings|" + bl
+    let ab = a + b
+    let cd = c + d
+    return ab + cd
+}
+
+fn sync_dots(fl str, ed str, vn str, sh str, wl str, dk str, ov str, bl str) Str {
+    let a = ";ui_show|dot_floor|" + fl + ";ui_show|dot_edges|" + ed
+    let b = ";ui_show|dot_vents|" + vn + ";ui_show|dot_shadows|" + sh
+    let c = ";ui_show|dot_walls|" + wl + ";ui_show|dot_dark|" + dk
+    let d = ";ui_show|dot_overlays|" + ov + ";ui_show|dot_buildings|" + bl
+    let ab = a + b
+    let cd = c + d
+    return ab + cd
+}
+
+fn sync_layers(fl str, ed str, vn str, sh str, wl str, dk str, ov str, bl str) Str {
+    let a = "set_layer_visible|floor|" + fl
+    let b = sync_edges(ed)
+    let c = ";set_layer_visible|vents|" + vn + ";set_layer_visible|floor_overlays|" + ov
+    let d = ";set_layer_visible|shadows|" + sh + ";set_layer_visible|walls|" + wl
+    let e = ";set_layer_visible|wall_overlays|" + ov + ";set_layer_visible|darkness|" + dk
+    let f = ";set_layer_visible|tall_shadows|" + sh + ";set_layer_visible|tall_blocks|" + bl
+    let g = ";set_layer_visible|bldg_base|" + bl + ";set_layer_visible|bldg_top|" + bl
+    let h = ";set_layer_visible|bldg_team|" + bl
+    let ab = a + b
+    let cd = c + d
+    let ef = e + f
+    let gh = g + h
+    let abcd = ab + cd
+    let efgh = ef + gh
+    let vis = abcd + efgh
+    let kv = sync_kv(fl, ed, vn, sh, wl, dk, ov, bl)
+    let dots = sync_dots(fl, ed, vn, sh, wl, dk, ov, bl)
+    let tail = kv + dots
+    return vis + tail
+}
+
+fn pack_label(pack str) Str {
+    if pack == "main" { return "The Onset 512x512  /  Main 4096" }
+    return "The Onset 512x512  /  Fallback 2048"
+}
+
+pub fn ready(ctx str) Str {
+    let pack = client_atlas(device_limit())
+    let layers = sync_layers("true", "true", "true", "true", "true", "true", "true", "true")
+    let tail1 = ";kv_set|pack|" + pack + ";kv_set|packLabel|" + pack_label(pack)
+    let tail2 = ";kv_set|focus|Player Core (Sharded)  File (276, 107)  AGE (277, 404)"
+    let head = layers + tail1
+    return head + tail2
+}
+
+pub fn navigate(ctx str) Str {
+    var fl = read_flag(ctx, "l_floor")
+    var ed = read_flag(ctx, "l_edges")
+    var vn = read_flag(ctx, "l_vents")
+    var sh = read_flag(ctx, "l_shadows")
+    var wl = read_flag(ctx, "l_walls")
+    var dk = read_flag(ctx, "l_dark")
+    var ov = read_flag(ctx, "l_overlays")
+    var bl = read_flag(ctx, "l_buildings")
+
+    if ctx.contains("event=ui_action:tog_floor;") { fl = flip(fl); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:tog_edges;") { ed = flip(ed); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:tog_vents;") { vn = flip(vn); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:tog_shadows;") { sh = flip(sh); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:tog_walls;") { wl = flip(wl); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:tog_dark;") { dk = flip(dk); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:tog_overlays;") { ov = flip(ov); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:tog_buildings;") { bl = flip(bl); return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl) }
+    if ctx.contains("event=ui_action:all_on;") {
+        return sync_layers("true", "true", "true", "true", "true", "true", "true", "true")
+    }
+    if ctx.contains("event=ui_action:floor_only;") {
+        return sync_layers("true", "false", "false", "false", "false", "false", "false", "false")
+    }
+    if ctx.contains("event=ui_action:go_player;") || ctx.contains("event=ui_action:key_esc;") {
+        return "camera_focus|277|404;kv_set|focus|Player Core (Sharded)  File (276, 107)  AGE (277, 404)"
+    }
+    if ctx.contains("event=ui_action:go_malis1;") {
+        return "camera_focus|288|314;kv_set|focus|Malis Base 1 (Enemy)  File (287, 197)  AGE (288, 314)"
+    }
+    if ctx.contains("event=ui_action:go_malis2;") {
+        return "camera_focus|294|223;kv_set|focus|Malis Base 2 (Enemy)  File (293, 288)  AGE (294, 223)"
+    }
+    if ctx.contains("event=ui_action:pack_4096;") {
+        let pack = client_atlas(4096)
+        let p = "kv_set|pack|" + pack
+        let lbl = ";kv_set|packLabel|" + pack_label(pack)
+        let pl = p + lbl
+        return pl + ";try_warp_zone|onset_4096"
+    }
+    if ctx.contains("event=ui_action:pack_2048;") {
+        let pack = client_atlas(2048)
+        let p = "kv_set|pack|" + pack
+        let lbl = ";kv_set|packLabel|" + pack_label(pack)
+        let pl = p + lbl
+        return pl + ";try_warp_zone|onset_2048"
+    }
+    return ""
+}
+
+pub fn on_sig(ctx str) Str {
+    if ctx.contains("event=signal:zone_entered;") {
+        let fl = read_flag(ctx, "l_floor")
+        let ed = read_flag(ctx, "l_edges")
+        let vn = read_flag(ctx, "l_vents")
+        let sh = read_flag(ctx, "l_shadows")
+        let wl = read_flag(ctx, "l_walls")
+        let dk = read_flag(ctx, "l_dark")
+        let ov = read_flag(ctx, "l_overlays")
+        let bl = read_flag(ctx, "l_buildings")
+        return sync_layers(fl, ed, vn, sh, wl, dk, ov, bl)
+    }
+    return ""
+}

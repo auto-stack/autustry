@@ -31,6 +31,12 @@
 - **E1（SD-02）**　在保留默认 2048 行为的前提下，支持显式 `max_atlas_edge: 4096` 整页上传与渲染，并暴露实测 `gpu_max_texture_dimension_2d`。
 - **E3（SD-03）**　新增 `set_layer_visible|<layer_name_or_index>|<bool>` 脚本命令，复用既有 `TileMapV2::set_layer_visible`，支持 Auto 运行时独立开关分层地形视图。
 
+### PLAN-023 的最小扩展
+
+- **E1 / E4（SD-02）**　`TileMapV2` 支持紧凑 `grid`/`rle` 载荷、`MAX_TILEMAP_JSON_BYTES = 16 MiB` 及 `from_doc` 后按视口懒构建分块，支撑 512×512 完整静态地图加载与浏览（保留运行期 `set_tile` 脏块即时重建契约）。
+- **E1（SD-03）**　`SpritePipeline` 新增 `SpriteQuad` / `render_quads_with` 支持 `rot90` 逆时针 90° 瓦片旋转，保持既有 `SpriteCmd` 不变。
+- **E3（SD-04）**　新增 `camera_focus|<x>|<y>` 宿主脚本命令，保留当前缩放并将浏览镜头居中钳位到指定世界坐标。
+
 ### PLAN-010 的复用检查
 
 [复用验证已交付](../reports/010-msav-inspection.md)，宿主接口保持不变。

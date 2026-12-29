@@ -46,6 +46,8 @@ class Grid:
     source_sha256: str
     # File index -> team for core centers with a complete base header.
     core_teams: dict[int, int] = field(default_factory=dict)
+    # File index -> (rotation, team) for all building centers with a complete base header.
+    building_meta: dict[int, tuple[int, int]] = field(default_factory=dict)
 
 
 class _Region:
@@ -205,8 +207,12 @@ def _histograms(src, names, cells, grid):
                 # Only the v11 center header is needed by the map inspector.
                 # Revision (1), health (4), rotation (1), team (1). A short
                 # opaque payload has no usable team. Never read past the chunk.
-                if grid is not None and names[block].startswith("core-") and size >= 7:
-                    grid.core_teams[cells - left] = payload[6]
+                if grid is not None and size >= 7:
+                    rot = payload[5] & 0x7F
+                    team = payload[6]
+                    grid.building_meta[cells - left] = (rot, team)
+                    if names[block].startswith("core-"):
+                        grid.core_teams[cells - left] = team
                 centers += 1
         elif not flags:
             run += src.byte()
