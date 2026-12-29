@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-016
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: cte-entities
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-015]
 affects: [autustry, auto-lang]
@@ -77,7 +77,7 @@ Windows x64，Auto、Rust、Python、dev AV worker。Java 只读分析。此处�
 - [x] T-04 work · 依赖 T-02、T-03。实施 examples/cte/entities 和 tests/cte/entities.py，执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 交付 SD-01 至 SD-03 文档并验证 V05，AC-04。
 - [x] T-06 review · 独立终审两仓候选与 V01 至 V05。
-- [ ] T-07 merge · 后续合入、交付、归档与清理。
+- [x] T-07 merge · 后续合入、交付、归档与清理。
 
 ## 9. 复审记录
 
@@ -438,6 +438,16 @@ stage: work · outcome: execution_done · next: review。auto-lang 规范候选�
 review_scope: final · outcome: pass · next: merge。批准 1160299d4cb9ebbdf91fc17bbe37f71b372cc56a，执行交接 9ed07d1f51431b1ff57cf1a78344e5f5b8a000b5。独立终审见 plan-016-cte-entities 分支 docs/reviews/016-cte-entities.md，仅复审文档提交 059166f54c293e5136fd3b3cb6cd8c348f9eeed1。Autustry 候选 11589c12ebdf7e20d9b55710d4b7b2947b9b41b1。auto-lang 候选 1395e53b930e71b9bee890b41b3b1552b8db2abb，相对实测 1fdf128fdcf278ce6010f2f0fe0b45cb87ab9d35 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
 
 本轮验证普通 Auto AV 中的组件发现、共享字段归属、多方法合成、构造与跨文件派生。保留 013 至 016 开发分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
+
+### 2026-12-29 · stage: merge · PLAN-016 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 ee69b20577db0db32833976f8f31c3d849722f4c。受审候选 11589c12ebdf7e20d9b55710d4b7b2947b9b41b1 在主线对应 19c67e31df7c4dc0d36e1e19b11d174485ec513e。三组固定测试共通过 1664 项，原有忽略 3 项，已选未执行 0 项。统一准备 159.553019 秒，运行 86.001883 秒。复核 018 的 AV、账本、规模和帧共 455 项冻结记录，输入摘要一致。
+
+landed · auto-lang master d2edf85323913168efc50c0d0030e7cccfed6488 → 1395e53b930e71b9bee890b41b3b1552b8db2abb。Autustry main 快进 3685e91b111290401cbdc6cfdf202e6aec7b3afa → 216d00fc45e1beccb61839df1a4a2e991412178b。range-diff 等价，e303ba5c17 → e5f0c060c2，0db82bb3dd → d385b5cba1，11589c12eb → 19c67e31df，059166f54c → 216d00fc45。
+
+canonical_verified · 交付树 7c44d5279bd452df7dd4f9280b11b95f92871f26 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 7/7，见[交付报告](../../reports/016-cte-entities.md)及[独立终审](../../reviews/016-cte-entities.md)。清理另记。
 
 ## 10. 待澄清事项
 

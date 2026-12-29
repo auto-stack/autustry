@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-014
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: cte-method-bodies
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-013]
 affects: [autustry, auto-lang]
@@ -79,7 +79,7 @@ work 实施、review 独立复核。以下初始均未执行。隔离并行沿�
 - [x] T-04 work · 依赖 T-02、T-03，补 examples/cte、tests/cte 和原生用例并执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 同步 SD-01 至 SD-03 和路线、报告，V05，AC-04。
 - [x] T-06 review · 独立终审两仓候选及 V01 至 V05。
-- [ ] T-07 merge · 后续合入、报告、归档、清理。
+- [x] T-07 merge · 后续合入、报告、归档、清理。
 
 ## 9. 复审记录
 
@@ -283,6 +283,16 @@ stage: work · outcome: execution_done · next: review。T-01 至 T-05 及 AC-01
 review_scope: final · outcome: pass · next: merge。批准 16e0720c2adc6456863794496499c46f6dec9712，执行交接 9680088cebf732619d6c3d9e07f2d1388a769ba8。独立终审见 plan-014-cte-bodies 分支 docs/reviews/014-cte-method-bodies.md，仅复审文档提交 03111d3042073c441c15e130cef81cef06af151d。Autustry 候选 51442e896a79c757227a7c9930a6db35d54a0630。auto-lang 候选 a41cf190a141a639324da0cf27a8a25a399881af，相对于实测 08c8f7b79f258792f6d31b9e24cb08f738aa5fc4 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
 
 本轮验证普通 Auto AV 的字段写入、受限方法投影与有序语句组合。PLAN-013 与 PLAN-014 均保留专属分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
+
+### 2026-12-29 · stage: merge · PLAN-014 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 40c93448b818797001c910ef9d1d8fbf64227c34。受审候选 51442e896a79c757227a7c9930a6db35d54a0630 在主线对应 33de6e06f38e0b594b89d306ca9cd4659d387a87。三组固定测试共通过 1664 项，原有忽略 3 项，已选未执行 0 项。统一准备 159.553019 秒，运行 86.001883 秒。复核 018 的 AV、账本、规模和帧共 455 项冻结记录，输入摘要一致。
+
+landed · auto-lang master 23112279a9820bd99f5f4ad8c9a4b8cce2344b32 → a41cf190a141a639324da0cf27a8a25a399881af。Autustry main 快进 6c2c1339421df205945ff0638cc7b4bb9e1efaf1 → 8f2059cb91e1ea4eb60d3b6888b1886d60f549b8。range-diff 等价，5d14be3b64 → e9d90149c7，41fa1b1da6 → bc7f41213a，51442e896a → 33de6e06f3，03111d3042 → 8f2059cb91。
+
+canonical_verified · 交付树 f76aaba8f3ff29f95f19bf36346c7f66df7ab70c 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 7/7，见[交付报告](../../reports/014-cte-method-bodies.md)及[独立终审](../../reviews/014-cte-method-bodies.md)。清理另记。
 
 ## 10. 待澄清事项
 

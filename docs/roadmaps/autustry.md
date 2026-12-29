@@ -28,14 +28,14 @@ G 和 E 是跨文档的阶段编号。实施计划另行立项。独立实现 PL
 | [PLAN-010 已交付](../reports/010-msav-inspection.md) | [The Onset 战役入口](../reports/onset-lifecycle.md)与 [MSAV v11](../reports/msav-v11.md) 对照，Aegis 复核。[独立检查器](../../examples/inspection/README.md)显示分层、分段和素材统计，G3 入口保持原样 | [E1 区分名称候选、图集区域和实际绘制](../designs/age-2d-runtime.md#sd-02-源素材与绘制证据)，E2、E3 复用现有回调和控件 |
 | [PLAN-011 已交付](../reports/011-cte-boundaries.md) | [Java 生成机制](../reports/java-compile-time.md)与[自有 Java 和 Auto 样例](../../examples/cte/README.md)已实测。字段数、名称存在性与条件声明通过，任意成员枚举及多轮声明生成未验证 | [证据范围](../reports/cte-evidence.md)仅限独立 AV。没有改动 AGE 或默认客户端 |
 | [PLAN-012 已交付](../reports/012-cte-records.md) | [Auto 示例](../../examples/cte/records.at)按声明顺序枚举字段，构造并读取不同轮次生成的记录 | 依赖 auto-lang e812b0f32b。AGE 宿主、包和方法生成另验 |
-| [PLAN-013 候选](../reports/cte-methods.md) | [独立模块](../../examples/cte/README.md#多文件与生成方法)逐轮导入和生成类型，真实调用只读方法。任意已有方法组合未验证 | auto-lang 普通 AV，未更改 AGE 或默认客户端 |
-| [PLAN-014 候选](../reports/cte-bodies.md) | [三个源文件](../../examples/cte/README.md#已有方法与写入)演示两轮改名、按序组合和 setter。详见[Java 与素材生成边界](../reports/java-outputs.md) | 普通 AV。此阶段尚未覆盖跨组件裁决与提前返回 |
-| [PLAN-015 候选](../reports/cte-components.md) | [五个源文件](../../examples/cte/README.md#跨组件方法)验证两个组件的同名方法、独立局部变量、提前退出和[冲突裁决](../reports/java-component-order.md) | 普通 AV。该阶段须显式提供依赖表和布局 |
-| [PLAN-016 候选](../reports/cte-entities.md) | [七文件样例](../../examples/cte/README.md#自动生成实体)将五个组件合成一个可构造的 Auto 类型，再投影出快照。详见[处理器对照](../reports/java-entity-generation.md) | 普通 AV。自动遍历 Auto 组件类型字段。该阶段未做运行时管理 |
-| [PLAN-017 候选](../reports/cte-registry.md) | [五文件样例](../../examples/cte/README.md#实体注册与调度)用两个生成实体验证注册、稳定编号、按值工厂、生命周期分派和旧票号失效。详见[处理器对照](../reports/java-entity-registry.md) | 普通 AV 的有界实例管理。该阶段用三位置样例验证生命周期 |
-| [PLAN-018 候选](../reports/entity-scheduler.md) | [调度示例](../../examples/cte/README.md#实体分组与批量调度)复用生成实体，按组分批更新，帧末移除，下次回收。详见[源码对照](../reports/java-entity-scheduler.md) | 普通 AV 验证行为，独立测量宿主验证万级同时驻留。实时帧预算、类型紧凑存储、空间索引、同步和宿主接入仍待验证 |
-| [PLAN-019 候选](../../examples/survey/README.md) | G3 单独打开本机 v11 首图，保留分层格序，按分区选择和核对文件坐标。后续修正支持按阵营定位玩家核心，保留宽视野 | E1 分页图层、E2 Auto 回调、E3 浏览相机复用既有 AGE 接口。静态文件视图尚未接入新局 |
-| [PLAN-020 候选](../../examples/atlas/README.md) | [Java 走读](../reports/java-atlas-loading.md)与 9 类内容的主备图集索引、字段和可见像素摘要对照 | Auto 在 AGE 中选包和绑定。用占用图、测试纹理验证回放及采样，原始整页和场景合成待验 |
+| [PLAN-013 已交付](../reports/013-cte-methods.md) | [独立模块](../../examples/cte/README.md#多文件与生成方法)逐轮导入和生成类型，真实调用只读方法。任意已有方法组合未验证 | auto-lang 普通 AV，未更改 AGE 或默认客户端 |
+| [PLAN-014 已交付](../reports/014-cte-method-bodies.md) | [三个源文件](../../examples/cte/README.md#已有方法与写入)演示两轮改名、按序组合和 setter。详见[Java 与素材生成边界](../reports/java-outputs.md) | 普通 AV。此阶段尚未覆盖跨组件裁决与提前返回 |
+| [PLAN-015 已交付](../reports/015-cte-components.md) | [五个源文件](../../examples/cte/README.md#跨组件方法)验证两个组件的同名方法、独立局部变量、提前退出和[冲突裁决](../reports/java-component-order.md) | 普通 AV。该阶段须显式提供依赖表和布局 |
+| [PLAN-016 已交付](../reports/016-cte-entities.md) | [七文件样例](../../examples/cte/README.md#自动生成实体)将五个组件合成一个可构造的 Auto 类型，再投影出快照。详见[处理器对照](../reports/java-entity-generation.md) | 普通 AV。自动遍历 Auto 组件类型字段。该阶段未做运行时管理 |
+| [PLAN-017 已交付](../reports/017-cte-registry.md) | [五文件样例](../../examples/cte/README.md#实体注册与调度)用两个生成实体验证注册、稳定编号、按值工厂、生命周期分派和旧票号失效。详见[处理器对照](../reports/java-entity-registry.md) | 普通 AV 的有界实例管理。该阶段用三位置样例验证生命周期 |
+| [PLAN-018 已交付](../reports/018-entity-scheduler.md) | [调度示例](../../examples/cte/README.md#实体分组与批量调度)复用生成实体，按组分批更新，帧末移除，下次回收。详见[源码对照](../reports/java-entity-scheduler.md) | 普通 AV 验证行为，独立测量宿主验证万级同时驻留。实时帧预算、类型紧凑存储、空间索引、同步和宿主接入仍待验证 |
+| [PLAN-019 已交付](../reports/019-msav-survey.md) | G3 单独打开本机 v11 首图，保留分层格序，按分区选择和核对文件坐标。后续修正支持按阵营定位玩家核心，保留宽视野 | E1 分页图层、E2 Auto 回调、E3 浏览相机复用既有 AGE 接口。静态文件视图尚未接入新局 |
+| [PLAN-020 已交付](../reports/020-atlas-binding.md) | [Java 走读](../reports/java-atlas-loading.md)与 9 类内容的主备图集索引、字段和可见像素摘要对照 | Auto 在 AGE 中选包和绑定。用占用图、测试纹理验证回放及采样，原始整页和场景合成待验 |
 | 后续玩法 | G4 在 G3 的两张自有地图上验证建造、拆除与资源变化 | E2 连接提交后的状态，E3 验证 UI 和世界命令互斥 |
 | 规则与持久化 | G4 建造和拆除，G5 生产线，G6 单位与战斗，G7 保存和恢复 | 复用 E2、E3，按 E4 测量规模和瓶颈，按 E5 验证存档与恢复 |
 

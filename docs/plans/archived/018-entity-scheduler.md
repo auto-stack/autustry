@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-018
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: entity-scheduler
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-017]
 affects: [autustry]
@@ -78,7 +78,7 @@ Windows x64、普通 Auto 包、自有样例、预建 dev AV、Python。Java 只
 - [x] T-04 work · 依赖 T-03。规模测试、成本对照和兼容性回归。V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 文档、证据和交接。V05，AC-04。
 - [x] T-06 review · 独立终审核查全部 AC、SD 和候选。
-- [ ] T-07 merge · 待后续合入、归档与交付。
+- [x] T-07 merge · 待后续合入、归档与交付。
 
 ## 9. 复审记录
 
@@ -229,6 +229,16 @@ stage: work · outcome: execution_done · next: review。T-01 至 T-05 与 AC-01
 review_scope: final · outcome: pass · next: merge。批准 7bb2cfd67b45ff479ad3509bbb3fdebc8bc55577，执行交接 ea80a2c52baeb2cbe44f7e37cf256cb8efef643d。独立复审见 plan-018-entity-scheduler 的 docs/reviews/018-entity-scheduler.md，复审提交 9e1c4327508fccc90f2b747db57b49af8c7c8bf1 只增报告。Autustry 候选 42334ee58bb16e0b2d53feb68deb68adfce9716d。语言依赖 7e18869d7f76c880dc0a887d02f8265f8ee996ee，无语言代码差异。AC-01 至 AC-04、SD-01 和 SD-02 通过。范围为普通 Auto 中性实体管理样例及独立 AV 容量测量。保留标准 worker 限制，未验证实际图形帧性能。
 
 T-07 留待后续交付。保留 013 至 018 开发树和主线在途工作。后续需按依赖次序处理、核对合并结果、固定组并集及实际消费入口。
+
+### 2026-12-29 · stage: merge · PLAN-018 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 24287800ee571e42554109ea5de313e73d486d7a。受审候选 42334ee58bb16e0b2d53feb68deb68adfce9716d 在主线对应 05f1ed0170d924823594b3e028e30b1082234bc4。复核 018 的 AV、账本、规模和帧共 455 项冻结记录，输入摘要一致。
+
+landed · 沿用 auto-lang master 7e18869d7f76c880dc0a887d02f8265f8ee996ee。Autustry main 快进 d4967b137ff372e364ed5b12694f952dca974715 → cb0673694d0ec4000d6bf2438761155d1a6c41e3。range-diff 等价，ae726b3143 → 164051f3aa，0d33d5ceef → e2084041c0，db73ecc1fc → 2b6086985f，ff59061d56 → a44ade2f34，7ba0ad1177 → 7bf620fd51，5fe82ebaea → cc651e00df，71b7222491 → f16ac4ab96，42334ee58b → 05f1ed0170，9e1c432750 → cb0673694d。
+
+canonical_verified · 交付树 4023988605512e951b504c5cde86f730b0483c03 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 7/7，见[交付报告](../../reports/018-entity-scheduler.md)及[独立终审](../../reviews/018-entity-scheduler.md)。清理另记。
 
 ## 10. 待澄清事项
 

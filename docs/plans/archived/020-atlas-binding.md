@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-020
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: atlas-binding
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 6
 depends_on: [PLAN-019]
 affects: [autustry]
@@ -36,7 +36,7 @@ Windows，Python 与 Pillow，Auto，现有 dev AGE 2D 宿主。用户允许补�
 
 ## 4. 需求分析与背景调查
 
-- 共享 main 88f3401。执行基线 fix/survey-player-focus 89dc4a43e3358cd6ee577c9184174758f3a709a0，含已审 019 及玩家选点修正。基线 docs/designs/autustry-game.md 后续资源与图层验证建议、docs/roadmaps/autustry.md 近期顺序、[既有资料](../reports/java-sprite-binding.md)、[原版观察](../reports/onset-lifecycle.md)、examples/survey、tools/catalog_auto.py、examples/catalog/selection.at、tests/inspection。共享计划只改本文件，其他树保留。
+- 共享 main 88f3401。执行基线 fix/survey-player-focus 89dc4a43e3358cd6ee577c9184174758f3a709a0，含已审 019 及玩家选点修正。基线 docs/designs/autustry-game.md 后续资源与图层验证建议、docs/roadmaps/autustry.md 近期顺序、[既有资料](../../reports/java-sprite-binding.md)、[原版观察](../../reports/onset-lifecycle.md)、examples/survey、tools/catalog_auto.py、examples/catalog/selection.at、tests/inspection。共享计划只改本文件，其他树保留。
 - 原始 E:/github/Mindustry 与 E:/autustry-010-check/Mindustry 均为 40da0047a1b78bd11d384ca5ea82e5722b84e0b5。前者提供原图和地图，后者 core/assets/sprites 有主备描述及页。原始图与打包成品是不同入口。旧检查器不解析 AATLS。
 - 重点核查 ClientLauncher、ContentLoader、Block、ContentRegions、Floor 和 Arc 的实际格式。以 019 修正的玩家核心参考格 (276,107) 周围完整 36 × 22 格为范围，文件 X 259–294、Y 97–118，9 类非空内容。检查静态引用和可用区域，不外推游戏帧。
 
@@ -72,7 +72,7 @@ work 执行，review 独立抽验，以下尚未运行。按已有用户授权�
 - [x] T-03 work · 依赖 T-02。AGE 入口和 tests/inspection 回放、负例与校验，V01 至 V03、AC-01 至 AC-03。
 - [x] T-04 work · 依赖 T-03。设计、路线、操作说明及证据，V04、AC-03。
 - [x] T-05 review · 独立终审 AC-01 至 AC-03、SD-01、SD-02。
-- [ ] T-06 merge · 后续交付时复核依赖与合并，不在本轮推送。
+- [x] T-06 merge · 后续交付时复核依赖与合并，不在本轮推送。
 
 ## 9. 复审记录
 
@@ -98,6 +98,16 @@ review_scope: final · outcome: pass · next: merge。批准 1e7aec5c64a140f4416
 - 独立复跑 V01 至 V03 共 8/8，读取器 1 项 0.4153429 秒，检查器 7 项 21.0583305 秒，最长单例 3.8446691 秒，六次 AGE 回放无脚本错误。V04 复核 0.4042739 秒。报告加入后复查 68 份文档、669 条链接、50 个 Python 文件。实窗 1920 × 1200，2.827290 秒就绪。
 - §8 证据目录 Binding-Report.md 列出主备 32 对字段和全部恢复清单。12 份归档共 12 项，原 38022 字节，ZIP 9911 字节，已回读验证。保留 typed、profile 初次失败现场。review 下三份独立记录及用时见终审报告。
 - 结论限两套本地文件与独立诊断图采样。两套均有通用队标。若后续支持仅有专用队标的包，需对齐静态候选与 Auto 对通用队标的前置检查。未在地图显示原始像素。T-06 按依赖次序留待后续交付。
+
+### 2026-12-29 · stage: merge · PLAN-020 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 d04ce93da5d92219abf221600a2c9699d4853159。受审候选 ba84a4e46c3a344f8fd42cecb1154ff3dd0f3df2 在主线对应 4e5b691c6002ea3ce4db5e7702e67f01e9c83b18。本次独立复跑 8/8 通过。逐项准备、检查、清理合计分别为 0.841026、28.298398、0.005713 秒，含解释器的逐项外层合计 29.481385 秒，最长 5.398809 秒。连同归档回读共 29.858259 秒。 前两轮 main 超时，保留现场。第三轮完全通过。
+
+landed · 沿用 auto-lang master 7e18869d7f76c880dc0a887d02f8265f8ee996ee。Autustry main 快进 019d028e823cbb32aea08ad1ef7d7977942b48d0 → ec16abb1d1170820e2d77d1e6740f8f3065405d8。range-diff 等价，057c87526d → 9ce3eb89f6，83323336ce → 90f236a3e4，ba84a4e46c → 4e5b691c60，5930c2193e → ec16abb1d1。
+
+canonical_verified · 交付树 bd917bced458346a41955a054dc861b8a07fd1d3 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 6/6，见[交付报告](../../reports/020-atlas-binding.md)及[独立终审](../../reviews/020-atlas-binding.md)。清理另记。
 
 ## 10. 待澄清事项
 

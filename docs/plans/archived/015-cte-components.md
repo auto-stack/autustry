@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-015
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: cte-components
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-014]
 affects: [autustry, auto-lang]
@@ -77,7 +77,7 @@ work 负责实施，review 独立复核。以下初始均未执行。沿用用�
 - [x] T-04 work · 依赖 T-02、T-03，新增 examples/cte 与 tests/cte，执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 完成 SD-01 至 SD-03、报告和路线，V05、AC-04。
 - [x] T-06 review · 独立终审两仓候选及 V01 至 V05。
-- [ ] T-07 merge · 待后续合入、交付、归档与清理。
+- [x] T-07 merge · 待后续合入、交付、归档与清理。
 
 ## 9. 复审记录
 
@@ -382,6 +382,16 @@ stage: work · outcome: execution_done · next: review。T-01 至 T-05 和 AC-01
 review_scope: final · outcome: pass · next: merge。批准 e73a6a81ae38dc404675ef7c0eace8cd2f9fbc26，执行交接 f3cef6d87f1eb1c082b463a19f070a55822d91a7。独立终审见 plan-015-cte-components 分支 docs/reviews/015-cte-components.md，仅复审文档提交 c5e94541dbdd46c59f9394fac68d0bfd1722b2e4。Autustry 候选 8c51c435db82c6b0c2723a70b27bb4888e7557ee。auto-lang 候选 d2edf85323913168efc50c0d0030e7cccfed6488，相对实测 3a313960407e5c128b90bae6b5a7325aa229d80c 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
 
 本轮验证普通 Auto AV 中的显式跨组件合并、作用域、提前退出与冲突处理。保留 013 至 015 开发分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
+
+### 2026-12-29 · stage: merge · PLAN-015 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 62c3741d92fb1dcaa8d94ae1368c42501b49bf81。受审候选 8c51c435db82c6b0c2723a70b27bb4888e7557ee 在主线对应 56d5385d6e87bdd64f1f01333835c9a6381b9c37。三组固定测试共通过 1664 项，原有忽略 3 项，已选未执行 0 项。统一准备 159.553019 秒，运行 86.001883 秒。复核 018 的 AV、账本、规模和帧共 455 项冻结记录，输入摘要一致。
+
+landed · auto-lang master a41cf190a141a639324da0cf27a8a25a399881af → d2edf85323913168efc50c0d0030e7cccfed6488。Autustry main 快进 8f2059cb91e1ea4eb60d3b6888b1886d60f549b8 → 3685e91b111290401cbdc6cfdf202e6aec7b3afa。range-diff 等价，6ac7158aa5 → 7037ed4060，5015377cab → c323ef10df，8c51c435db → 56d5385d6e，c5e94541db → 3685e91b11。
+
+canonical_verified · 交付树 8f9c89bf4db8c95424adb3b896389e6899fdf126 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 7/7，见[交付报告](../../reports/015-cte-components.md)及[独立终审](../../reviews/015-cte-components.md)。清理另记。
 
 ## 10. 待澄清事项
 

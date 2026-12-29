@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-019
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: msav-survey
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 5
 depends_on: [PLAN-010, PLAN-018]
 affects: [autustry]
@@ -36,9 +36,9 @@ Windows、Python、Auto、既有 AGE 2D dev 播放器。输入只读，输出保
 
 ## 4. 需求分析与背景调查
 
-- 共享 main 5304c81，候选 9e1c4327508fccc90f2b747db57b49af8c7c8bf1 的 docs/roadmaps/autustry.md 近期顺序、docs/designs/autustry-game.md、[010 交付](../reports/010-msav-inspection.md)、[v11](../reports/msav-v11.md)、tools/msav_inspect.py、examples/inspection 与 tests/inspection。原工具只计数，首图 512 × 512。
-- client/world.py、client/menu.at、tests/client/world_probe.py 和 [009 浏览入口](../reports/009-browse-world.md) 已支持方格、浏览区域、指针缩放和中键平移。沿用发布程序 auto-ui 5cec99617。共享引擎树有其他开发工作。
-- 用户指定 E:/github/Mindustry，40da0047a1 的 core/assets/maps/erekir/onset.msav。对照 [原版启动记录](../reports/onset-lifecycle.md)。仅检查文件层，不推算新局滤镜。
+- 共享 main 5304c81，候选 9e1c4327508fccc90f2b747db57b49af8c7c8bf1 的 docs/roadmaps/autustry.md 近期顺序、docs/designs/autustry-game.md、[010 交付](../../reports/010-msav-inspection.md)、[v11](../../reports/msav-v11.md)、tools/msav_inspect.py、examples/inspection 与 tests/inspection。原工具只计数，首图 512 × 512。
+- client/world.py、client/menu.at、tests/client/world_probe.py 和 [009 浏览入口](../../reports/009-browse-world.md) 已支持方格、浏览区域、指针缩放和中键平移。沿用发布程序 auto-ui 5cec99617。共享引擎树有其他开发工作。
+- 用户指定 E:/github/Mindustry，40da0047a1 的 core/assets/maps/erekir/onset.msav。对照 [原版启动记录](../../reports/onset-lifecycle.md)。仅检查文件层，不推算新局滤镜。
 
 ## 5. 详细设计
 
@@ -68,7 +68,7 @@ work 负责 V01 至 V03，review 独立抽验。初始均未执行。遵从既�
 - [x] T-02 work · 依赖 T-01。新增 examples/survey 和验证，在 AGE 显示及操作。V02、AC-02。
 - [x] T-03 work · 证据、设计与路线更新。V03、AC-03。
 - [x] T-04 review · 终审 AC-01 至 AC-03 和 SD-01。
-- [ ] T-05 merge · 留待后续交付。
+- [x] T-05 merge · 留待后续交付。
 
 ## 9. 复审记录
 
@@ -95,6 +95,16 @@ review_scope: final · outcome: pass · next: merge。批准 919a3d0932c5c9de8d1
 附加 1920 × 1200 AGE 脚本检查见 scaled.py、scaled1.log、scaled2.log。第一轮回放的相机断言误按基准窗口取 160 × 90，实际按物理比例为 160 × 100，UI 在 [0,60,1920,1080]。原先的全图探针以像素左边缘换算，取到 (760,550)，偏离实际图标。按像素中心核对 (761,551)、(752,687)、(735,822) 和平移后的选框，第二轮耗时 5.990775 秒通过。候选和原有测试未变。实窗完整手势仍未独立验证。
 
 T-05 留待后续按依赖顺序交付，保留开发树。实体性能优化后移。
+
+### 2026-12-29 · stage: merge · PLAN-019 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 9331481f29d049583aa648f1ae10dfc67fdebc6b。受审候选 59063cad179345b2078b951e1e0a9f43f90e85c4 在主线对应 4f44d3a836185ee4edf9e2ed152220d5f4d9fc2b。本次独立复跑 43/43 通过。逐项准备、检查、清理合计分别为 4.744498、16.598176、0.017087 秒，含解释器的逐项外层合计 23.371971 秒，最长 5.765721 秒。连同归档回读共 23.933306 秒。
+
+landed · 沿用 auto-lang master 7e18869d7f76c880dc0a887d02f8265f8ee996ee。随后一并合入玩家核心定位修正 89dc4a43e3358cd6ee577c9184174758f3a709a0 → 019d028e823cbb32aea08ad1ef7d7977942b48d0。Autustry main 快进 cb0673694d0ec4000d6bf2438761155d1a6c41e3 → b4cd3b0325ff6fdbc74ecdfa503bde160722d2c1。range-diff 等价，0e7e02dc6d → 0a76768e24，c055a0645c → deca96cf5a，59063cad17 → 4f44d3a836，cfba024cf3 → b4cd3b0325。
+
+canonical_verified · 交付树 34f4c48f1868185cfeb05a42b2d4f5b0d2bc4ac6 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 5/5，见[交付报告](../../reports/019-msav-survey.md)及[独立终审](../../reviews/019-msav-survey.md)。清理另记。
 
 ## 10. 待澄清事项
 

@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-017
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: cte-registry
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-016]
 affects: [autustry, auto-lang]
@@ -77,7 +77,7 @@ work 执行 V01 至 V05，review 独立核查，merge 另验实际合入。正�
 - [x] T-04 work · 依赖 T-02、T-03。新增 examples/cte/registry 与 tests/cte/registry.py，完成 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 完成 SD-01 至 SD-03、报告与路线，V05，AC-04。
 - [x] T-06 review · 独立终审核对两仓候选、V01 至 V05。
-- [ ] T-07 merge · 待后续合入、归档与交付。
+- [x] T-07 merge · 待后续合入、归档与交付。
 
 ## 9. 复审记录
 
@@ -530,6 +530,16 @@ stage: work · outcome: execution_done · next: review。T-01 至 T-05、AC-01 �
 review_scope: final · outcome: pass · next: merge。批准 af6cd7e828c27ee1b03578c39841d88d659843d1，执行交接 91a50e48f3c1f77e2226883d7da15df9ea3d4030。独立终审见 plan-017-cte-registry 分支 docs/reviews/017-cte-registry.md，仅复审文档提交 eaa88bf81bb133b26d1b352430a7642d78f7ceae。Autustry 候选 e0ba4bf8f531c1b1db6234f095c48abf7fb5b960。auto-lang 候选 7e18869d7f76c880dc0a887d02f8265f8ee996ee，相对实测 78c320c09e69748ca66ff3473f99ced066502346 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
 
 本轮验证普通 Auto AV 中的稳定编号、注册绑定、类型工厂、生命周期钩子和实际实例调度。保留 013 至 017 开发分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
+
+### 2026-12-29 · stage: merge · PLAN-017 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 980fe46981fba96d020a4f58ca85e75008603143。受审候选 e0ba4bf8f531c1b1db6234f095c48abf7fb5b960 在主线对应 d52c1e44f9c015033382fc93140e3fe4e92553c3。三组固定测试共通过 1664 项，原有忽略 3 项，已选未执行 0 项。统一准备 159.553019 秒，运行 86.001883 秒。复核 018 的 AV、账本、规模和帧共 455 项冻结记录，输入摘要一致。
+
+landed · auto-lang master 1395e53b930e71b9bee890b41b3b1552b8db2abb → 7e18869d7f76c880dc0a887d02f8265f8ee996ee。Autustry main 快进 216d00fc45e1beccb61839df1a4a2e991412178b → d4967b137ff372e364ed5b12694f952dca974715。range-diff 等价，0c546090e1 → b795c6356a，691d8ae76f → d018b18210，c9f796d0be → 994147f9b7，711ad4ecf0 → 0bfdc4e3f0，d7d088f205 → 8fda98cb71，9429ca8b72 → 07d140efc7，e0ba4bf8f5 → d52c1e44f9，eaa88bf81b → d4967b137f。
+
+canonical_verified · 交付树 b89b3bec9479f08fd9224c3c782d16884a9f97d9 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 7/7，见[交付报告](../../reports/017-cte-registry.md)及[独立终审](../../reviews/017-cte-registry.md)。清理另记。
 
 ## 10. 待澄清事项
 

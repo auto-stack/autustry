@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-013
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: cte-methods
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-012]
 affects: [autustry, auto-lang]
@@ -36,7 +36,7 @@ Windows x64、Python、Rust、普通 Auto 单文件和包、预建 dev av-worker
 
 ## 4. 需求分析与背景调查
 
-- Autustry main 12b0260。[首版对应](../designs/autustry-game.md#首版对应与后续重构)、[近期顺序](../roadmaps/autustry.md#近期顺序)、[Java 处理器](../reports/java-compile-time.md)、[012 交付](../reports/012-cte-records.md)、[记录生成](../reports/cte-records.md)。原规则只生成字段，包入口尚不接受。
+- Autustry main 12b0260。[首版对应](../../designs/autustry-game.md#首版对应与后续重构)、[近期顺序](../../roadmaps/autustry.md#近期顺序)、[Java 处理器](../../reports/java-compile-time.md)、[012 交付](../../reports/012-cte-records.md)、[记录生成](../../reports/cte-records.md)。原规则只生成字段，包入口尚不接受。
 - E:/github/Mindustry 40da0047a1，annotations/src/main/java/mindustry/annotations 下 BaseProcessor.process/write、entity/EntityProcess.process。核对前轮写出接口、后轮读取生成标注及补方法的分工。区分 javac 回调、处理器有效轮次与 Auto 显式依赖。
 - auto-lang master e812b0f32b。crates/core/src/source 下 record_expansion.rs、cst/project.rs、cst/frontdoor.rs、packages/binding.rs 的 bind_package_syntax_inner、Walker::type_name、单态化和源定位。crates/av/src/language_source_worker.rs 的 run_project 支持多文件请求。主检出 rust/ 有在途文件，隔离不动。用户已允许隔离并行，保留验收条件。
 
@@ -79,7 +79,7 @@ Windows x64、Python、Rust、普通 Auto 单文件和包、预建 dev av-worker
 - [x] T-04 work · 依赖 T-02、T-03，在 examples/cte、tests/cte 落实并执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 同步 SD-01 至 SD-03 和研究、路线，V05，AC-04。
 - [x] T-06 review · 独立验证两仓候选及 V01 至 V05。
-- [ ] T-07 merge · 后续获授权合入、报告、归档、清理。
+- [x] T-07 merge · 后续获授权合入、报告、归档、清理。
 
 ## 9. 复审记录
 
@@ -239,6 +239,16 @@ stage: work · outcome: execution_done · next: review。AC-01 至 AC-03 的实�
 review_scope: final · outcome: pass · next: merge。批准 e6a97eebe0bc81634532ce52988efd8feed8677d，执行交接 8cbc13a1e48fee49647e5b4d1889db9e7e2af213。独立终审见 plan-013-cte-methods 分支 docs/reviews/013-cte-methods.md，仅复审文档提交 f74d07eb948fd2f7bfa519ac42334f0501a168e7。冻结的实现为 Autustry ea63f76d22e87c2473c5d06733093d6bb22204c3 与 auto-lang 23112279a9820bd99f5f4ad8c9a4b8cce2344b32。AC-01 至 AC-04 通过。SD-01、SD-02 归 auto-lang，SD-03 及上层路线归 Autustry。仅覆盖普通 Auto AV 的受限访问器及显式导入生成。
 
 当前专树位于 E:/autostack/.wt/autustry-013/。正式合入前核对两仓基线、编译器依赖与固定组覆盖，按真实入口处理新冲突和复测。本轮仅正式交付 PLAN-012。PLAN-013 进入 reviewed，T-07 待后续合入、交付和归档。
+
+### 2026-12-29 · stage: merge · PLAN-013 r1
+
+prepared · 批准方案核对通过。终审 Git 对象 822aba6c826136cc5ddad6bcd414fd85ea2846da。受审候选 ea63f76d22e87c2473c5d06733093d6bb22204c3 在主线对应 22f579c14a6ac5d5afc3ae4f8d1db42df197fe99。三组固定测试共通过 1664 项，原有忽略 3 项，已选未执行 0 项。统一准备 159.553019 秒，运行 86.001883 秒。复核 018 的 AV、账本、规模和帧共 455 项冻结记录，输入摘要一致。
+
+landed · auto-lang master e812b0f32bf853cfad8e2c18517d60a70197bb48 → 23112279a9820bd99f5f4ad8c9a4b8cce2344b32。Autustry main 快进 667fcf1f0520d6e1ae01d8220df9becc7071b7e8 → 6c2c1339421df205945ff0638cc7b4bb9e1efaf1。range-diff 等价，741f67495b → ab9d0049d8，a899b7e214 → de0f6991e1，d1e7c6e52d → 2ad2c36c25，a69e2262fe → 1975968ef6，ea63f76d22 → 22f579c14a，f74d07eb94 → 6c2c133942。
+
+canonical_verified · 交付树 0d4694b2eaf736fb72a9b606249b03ee6e0ee27c 与预览一致。规范对象、实际执行清单和限制见[联合核验](../../reports/013-020-integration.md)。
+
+archived · 7/7，见[交付报告](../../reports/013-cte-methods.md)及[独立终审](../../reviews/013-cte-methods.md)。清理另记。
 
 ## 10. 待澄清事项
 
