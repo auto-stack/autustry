@@ -71,6 +71,7 @@ ERRORS = {
     "position": (RULE + "\nfn main() int { return 1 }", "attribute-position"),
     "duplicate-rule": (RULE + "\n" + MINIMAL, "attribute-duplicate"),
     "generic": (change(MINIMAL, "Test { code int", "Test<T> { code T"), "cte.record"),
+    "generic-shadow": (RULE + "\ntype Test<T> { code T }\n" + PLAIN, "cte.record"),
     "alias": ("type TestRow = int\n" + MINIMAL, "cte.duplicate"),
     "type-clash": (change(MINIMAL, "{type}Row", "Test"), "cte.duplicate"),
     "late-clash": ("type WireFlagRowData { ok bool }\n" + THREE, "cte.duplicate"),
