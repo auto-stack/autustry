@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-026
-status: execution_done
+status: executing
 feature_name: onset-logistics-power
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 4
 total_steps: 7
 depends_on: [PLAN-025]
 affects: [autustry]
@@ -92,7 +92,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 
 - [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（扩大盆地边界含 `graphitic-wall`、28 区域 AATLS 绑定、顶部/右侧 Stage D HUD 与单入口 `"dispatch"` 含 `on_interact`）。V01、AC-01。
 - [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`beam-node` 电网传播、`duct-router`、`duct-bridge`、`cliff-crusher`、`silicon-arc-furnace`、4 类物品流转、`Q`/`E`/`R` 旋转、右键拆除/取消、`evoke` `Mine Beam [M]` 与切包恢复）并构建 `main`/`compact` 项目。AC-02。
-- [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_logistics.py` 6/6、刷新 5 张截图并目视核验、生成 `Open-Onset-Logistics.cmd`。V02、V03、AC-02、AC-03。
+- [ ] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_logistics.py` 6/6、刷新 5 张截图并目视核验、生成 `Open-Onset-Logistics.cmd`。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03 · 在 Stage D 构建上复跑 `test_onset_build.py` 6/6（允许 `stage in ("C","D")`）与 `test_onset_play.py` 6/6。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/026-onset-logistics-power.md` 并置 `reviewed`。AC-05。
@@ -117,6 +117,14 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
   - `test_onset_play.py` **6/6 PASS**（`0.1266s`–`7.6579s <= 10.000s`）
 - **产物与卫生**：`D:/autostack/plan-artifacts/plan-026/autustry-logistics-power/` 已提供 `Open-Onset-Logistics.cmd` 与全部 5 张目视核验截图（`01_power_grid.png`..`05_logistics_2048.png`，零 HUD 重叠）；`py_compile` 4/4 OK、Markdown 相对链接 758/758（0 失效）、`specs.json == 0`、`git diff --check` rc=0。
 - **待闭环门禁**：`T-06` 独立终审（`auto-plan-review`），`T-07` 合入、归档与清理。
+
+2026-12-30 · stage: review · PLAN-026 r1 · outcome: needs_fix · next: work（定向修复 `AC-03`）。
+- **审阅基线**：`reviewed_commit: 6a2bd80d44595fb2cfd2897b743ee6cf52ca3bc1`；独立终审报告提交 `1bfe1dfa3bc6b8a197fa988872bc355ec6aef216`（`docs/reviews/026-onset-logistics-power.md`）。
+- **已通过项（复用证据）**：`AC-01` PASS、`AC-02` PASS（Stage D 6/6 外层 `0.1283s`–`8.7103s`）、`AC-04` PASS（Stage C 6/6 外层 `0.1269s`–`7.6520s`、Stage B 6/6 外层 `0.1305s`–`7.2715s`、`py_compile` 4/4、Markdown 链接 `847/847`、`git diff --check` rc=0、`specs.json == 0`）、`SD-01` PASS。
+- **阻断项（重开 `T-03`）**：
+  - `F-01`（`AC-03`）：`D:/autostack/plan-artifacts/plan-026/autustry-logistics-power/screenshots/` 下 5 张交付截图全部早于 `02:19:02` 最终构建（`05_logistics_2048.png` 缺失金色光束、`02`/`05` 残留旧两行文案、`03` 显示旧 `Smelt: 2`），且 `router_and_bridge_logistics --shots` 触发 `9.4s` 超时。
+  - `F-02`（`AC-03`）：右侧 `build_bar` 中 `b_mine`（`Mine Beam [M]`）42 px 高亮框覆盖 `screen y=533..574`，与 `b_leg`（`Gr+Sa+Pwr -> Silicon`，`y=560` -> `screen y=565..574`）发生 100% 垂直重叠。
+- **修复范围**：扩大 `build_bar` / `b_acc` 高度至 `608` 并将 `b_leg` 下移至 `y=580`（不动任何按钮坐标），优化 `test_onset_logistics.py` 步进写法确保 `--shots` 稳定在 `9.4s` 内完成，重建 `main`/`compact` 并重新生成与目视核验全部 5 张截图。
 
 ## 10. 待澄清事项
 
