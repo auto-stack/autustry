@@ -35,6 +35,22 @@ fn main() int {
     return 0
 }
 """
+NESTED = """
+type Payload { x int }
+type Code = int
+#[ct_fields("{type}Row", "r_{field}", "Wire{type}", "w_{field}")]
+type Envelope {
+    token Code
+    payload Payload
+}
+fn width<T>(row T) int {
+    return #{ ct_field_count(T) }
+}
+fn main() int {
+    let x = WireEnvelopeRow { w_r_token: 11, w_r_payload: Payload { x: 7 } }
+    return width<WireEnvelopeRow>(x) * 100 + x.w_r_token + x.w_r_payload.x
+}
+"""
 # Only the input record changes. Keep the same query and rule throughout.
 SHAPE = """
 #[ct_fields("{type}View", "c{index}_{field}", "Packed{type}", "p_{field}")]
@@ -75,16 +91,16 @@ ERRORS = {
 CASES = (
     "sample", "three", "order", "rename", "add", "remove", "changed", "new-names",
     "no-meta", "revoked", "no-scalar", "recovery", "wrong-type", "unknown", "readonly",
-    "eight", "plain", *ERRORS,
+    "eight", "plain", "nested", "empty-input", *ERRORS,
 )
 
 
 def exercise(case, worker, root):
-    def run(source, value=None, *, ct=0, hits=0, caps=ALL, error=None, token="ct_fields"):
+    def run(source, value=None, *, ct=0, hits=0, caps=ALL, calls=0, error=None, token="ct_fields"):
         row = send(worker, root / "store", source, caps)
         counts = row["counters"]
         require((counts["ct_execute"], counts["ct_hits"], counts["runtime_calls"])
-                == (ct, hits, 0), row)
+                == (ct, hits, calls), row)
         if not error:
             require(row["outcome"] == "success" and row["channel"] == "value"
                     and row["diag"] is None and type(row["value"]) is int
@@ -142,6 +158,11 @@ def exercise(case, worker, root):
         rule = "#[ct_fields(" + ", ".join([ROUND] * 8) + ")]"
         run(change(change(MINIMAL, RULE, rule), "return 1",
                    "let end = TestXXXXXXXX { code: 13 }\n    return end.code"), 13)
+    elif case == "nested":
+        run(NESTED, 218, calls=1)
+    elif case == "empty-input":
+        source = change(MINIMAL, "code int", "")
+        run(change(source, "return 1", "return #{ ct_field_count(TestRow) }"), 0)
     elif case == "plain":
         run(PLAIN, 1, caps=(AV,))
     else:
