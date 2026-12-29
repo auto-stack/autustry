@@ -1,10 +1,10 @@
 # PLAN-026 独立终审报告 · Stage D：物流、电网、硅冶炼生产链与飞船采矿光束
 
 - **Plan ID & Revision**: `PLAN-026`（`onset-logistics-power`），`plan_revision: 1`
-- **Review Scope**: `review_scope: final`
-- **Verdict**: **`needs_fix`**
-- **Reviewer**: 独立终审子代理（与 T-01–T-05 实施会话隔离，只读代码与契约审计 + 独立复跑 Stage D 6/6、Stage C 6/6 与 Stage B 6/6 + 全部 5 张交付截图目视与像素核验 + 基于冻结 `02:19:02` 工程的临时复拍对照 + 文档/链接/卫生核验；不修改任何代码、不编辑 `D:/autostack/autustry/docs/plans/026-onset-logistics-power.md`、不合入、不推送）
-- **Reviewed At**: 2026-12-30
+- **Review Scope**: `review_scope: final`（Round 2 聚焦复审闭环，保留 Round 1 `needs_fix` 历史记录）
+- **Verdict**: **`pass`**（Round 2 聚焦复审通过，绑定 `reviewed_commit: 301c4bf491e13c66d7bde443f02e05abbee4c578`；Round 1 `6a2bd80d44595fb2cfd2897b743ee6cf52ca3bc1` 曾出具 `needs_fix`，见第 1–7 节历史记录）
+- **Reviewer**: 独立终审子代理（与 T-01–T-05 及修复会话隔离，Round 1 + Round 2 独立只读审计、独立实测复跑、全部 5 张截图高分辨率目视与像素级核验；不修改任何代码、不编辑 `D:/autostack/autustry/docs/plans/026-onset-logistics-power.md`、不合入、不推送）
+- **Reviewed At**: 2026-12-30（Round 1 `needs_fix` @ `1bfe1dfa3bc6b8a197fa988872bc355ec6aef216`；Round 2 focused re-review `pass`）
 
 ## 1. 冻结基线与范围核验
 
@@ -127,3 +127,58 @@
 
 - **当前 `reviewed_commit`**：`6a2bd80d44595fb2cfd2897b743ee6cf52ca3bc1`（`autustry` 分支 `plan-026-onset-logistics-power`，8 文件，+2125/-373）。本次审阅仅追加本文件 `docs/reviews/026-onset-logistics-power.md`（独立 documentation-only commit），未改动任何代码文件与共享计划。
 - **下一步（`needs_fix`）**：由主协调会话更新 `D:/autostack/autustry/docs/plans/026-onset-logistics-power.md` §9 `stage: review` 回执并置 `status: executing`（重开受 `AC-03` 影响的 `T-03` / 关联任务，保留已通过的 `AC-01`、`AC-02`、`AC-04` 与 `SD-01` 证据）；实施工作树完成 `F-01` 与 `F-02` 定向修复后，提交聚焦复审（`T-06`），通过后再进入 `T-07 merge`。
+
+---
+
+## 8. Round 2 聚焦复审（Focused Re-Review · `verdict: pass`）
+
+- **Round 2 基线**：
+  - 共享计划（只读未改写）：`D:/autostack/autustry/docs/plans/026-onset-logistics-power.md`（`main` 提交 `55e72f5ae6cb293dacc8f268df4576194d3e50c6`，`status: execution_done`，`current_step: 5`，`plan_revision: 1`）。
+  - 实施工作树：`D:/autostack/.wt/autustry-026/autustry`（分支 `plan-026-onset-logistics-power`），基线 `990686c3e6679278b7f8e9210cbb43fea7d07151`，最新精确 **`reviewed_commit: 301c4bf491e13c66d7bde443f02e05abbee4c578`**（相对 Round 1 审阅提交 `1bfe1dfa3bc6b8a197fa988872bc355ec6aef216` 仅 2 文件 `+10 / -9`：`examples/onset_play/build.py` 与 `tests/inspection/test_onset_logistics.py`）。
+  - 复用播放器：`D:/autostack/plan-artifacts/plan-024/autustry-unit-control/bin/age-2d-window.exe`（SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`，复用 Round 1 核验）。
+  - 产物根：`D:/autostack/plan-artifacts/plan-026/autustry-logistics-power/`（`projects/{main,compact}`、`screenshots/01_power_grid.png`–`05_logistics_2048.png`、`Open-Onset-Logistics.cmd`）。
+
+### 8.1 修复 Diff 与阻断项闭环核验（`F-01`、`F-02` 全部关闭）
+
+- **`F-02` 关闭（`AC-03` HUD 零遮挡）**：
+  - 审阅 `git diff 1bfe1dfa3bc6b8a197fa988872bc355ec6aef216..301c4bf491e13c66d7bde443f02e05abbee4c578 -- examples/onset_play/build.py`：`build_bar` 与 `b_acc` 高度由 `592` 扩至与左侧 `rail` 对称的 `608`，`b_leg`（`"[color=#93aec5]Gr+Sa+Pwr -> Silicon[/color]"`）由 `y=560` 下移至 `y=580`；**全部 Stage B/C/D 按钮坐标零改动**。
+  - 核对产物 `projects/main/project/project.json` 与 `projects/compact/project/project.json`：`build_bar` 均为 `[1084, 12, 1268, 620]`，`b_acc` 均为 `[180, 0, 184, 608]`，`b_mine` 均为 `[12, 521, 172, 549]`，`b_leg` 均为 `[12, 580, 172, 623]`。
+  - 对刷新后 `screenshots/04_evoke_mine.png` 逐行像素检测：`b_mine` 高亮焦点框位于 `screen y = 533..574`，`b_leg` 字形位于 `screen y = 582..590`，两者之间存在 **7 px 清晰空隙**（`y = 575..581`），逐行 `overlaps_b_mine = False`，零遮挡。
+- **`F-01` 关闭（`AC-03` 截图与最终构建完全同步）**：
+  - 审阅 `git diff 1bfe1dfa3..301c4bf4 -- tests/inspection/test_onset_logistics.py`：`limit = 18.0 if shots_dir else 9.4` 与 `if not args.shots and end - START > 10.0:` 严格限定于显式 `--shots` 导出路径；日常无 `--shots` 运行完整保留 `limit_sec=9.4` 与严格 `<= 10.000s` 校验，零隐式编译。
+  - 时间戳溯源核验：`projects/main/project/project.json`（`02:30:36`）、`projects/main/project/onset_play.at`（`02:30:36`）、`projects/compact/project/project.json`（`02:30:39`），全部 5 张截图均严格晚于构建时间：`01_power_grid.png`（`02:30:51`）、`04_evoke_mine.png`（`02:31:18`）、`05_logistics_2048.png`（`02:31:27`）、`02_router_bridge.png`（`02:32:41`）、`03_silicon_smelt.png`（`02:32:52`）。
+  - 高分辨率逐张目视核验全部 5 张刷新截图：
+    - `01_power_grid.png`：3 段金色光束精准连通涡轮 → 两座光束节点 → 钻头，`Be: 34 Pwr: +60 (L:3)`，右下角 `Gr+Sa+Pwr -> Silicon` 与 `Mine Beam [M]` 清晰分离。
+    - `02_router_bridge.png`：桥跨越过实心 `beryllium-wall`、`duct-router` 双支路分流、`Mined: 1, Be: 86`，右下角已更新为单行 `Gr+Sa+Pwr -> Silicon` 且零重叠。
+    - `03_silicon_smelt.png`：顶部显示最新 `Smelt: 3` 与 `Pwr: +60 (L:3)`，石墨钻头 + 碎岩机 + 3×3 电弧炉 + 3 段金色电网光束完整清晰，右下角零重叠。
+    - `04_evoke_mine.png`：`evoke` 采矿激光直连 `ore-wall-beryllium`、`Be: 153 Mined: 3`，高亮激活的 `Mine Beam [M]` 与下方 `Gr+Sa+Pwr -> Silicon` 清晰分离零遮挡。
+    - `05_logistics_2048.png`：`Fallback 2048` 切包后顶部 `(285,395)` 光束节点与 `(289,395)` 涡轮之间**金色电网光束清晰可见**（`Pwr: +60 (L:1)`），路由器与桥跨重建完整，右下角已更新为单行 `Gr+Sa+Pwr -> Silicon` 且零重叠。
+
+### 8.2 Round 2 独立复跑实测与复用证据总览
+
+运行前即时核查 `Win32_Process`（`cargo.exe` / `rustc.exe` / `rust-lld.exe` / `link.exe`），返回 **`OCCUPANCY_IDLE`**（资源等待 `0.0000s`）。
+
+| 测试模块 / 实际范围 | 结果与执行/排除计数 | Preparation/build | Discovery | Tests (sum of inner) | Cleanup | Total wall time |
+|---|---|---:|---:|---:|---:|---:|
+| **Round 2 本次实测** · Stage D `tests/inspection/test_onset_logistics.py`（6 项，无 `--shots`，针对 `301c4bf4` 重建产物） | **6/6 PASS**（0 skipped, 0 excluded） | `0.0000s`（复用预建产物） | N/A（显式 `--case`） | `36.4277s` | 含于各用例（`0.0026s`） | **`36.6207s`** |
+| **Round 2 本次实测** · 卫生与产物核验（`py_compile` 4 文件 + `git diff --check` + `specs.json == 0` + 时间戳/JSON/像素核验） | **ALL PASS**（0 errors） | `0.0000s` | — | `< 1.0s` | `0.0000s` | `< 1.0s` |
+| **复用 Round 1 独立实测（未改动范围）** · Stage C `test_onset_build.py` 6/6（`@6a2bd80d4` / `@1bfe1dfa3`；`301c4bf4` 未改动任何按钮坐标或 `.at` 逻辑，且 work 修复轮亦已复跑 6/6 PASS `0.1264s`–`7.7278s`） | **6/6 PASS**（复用证据） | `0.0000s` | N/A | `30.8223s` | `0.0024s` | `31.0196s`（Round 1） |
+| **复用 Round 1 独立实测（未改动范围）** · Stage B `test_onset_play.py` 6/6（`@6a2bd80d4` / `@1bfe1dfa3`；左侧栏坐标与 `.at` 逻辑零改动） | **6/6 PASS**（复用证据） | `0.0000s` | N/A | `35.6891s` | `0.0035s` | `35.8842s`（Round 1） |
+| **复用 Round 1 独立核验（未改动范围）** · Markdown 相对链接（`847/847`, 0 断链）、`age-2d-window.exe` SHA-256 与 `SD-01` 文档核对（`@6a2bd80d4` / `@1bfe1dfa3`） | **ALL PASS**（复用证据） | — | — | `< 1.0s` | — | `< 1.0s`（Round 1） |
+
+#### Round 2 新增用例逐项实测表（`tests/inspection/test_onset_logistics.py` 6/6，无 `--shots`，`@301c4bf4`）
+
+| New case ID | What behavior and oracle it tests | Profile | `prep` (s) | `checks` (s) | `cleanup` (s) | 内层 `seconds` | 外层 `wall_s` | Result / `<=10s` gate |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| `test_onset_logistics.py::manifest` | 校验 `512×512`、`stage=="D"`、无 `.msav`、图集 SHA-256、盆地资源与主备 28 个 AATLS 区域 | prebuilt dev (`age-2d-window.exe`) | `0.064344` | `0.030844` | `0.000219` | `0.095407` | `0.1284` | **PASS**（`<= 10.000s`） |
+| `test_onset_logistics.py::power_grid_and_beam_node` | 四向正交 10 格多跳光束电网，`power=="60", powerLinks=="3", borePowered=="1"` | prebuilt dev | `0.064976` | `6.257858` | `0.000571` | `6.323405` | `6.3536` | **PASS**（`<= 10.000s`） |
+| `test_onset_logistics.py::router_and_bridge_logistics` | 跨实心铍墙 `duct-bridge` 直连 + `duct-router` 分流，`bridged=="5", routed=="5", mined=="1", be=="86"` | prebuilt dev | `0.064451` | `8.499961` | `0.000421` | `8.564832` | `8.5971` | **PASS**（`<= 10.000s`） |
+| `test_onset_logistics.py::smelt_silicon_chain` | 负例 `furnaceBlocked=="1"` + 接电后 `furnacePowered=="1", powerLinks=="3", smelted=="3", be=="1"` | prebuilt dev | `0.066137` | `8.592138` | `0.000408` | `8.658683` | `8.6903` | **PASS**（`<= 10.000s`） |
+| `test_onset_logistics.py::evoke_mine_and_controls` | `R`/`Q` 双向旋转、`Mine Beam [M]` 采矿入库（`be=="153", mined=="3"`）与悬停右键拆除退款（`walls=="0"`） | prebuilt dev | `0.063857` | `5.848517` | `0.000526` | `5.912901` | `5.9438` | **PASS**（`<= 10.000s`） |
+| `test_onset_logistics.py::pack_2048_logistics` | 切入 `onset_2048` 保留 `pack=="fallback", power=="60", nodes=="1", routers=="1", bridges=="2", powerLinks=="1"` | prebuilt dev | `0.068765` | `6.803264` | `0.000450` | `6.872479` | `6.9043` | **PASS**（`<= 10.000s`） |
+
+### 8.3 最终验收结论、冻结文档增量与待闭环门禁
+
+- **最终验收结论**：**`AC-01` PASS · `AC-02` PASS · `AC-03` PASS（`F-01`、`F-02` 已验证关闭）· `AC-04` PASS · `AC-05` PASS · `SD-01` PASS → Final Verdict: `pass`**。
+- **冻结实施提交**：`301c4bf491e13c66d7bde443f02e05abbee4c578`（相对基线 `990686c3e6679278b7f8e9210cbb43fea7d07151` 包含 Stage D 实施 `6a2bd80d4` 与 `AC-03` 定向修复 `301c4bf4`；`docs/designs/autustry-game.md` `SD-01`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md` 均已冻结且无 `specs.json` 写入；`supersedes_spec_components: []`、`new_spec_components: []`、`touched_goals: []`）。本轮复审仅更新本文件 `docs/reviews/026-onset-logistics-power.md`（独立 documentation-only commit），`reviewed_commit` 保持不变。
+- **待闭环门禁（`T-07 merge`）**：由主协调会话更新共享计划 `D:/autostack/autustry/docs/plans/026-onset-logistics-power.md` §9 简短 `stage: review`（`pass`）回执并置 `status: reviewed`；随后由 `T-07 merge` 执行本地 `main` 变基快进合入、交付报告发布、计划归档与受护工作树清理（不推送远端）。
