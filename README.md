@@ -12,7 +12,7 @@
 
 **[The Onset · 512×512 全图完整静态复刻（Stage A）](examples/onset/README.md)** · 15 地表、2 矿石、8 静态墙、2 水晶、16 类建筑（743 中心）、3 基地跳转、双线性阴影与深层暗化。
 
-**[The Onset · 玩家飞船 `evoke`、建造、物流电网与炼硅（Stage B+C+D）](examples/onset_play/README.md)** · WASD 飞行、`Mine Beam [M]` 采墙矿、`Q/E/R` 旋转、右键拆除、`beam-node` 光束电网、`duct-router`/`duct-bridge` 物流、`cliff-crusher` 产砂与 `silicon-arc-furnace` 通电炼硅。
+**[The Onset · 完整第一关可玩复刻（Stage B+C+D+E）](examples/onset_play/README.md)** · WASD 飞行、`Mine Beam [M]`、`beam-node` 电网、`duct-router`/`duct-bridge` 物流、`silicon-arc-furnace` 炼硅、`tank-fabricator` 造 `stell` 坦克、RTS 指挥、`breach` 炮塔攻防与摧毁双 Malis 核心通关。
 
 [The Onset 原版启动观察](docs/reports/onset-lifecycle.md) · [MSAV v11 读取](docs/reports/msav-v11.md) · [原图和运行时绑定](docs/reports/java-sprite-binding.md) · [运行独立数据检查器](examples/inspection/README.md)
 

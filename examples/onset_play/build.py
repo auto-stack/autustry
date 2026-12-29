@@ -28,7 +28,7 @@ THEME = dict(panel=style(CARD), button_normal=style([.024, .042, .070, 1]),
              progress_bg=style(LINE), progress_fill=ACCENT, accent_color=ACCENT,
              text_color=[.93, .95, .99, 1])
 
-# 5 Stage B + 9 Stage C + 14 Stage D regions (all bundled Mindustry 40da0047 GPL-3.0 sprites).
+# 5 Stage B + 9 Stage C + 14 Stage D + 14 Stage E regions (all bundled Mindustry 40da0047 GPL-3.0 sprites).
 UNIT_REGIONS = [
     "evoke", "evoke-cell", "circle-shadow", "bullet", "bullet-back",
     "duct-bottom", "duct-top-0",
@@ -41,6 +41,10 @@ UNIT_REGIONS = [
     "cliff-crusher", "cliff-crusher-rotator", "cliff-crusher-top",
     "silicon-arc-furnace", "silicon-arc-furnace-bottom",
     "item-graphite", "item-sand", "item-silicon",
+    "tank-fabricator", "tank-fabricator-top",
+    "stell", "stell-cell", "stell-treads", "stell-weapon",
+    "breach", "breach-heat", "reinforced-block-3",
+    "shell", "missile", "rubble-4-0", "scorch-1-0", "block-select", "circle",
 ]
 
 # Starting player core basin in AGE coordinates (x_lo, x_hi, y_lo, y_hi inclusive).
@@ -99,10 +103,30 @@ def interface():
                  "[color=#ffd37f]Pwr: +{kv.power} (L:{kv.powerLinks})[/color]   "
                  "Mined: {kv.mined}   Smelt: {kv.smelted}", .66),
         ]),
+        # Top-center Combat & RTS Command Bar (Stage E).
+        panel("combat_bar", (240, 54, 800, 50), CARD, [
+            btn("b_fab", (8, 4, 148, 28), "   TankFab (30)", "tool_fab"),
+            panel("dot_t12", (16, 14, 9, 9), GOOD, visible=False),
+            btn("b_breach", (162, 4, 138, 28), "   Breach (25)", "tool_breach"),
+            panel("dot_t13", (170, 14, 9, 9), GOOD, visible=False),
+            btn("b_cmd", (306, 4, 154, 28), "   Select Stell [G]", "cmd_select"),
+            panel("dot_t14", (314, 14, 9, 9), GOOD, visible=False),
+            btn("b_atk", (466, 4, 146, 28), "Assault Malis", "cmd_assault"),
+            text("c_stat", 620, 15, 172,
+                 "[color=#ff9e7d]Stell:{kv.tanks}  Malis:{kv.enemyCores}/2[/color]", .62),
+        ]),
+        # Victory Banner (Stage E, hidden until both Malis cores destroyed; lower-center clears core crater).
+        panel("victory_bar", (320, 480, 640, 88), CARD, [
+            panel("v_acc", (0, 0, 640, 4), GOOD),
+            text("v_title", 16, 14, 608,
+                 "[color=#6ef0a4]VICTORY — THE ONSET CAPTURED![/color]", .95),
+            text("v_sub", 16, 52, 608,
+                 "Both Malis Cores Destroyed  /  Stell Built: {kv.tanks}  /  Turrets: {kv.turrets}  /  Press [Esc] for Core", .60),
+        ], visible=False),
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE D[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE E[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -139,9 +163,9 @@ def interface():
         ]),
         panel("status", (200, 628, 980, 80), CARD, [
             text("st_top", 14, 8, 952,
-                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  {kv.camMode}", .65),
+                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  Stell: {kv.tanks}  /  Malis: {kv.enemyCores}/2", .62),
             text("st_hint", 14, 42, 952,
-                 "[color=#93aec5]WASD: Fly  /  Mouse: Aim  /  LMB: Fire or Build  /  RMB: Decon/Cancel  /  1-9: Tools  /  M: Mine  /  Q/E/R: Rot  /  F: Follow  /  Esc: Core[/color]", .54),
+                 "[color=#93aec5]WASD: Fly  /  LMB: Fire/Build/Move  /  RMB: Decon/Cancel  /  1-9: Tools  /  M: Mine  /  G: Select Stell  /  Q/E/R: Rot  /  F: Follow  /  Esc: Core[/color]", .52),
         ]),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -356,6 +380,19 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         _rect_fn("reg_crusher_top", main_regs["cliff-crusher-top"], fb_regs["cliff-crusher-top"]),
         _rect_fn("reg_furnace", main_regs["silicon-arc-furnace"], fb_regs["silicon-arc-furnace"]),
         _rect_fn("reg_furnace_bot", main_regs["silicon-arc-furnace-bottom"], fb_regs["silicon-arc-furnace-bottom"]),
+        _rect_fn("reg_fab", main_regs["tank-fabricator"], fb_regs["tank-fabricator"]),
+        _rect_fn("reg_fab_top", main_regs["tank-fabricator-top"], fb_regs["tank-fabricator-top"]),
+        _rect_fn("reg_stell", main_regs["stell"], fb_regs["stell"]),
+        _rect_fn("reg_stell_treads", main_regs["stell-treads"], fb_regs["stell-treads"]),
+        _rect_fn("reg_stell_weapon", main_regs["stell-weapon"], fb_regs["stell-weapon"]),
+        _rect_fn("reg_breach_base", main_regs["reinforced-block-3"], fb_regs["reinforced-block-3"]),
+        _rect_fn("reg_breach", main_regs["breach"], fb_regs["breach"]),
+        _rect_fn("reg_breach_heat", main_regs["breach-heat"], fb_regs["breach-heat"]),
+        _rect_fn("reg_shell", main_regs["shell"], fb_regs["shell"]),
+        _rect_fn("reg_missile", main_regs["missile"], fb_regs["missile"]),
+        _rect_fn("reg_rubble4", main_regs["rubble-4-0"], fb_regs["rubble-4-0"]),
+        _rect_fn("reg_scorch", main_regs["scorch-1-0"], fb_regs["scorch-1-0"]),
+        _rect_fn("reg_select", main_regs["circle"], fb_regs["circle"]),
         tile_kind_fn,
     ]
     script_text = (HERE / "onset_play.at").read_text(encoding="utf8") + "\n" + "\n".join(helpers)
@@ -368,7 +405,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     write(project / "project.json", dict(
         schema="age.game2d/2",
-        title="Autustry · The Onset Playable (Stage B+C+D · Logistics & Power)",
+        title="Autustry · The Onset Playable (Stage B+C+D+E · Complete Stage 1)",
         viewport=[1280, 720],
         base_viewport=[1280, 720],
         stretch_mode="canvas_items",
@@ -408,7 +445,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="D",
+        stage="E",
         source_sha256=data.source_sha256,
         injected_limit=limit,
         initial_zone=initial_zone,

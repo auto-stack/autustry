@@ -207,6 +207,8 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 **SD-01 · PLAN-026 Stage D · 物流、光束电网、硅冶炼生产链与飞船采矿。** 在零改动 `auto-ui` / `auto-lang` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md) 至 **28 个原版 AATLS 区域**并扩大 `onset.msav` 生成盆地至 `(245..305, 385..430)`（新增 `5=graphitic-wall` 编码）；新增 `beam-node` 四向正交 10 格光束电网（不动点连通性传播，绘制 `laser` 连线，驱动 `plasma-bore` 2× 加速与 `silicon-arc-furnace` 通电门控）、`duct-router` 轮询分流器、`duct-bridge` 跨墙传送桥（2–4 格直连与桥跨贴图）、`cliff-crusher` 碎岩机产砂（`10 Be`）、`plasma-bore` 采石墨与 `silicon-arc-furnace` 电弧炉炼硅（`20 Be`，`1 Gr + 1 Sand -> 1 Silicon`，未通电拒炼）；同步接入 `Q/E/R` 双向旋转、右键拆除/取消工具与 `evoke` `Mine Beam [M]` 采矿激光（直采 `ore-wall-beryllium` / `graphitic-wall` 入核心）。全部 5 类新增建筑、桥梁跨段、电网连线与 4 类物品（`beryllium`/`graphite`/`sand`/`silicon`）均支持 `4096 ↔ 2048` 切包完整重建。
 
+**SD-01 · PLAN-027 Stage E · 单位制造、RTS 指挥、炮塔攻防与第一关通关胜利。** 在零改动 `auto-ui` / `auto-lang` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md) 至 **43 个原版 AATLS 区域**（新增 `tank-fabricator`/`tank-fabricator-top`、`stell`/`stell-cell`/`stell-treads`/`stell-weapon`、`breach`/`breach-heat`/`reinforced-block-3`、`shell`/`missile`、`rubble-4-0`/`scorch-1-0`、`block-select`/`circle`），保留 Stage B/C/D 全部四边 HUD 坐标不变并在顶部追加 `combat_bar` `(240, 54, 800, 50)` 与下居中 `victory_bar` `(320, 480, 640, 88)`。`onset_play.at` 新增 3×3 `tank-fabricator`（`30 Be`，`pt=6` 接入既有电网，未通电拒造 `fabBlocked=1`；通电后消耗 `10 Be + 10 Si` 生产复合贴图友军 `stell` 坦克）、RTS 选队与移动/进攻指挥（`Select Stell [G]`、`circle` 选框光环、`Assault Malis` 集结进攻）、3×3 `breach` 重炮塔（`25 Be`，自动索敌发射 `shell` 弹丸与 `breach-heat` 炮管发热，无目标不误射）、玩家 `evoke` 等离子伤害与 Malis 守卫红色 `missile` 反击，以及两座敌方 Malis 核心（`(288,314)` 与 `(294,223)`）摧毁弹坑废墟与 **`VICTORY — THE ONSET CAPTURED!`** 胜利判定；全部新增战斗实体与胜利横幅均支持 `4096 ↔ 2048` 切包完整重建。
+
 ## 最早能看见和验证什么
 
 - **可交互客户端**需要内容目录、真实业务菜单、设置往返和没有世界副作用的空闲状态。
