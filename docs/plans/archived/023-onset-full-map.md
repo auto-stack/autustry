@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-023
-status: reviewed
+status: archived
 feature_name: onset-full-map
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-021, PLAN-022]
 affects: [autustry, auto-ui]
@@ -88,7 +88,7 @@ Windows x64，Python 3.14 + Pillow，Auto，Rust / wgpu dev/debug 增量构建�
 - [x] T-04 work · 依赖 T-01、T-03 · 执行既有 Autustry 回归与冻结 7 区 WindRest Haven 6/6 逐字节兼容性回归。V04、AC-05。
 - [x] T-05 work · 依赖 T-04 · 更新设计/路线/README 文档，检查语法/链接/`git diff --check`，两仓工作树提交并置 `execution_done`。V04、AC-05。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05、SD-01–SD-04，提交 `docs/reviews/023-onset-full-map.md` 并置 `reviewed`。
-- [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
+- [x] T-07 merge · 用户审阅满意后已授权执行本地主线合入、归档与受保护清理（未推送远端）。
 
 ## 9. 复审记录
 
@@ -107,6 +107,11 @@ Windows x64，Python 3.14 + Pillow，Auto，Rust / wgpu dev/debug 增量构建�
 - **独立终审文档**：`D:/autostack/.wt/autustry-023/autustry/docs/reviews/023-onset-full-map.md`（仅文档提交 `46cc9eaefd7380649b72c45b35dafa2dcd9ad145` on `plan-023-onset-full-map`；受审实现 `auto-ui` `e38420bc5ab32a4c6d33c5d4e2b5f617140f6298`、`autustry` `732b035c5eb58cc96b17ddc746790c97ba81f417`）。
 - **独立复跑**：4 个预建 AGE 原生测试全过（`plan196_tilemap_v2` 4/4 `0.6435s`、`plan021_atlas_4096` 2/2 `2.1541s`、`plan023_tilemap_rle_rot90` 2/2 `0.6040s`、`camera_focus_centers_and_clamps_preserving_zoom` 1/1 `0.2809s`）；`test_onset.py` 9/9 无 `--shots` 全部通过（外层 `0.1529s`–`8.1660s <= 10.000s`）；目视抽检 `01_player_core_4096.png`、`03_malis_base1.png`、`04_malis_base2.png`、`05_base1_no_darkness.png` 均 `PASS`；核验 `windrest-parity/summary.json` 6/6 一致（`state_diffs: {}`）与 `Open-Onset-Full-Viewer.cmd`；两仓 `git diff --check` 退出 `0`、`specs.json` 为 `0`。
 - **非阻断备注**：(1) §0/§4/§7 原写 `676` 中心，实测为 `743`；(2) `buildings_by_type` 实含 17 项（16 类常规建筑 + 5 个 `world-processor`），`T-07` 文档收口时可顺带注明；(3) `test_onset.py` 拆分 7→9 项保持全覆盖且单项 `<= 10.000s`；(4) `camera_focus` 实落 `window2d/{script_cmd.rs, browse.rs}`。
+
+2026-12-29 · stage: merge · PLAN-023 r1 · outcome: landed_and_archived · next: guarded cleanup。详见 [交付报告](../../reports/023-onset-full-map.md) 与 [独立终审](../../reviews/023-onset-full-map.md)。
+- **Autustry `main` 变基与快进**：`732b035` → `608177ce`（实现）、`46cc9ea` → `38b8b765`（终审），`range-diff` 完全等价。
+- **`auto-ui` 本地 `master` 受保护快进**：`origin/master` 轨道锚定 `refs/plan-delivery/plan-023-origin-master` → `e38420bc5`；本地 `master` `87ae2998d` → `0dfc6d233`（8/8 blob 完全一致，3/3 重叠 WIP 文件逆向合并逐字节一致，91 个非重叠 WIP 文件与 546 个未跟踪路径未改动，未推送）。
+- **合入后 `main` 复跑**：`py_compile` 4/4；`test_onset.py` 9/9 全部通过（外层 `0.1794s`–`6.1346s <= 10.000s`）。
 
 ## 10. 待澄清事项
 

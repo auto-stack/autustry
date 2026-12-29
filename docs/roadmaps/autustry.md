@@ -38,7 +38,7 @@ G 和 E 是跨文档的阶段编号。实施计划另行立项。独立实现 PL
 | [PLAN-020 已交付](../reports/020-atlas-binding.md) | [Java 走读](../reports/java-atlas-loading.md)与 9 类内容的主备图集索引、字段和可见像素摘要对照 | Auto 在 AGE 中选包和绑定。用占用图、测试纹理验证回放及采样，原始整页和场景合成待验 |
 | [PLAN-021 已交付](../reports/021-layered-terrain.md) | [可浏览分层地形渲染](../../examples/terrain/README.md)与 [Java 分层走读](../reports/java-terrain-rendering.md)，用原创 4096/2048 双页测试纹理验证 7 组图层、变体、边缘、喷口、阴影、墙体、墙矿与核心 | E1 opt-in `max_atlas_edge: 4096` 与 `gpu_max_texture_dimension_2d` 观测；E3 `set_layer_visible` 运行时图层开关。默认 2048 保持不变 |
 | [PLAN-022 已交付](../reports/022-mindustry-assets-terrain.md) | [导入 Mindustry GPL-3.0 原始图集与地图](../../assets/ATTRIBUTION.md)，`examples/terrain/` 默认直接绑定并渲染真实 AATLS 贴图（3×3 `-edge`、2×2 `-large`、3×3 喷口、双线性 `shadow_map.png`、静止 `core-bastion` + Sharded 队标），保留 `--mode synthetic` | 零改动，直接复用 PLAN-021 已交付的 AGE 2D 播放器 |
-| PLAN-023 验证中（Stage A） | [The Onset 512×512 全图完整静态复刻](../../examples/onset/README.md)：15 地表、2 矿石、8 静态墙、2 水晶、16 类建筑 / 743 中心、3 基地跳转、双线性阴影与深层暗化（`darkRadius = 4`）。后续 Stage 1 路线：B（飞船/玩家操控）→ C（建造/采集/运输/生产）→ D（炮塔/波次/AI）→ E（HUD/技能/胜负） | E1 `grid`/`rle` + 16 MiB + 懒分块；E3 `rot90`（`SpriteQuad`）与 `camera_focus|<x>|<y>` |
+| [PLAN-023 已交付](../reports/023-onset-full-map.md) | [Stage A · The Onset 512×512 全图完整静态复刻](../../examples/onset/README.md)：15 地表、2 矿石、8 静态墙、2 水晶、16 类常规建筑 + `world-processor` / 743 中心、3 基地跳转、双线性阴影与深层暗化（`darkRadius = 4`）。后续 Stage 1 路线：B（飞船/玩家操控）→ C（建造/采集/运输/生产）→ D（炮塔/波次/AI）→ E（HUD/技能/胜负） | E1 `grid`/`rle` + 16 MiB + 懒分块；E3 `rot90`（`SpriteQuad`）与 `camera_focus|<x>|<y>` |
 | 后续玩法 | G4 在 G3 的两张自有地图上验证建造、拆除与资源变化 | E2 连接提交后的状态，E3 验证 UI 和世界命令互斥 |
 | 规则与持久化 | G4 建造和拆除，G5 生产线，G6 单位与战斗，G7 保存和恢复 | 复用 E2、E3，按 E4 测量规模和瓶颈，按 E5 验证存档与恢复 |
 
