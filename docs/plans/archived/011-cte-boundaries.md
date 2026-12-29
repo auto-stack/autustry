@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-011
-status: reviewed
-delivered: false
+status: archived
+delivered: true
 feature_name: cte-boundaries
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-010]
 affects: [autustry]
@@ -36,7 +36,7 @@ Windows x64、CPython 3.14、Auto、ace-av dev、固定的 Cargo.lock、PLAN-009
 
 ## 4. 需求分析与背景调查
 
-- 基线 4f474d1。[首版对应](../designs/autustry-game.md#首版对应与后续重构)、[近期顺序](../roadmaps/autustry.md#近期顺序)、[引擎边界](../designs/age-2d-runtime.md#版本和调用方向)、[上层路线](../roadmaps/autustry-game.md)、[引擎路线](../roadmaps/age-2d-runtime.md)、[PLAN-010 交付](../reports/010-msav-inspection.md)。G3 与检查器均有独立入口。现有工具没有通过独立 AV 验证 CTE。
+- 基线 4f474d1。[首版对应](../../designs/autustry-game.md#首版对应与后续重构)、[近期顺序](../../roadmaps/autustry.md#近期顺序)、[引擎边界](../../designs/age-2d-runtime.md#版本和调用方向)、[上层路线](../../roadmaps/autustry-game.md)、[引擎路线](../../roadmaps/age-2d-runtime.md)、[PLAN-010 交付](../../reports/010-msav-inspection.md)。G3 与检查器均有独立入口。现有工具没有通过独立 AV 验证 CTE。
 - 本地 Mindustry 40da0047，annotations 模块、EntityProcess、LoadRegionProcessor、Gradle 入口和 PLAN-010 构建输出。只读验证处理器发现及实际产物存在性。示例与参考程序独立。
 - 依赖 auto-lang b41693a6f，当前 1982bdcfc9 除 docs 外无差异。crates/av/src/language_source_worker.rs、crates/source-cte、crates/core/src/source/packages/binding.rs 与 docs/specs/ace-migration/m2-metaprogramming.md。条件选择和表达式求值阶段不同。auto-ui 主工作区有并行改动，禁止覆盖。用户授权隔离并行，按次核对占用。
 - 如有阻断本批通用行为的语言缺口，先证实失败与对照，按实际归属在独立 auto-lang 工作树修复并验证对应固定组，发生契约变化须修订。任意新标识符生成、完整反射和新宏语法须分别论证需要，本轮不预设其为必需条件。
@@ -79,7 +79,7 @@ D:/autostack/.wt/autustry-011/autustry，分支 plan-011-cte-boundaries。证据
 - [x] T-04 work · V04，独立重跑 WindRest 并核对未变依赖，AC-03。
 - [x] T-05 work · 依赖 T-01 至 T-04，更新 SD-01、SD-02、README、路线及测试说明，执行 V05，AC-04。
 - [x] T-06 review · 独立终审 V01 至 V05 及全部验收项。
-- [ ] T-07 merge · 待授权执行正式合入、报告、归档和清理。
+- [x] T-07 merge · 待授权执行正式合入、报告、归档和清理。
 
 ## 9. 复审记录
 
@@ -186,7 +186,15 @@ stage: work · outcome: execution_done · next: review。T-06 与 T-07 待执行
 
 ### 2026-12-29 · stage: review · PLAN-011 r1
 
-review_scope: final · outcome: pass · next: merge。批准快照 5047f13，执行交接 f2c55db，reviewed_commit 为 857cb6b6b92707f0d917c907577a1cfdea1e1e32。终审文档提交 002444312fa2ec960c74452257e39b8f068c286a，见计划分支 [独立终审](../reviews/011-cte-boundaries.md)。AC-01 至 AC-04 通过，SD-01、SD-02 冻结。独立 AV 验证没有改变编译器和 AGE 的现行接口。后续正式交付时再核对依赖和工作区变化。T-07 未授权，本轮不合入或推送 PLAN-011。
+review_scope: final · outcome: pass · next: merge。批准快照 5047f13，执行交接 f2c55db，reviewed_commit 为 857cb6b6b92707f0d917c907577a1cfdea1e1e32。终审文档提交 002444312fa2ec960c74452257e39b8f068c286a，见计划分支 [独立终审](../../reviews/011-cte-boundaries.md)。AC-01 至 AC-04 通过，SD-01、SD-02 冻结。独立 AV 验证没有改变编译器和 AGE 的现行接口。后续正式交付时再核对依赖和工作区变化。T-07 未授权，本轮不合入或推送 PLAN-011。
+
+### 2026-12-29 · stage: merge · PLAN-011 r1
+
+用户授权正式交付。prepared · 复核批准快照、冻结输入、源文件与计时，validation.py preland 共 0.5635418 秒。39 份 Markdown、377 条相对链接、29 份 Python 通过。6 项 range-diff 等价，8e6b343 → 87a2b6a，4751217 → ef90822，fe1ce8b → bb8f503，0fbb9c8 → baa4d19，857cb6b → 2039566，0024443 → 6fb5002。
+
+landed · main 由 0893d67 快进至 6fb50028832d9650835560cec3badd82884177c7。树 faa5b8c595eed86dce0cd27f3873ffce1a6426ea 与终审后的验证树完全一致，复用同一源码、依赖与门禁。变基前后 wt-guard 通过。
+
+canonical_verified · 上层、AGE 设计、总路线及探针 Git blob 前缀分别为 2d16b9587afa、95e40739e9ca、faf57198ffba、b763b41c14c7。archived · 7/7，见[交付报告](../../reports/011-cte-boundaries.md)。
 
 ## 10. 待澄清事项
 

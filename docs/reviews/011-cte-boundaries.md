@@ -17,7 +17,7 @@ touched_goals: []
 
 ## 基线与方法
 
-独立审查者未参与实现。主检出 D:/autostack/autustry 的 [计划](../plans/011-cte-boundaries.md) 在 f2c55db7efe5c39b4c3079b9549b1c8e94b188b1 交接，5/7。批准 5047f13adb16c118c7c402f987e224034d0b026a，前置设计 4f474d1。归一化阶段、日期、勾选和计数后，§9 前的内容一致。工作树 D:/autostack/.wt/autustry-011/autustry，分支 plan-011-cte-boundaries，受审树 a3354cadce7e3d7e2828154f8d8d28af9784a566。核对时两个检出和隔离依赖均无未提交改动。
+独立审查者未参与实现。主检出 D:/autostack/autustry 的 [计划](../plans/archived/011-cte-boundaries.md) 在 f2c55db7efe5c39b4c3079b9549b1c8e94b188b1 交接，5/7。批准 5047f13adb16c118c7c402f987e224034d0b026a，前置设计 4f474d1。归一化阶段、日期、勾选和计数后，§9 前的内容一致。工作树 D:/autostack/.wt/autustry-011/autustry，分支 plan-011-cte-boundaries，受审树 a3354cadce7e3d7e2828154f8d8d28af9784a566。核对时两个检出和隔离依赖均无未提交改动。
 
 Windows x64、Python 3.14，独立 auto-lang b41693a6f91d94e2f07c27c485dc9b5b0084fc8f。已核对 Cargo.lock、构建回执、三个源样本及测试文件。预建 dev av-worker 的 SHA-256 为 0797d099897ba1d9193d22d5bfba5780e0f74d397eeb9ec1e0a9ad8ca681d92a。2026-12-29 11:54:53 +08:00 查询进程、启动时刻、父进程和命令行，0.3732824 秒。存在 Cargo、rustc 和 Python 并行作业，按用户授权使用独立输入、临时目录和缓存，额外等待 0 秒。复审未编译任何工具，未启动游戏。
 
