@@ -151,6 +151,11 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - **报告与路线图**：发布 [交付报告](../../reports/027-onset-combat-victory.md)，更新 [路线图](../../roadmaps/autustry.md)，移入归档 `docs/plans/archived/027-onset-combat-victory.md`。
 - **待闭环**：执行受护工作树/分支移除与 `policy.json` 保留登记。
 
+2026-12-30 · stage: merge (cleaned) · PLAN-027 r1 · outcome: pass · next: Stage A–E complete (awaiting user review / optional push)。
+- **受护清理**：`wt-guard.ps1` 返回 `clean`；已移除工作树 `D:/autostack/.wt/autustry-027/autustry`、本地分支 `plan-027-onset-combat-victory`（`5410dd9`）与空组目录 `D:/autostack/.wt/autustry-027`。
+- **产物登记**：`D:/autostack/plan-artifacts/plan-027/autustry-combat-victory/` 登记为 `archived (held)`（`45` 文件 / `44306695` 字节 / `42.254 MiB`，含 `projects/{main,compact}`、`screenshots/01_fabricate_stell.png`..`06_combat_2048.png` 与 `Open-Onset-FullGame.cmd`），写入 `D:/autostack/plan-artifacts/.retention/policy.json`。
+- **交付与归档提交**：落地 `5410dd992a368bea1c4e75068cd7ac9f29c577d7`，归档 `77d802e5d82df4bdba8d5f4ea52d826e31ad6848`（未推送远端）。
+
 ## 10. 待澄清事项
 
 无阻断。若 Stage E 新增代码导致 `onset_play.at` 编译耗时使任一日常用例（尤其 `smelt_silicon_chain`）接近或超过 `10.000s`，立即暂停精简优化后再继续。
