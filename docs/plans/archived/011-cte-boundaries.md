@@ -196,6 +196,8 @@ landed · main 由 0893d67 快进至 6fb50028832d9650835560cec3badd82884177c7。
 
 canonical_verified · 上层、AGE 设计、总路线及探针 Git blob 前缀分别为 2d16b9587afa、95e40739e9ca、faf57198ffba、b763b41c14c7。archived · 7/7，见[交付报告](../../reports/011-cte-boundaries.md)。
 
+cleaned · 归档提交 af7d565，归档转换 0.0914905 秒，40 份 Markdown、386 条相对链接和 29 份 Python 校验 0.1205109 秒。两个工作树通过干净状态、祖先和 wt-guard 核对后连同已合入分支移除，3.7347181 秒。自动执行策略拒绝 PowerShell 清理，保留空分组目录和已登记的 3,968,383,923 字节暂存目录，由 Autustry / Auto CTE 待允许的清理流程复核后释放。
+
 ## 10. 待澄清事项
 
 无阻断。若后续需扩展语言设计，记录最小复现和影响范围，由 auto-lang 维护者复核接口。
