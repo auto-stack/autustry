@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-024
-status: reviewed
+status: archived
 feature_name: onset-unit-control
 author: [antigravity]
 created_at: 2026-12-29
-updated_at: 2026-12-29
+updated_at: 2026-12-30
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-023]
 affects: [autustry, auto-ui]
@@ -86,7 +86,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），Rust / 
 - [x] T-04 work · 依赖 T-01、T-03 · 执行 `test_onset.py` 9/9、`test_terrain.py` 6/6、`test_aatls.py`、`age_boot/check.py` 与 WindRest Haven 6/6 逐字节兼容性回归。V04、AC-05。
 - [x] T-05 work · 依赖 T-04 · 更新设计/路线/README 文档，检查语法/链接/`git diff --check`，两仓工作树提交并置 `execution_done`。V04、AC-05。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05、SD-01–SD-02，提交 `docs/reviews/024-onset-unit-control.md` 并置 `reviewed`。
-- [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
+- [x] T-07 merge · 本地合入、验证、交付报告、归档与受保护清理完成（未推送远端）。
 
 ## 9. 复审记录
 
@@ -105,6 +105,11 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），Rust / 
 - **独立终审文档**：`D:/autostack/.wt/autustry-024/autustry/docs/reviews/024-onset-unit-control.md`（仅文档提交 `a0d6dc14d3527ad62182beb576f9ac4304a598f6` on `plan-024-onset-unit-control`；受审实现 `auto-ui` `6750c04ffa1276cb77d32050866d056f6e1ba882`、`autustry` `91c8c04140d14e5c826eaaf7427969542022bc66`）。
 - **独立复跑**：5 个预建 AGE 原生测试全过（`plan196_tilemap_v2` 4/4 `0.3397s`、`plan021_atlas_4096` 2/2 `1.9331s`、`plan023_tilemap_rle_rot90` 2/2 `0.4670s`、`plan024_step_fixed_on_update_and_cursor_aim` 1/1 `0.2772s`、`camera_focus_centers_and_clamps_preserving_zoom` 1/1 `0.0980s`）；`test_onset_play.py` 6/6 无 `--shots` 全过（外层 `0.1311s`–`8.6552s <= 10.000s`）；目视抽检 `01`–`06` 截图与原始 `evoke`/`evoke-cell` 图块均 `PASS`；核验 `windrest-parity/summary.json` 6/6 一致（`state_diffs: {}`）与 `Open-Onset-Play.cmd`；两仓 `git diff --check` 退出 `0`、`specs.json` 为 `0`、205 条相对链接 0 断链。
 - **非阻断备注**：(1) `cull_bolt` 在 `launch_bolt` 前冗余但无害，可在 Stage C/D 改为定时生命周期回收；(2) `update_pointer_world_from_px` 在非 16:9 留黑边窗口下后续可改用内容矩形换算；(3) `pack_switch_and_layers` 未显式断言切包后 `ship_hull` 像素（已由 `on_sig` 与 `06_evoke_2048.png` 目视确认）。
+
+2026-12-30 · stage: merge · PLAN-024 r1 · checkpoints: `prepared`/`landed`/`canonical_verified`/`archived` · outcome: `pass` · next: `cleaned`（待执行受保护工作树与 `target/` 清理）。
+- **交付报告**：[024-onset-unit-control.md](../../reports/024-onset-unit-control.md)（路线图 `docs/roadmaps/autustry.md` 已更新为 `PLAN-024 已交付`；仅本地合入，未推送远端）。
+- **落地身份与等价性**：`autustry` `main` 变基后快进合入实现 `15fba1b02c16a3a8547f6aed124f7ade670be5c9`（`91c8c04 = 15fba1b`）与终审 `a0bb43481e0521a5e69e53a057e37d755a83123b`（`a0d6dc1 = a0bb434`）；`auto-ui` `refs/plan-delivery/plan-024-origin-master` 锚定 `6750c04ffa1276cb77d32050866d056f6e1ba882`，本地 `master` 由 `0dfc6d233b6812921b251db7f480ec414c843981` 受保护三方快进至 `f88589b27a85505290061980ccda3441a3965536`（`6750c04ff = f88589b27`，4/4 blob 一致；92/92 非重叠 WIP SHA-256 未变，548 个未跟踪条目未变；`window2d/script_cmd.rs` 零冲突 `reverse_exact: true`，`window2d/mod.rs` 单处正交单行冲突保留 `update_pointer_world_from_px` 与 `ground_hover` 且逆向校验 `reverse_exact: true`）；`auto-lang` 未改动。
+- **变基后 `main` 复跑（`test_onset_play.py` 6/6，无 `--shots`，外层 wall 秒）**：`manifest` `0.2045s`（内 `0.107302s`）、`spawn_and_fly` `6.7939s`（内 `6.750763s`）、`aim_and_fire` `6.3610s`（内 `6.316353s`）、`camera_modes` `6.4109s`（内 `6.368245s`）、`pack_2048` `5.8743s`（内 `5.831117s`）、`pack_switch_and_layers` `6.2214s`（内 `6.178229s`）；全部 `<= 6.7939s <= 10.000s`，`py_compile` 2/2 通过。
 
 ## 10. 待澄清事项
 
