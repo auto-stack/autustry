@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-027
-status: reviewed
+status: archived
 feature_name: onset-combat-victory
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-026]
 affects: [autustry]
@@ -96,7 +96,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - [x] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/027-onset-combat-victory.md` 并置 `reviewed`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
@@ -144,6 +144,12 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - **`F-01` 闭环**：`onset_play.at` 净减 `327` 行（含尾段 `3,874 -> 3,511` 行），`build.py` 贪心 2D 矩形压缩经 `3,484` 格逐格等价校验 `mismatches = 0`（注释已修正为 `+ 15 Stage E regions`），三项脏检查缓存零行为回退；全部 6 张截图（`03:12:55`–`03:13:39`）均晚于构建（`03:11:50`/`03:11:53`）且高清抽检零回退零遮挡。
 - **独立复跑（`OCCUPANCY_IDLE`，无 `--shots`）**：`router_and_bridge_logistics` 连续 **3/3 PASS**（`8.596s`/`8.621s`/`8.569s`，含整套共 **4/4 PASS**）；Stage E **6/6 PASS**（outer `0.1495s`–`9.1013s`）、Stage D **6/6 PASS**（outer `0.1286s`–`8.9173s`）、Stage C **6/6 PASS**（outer `0.2243s`–`8.2158s`）、Stage B **6/6 PASS**（outer `0.1298s`–`8.4049s`）；`py_compile` 5/5 rc=0、`git diff --check` rc=0、`specs.json == 0`；复用 Round 1 Markdown 链接 `856/856`、`age-2d-window.exe` SHA-256 与 `SD-01`。
 - **结论**：`AC-01..AC-05 PASS`、`SD-01 PASS`。准予执行 `T-07` 本地合入、归档与受护清理（未推送远端）。
+
+2026-12-30 · stage: merge (archived) · PLAN-027 r1 · outcome: archived · next: cleanup。
+- **合入身份**：变基至 `main`（`af849a7ef8263813f0dce8e540e697de3bc03653`）并 `--ff-only` 快进合入，落地 `HEAD`: `5410dd992a368bea1c4e75068cd7ac9f29c577d7`（未推送远端）。`git range-diff` 全 4 笔完全等价：`26500b5 = 4f9bc82`、`c6d027f = eedbd6a`、`ddf7e7d = 5a88148`、`de3c90f = 5410dd9`。
+- **变基后 `main` 复跑（无 `--shots`）**：`py_compile` 5/5 rc=0；Stage E `tests/inspection/test_onset_combat.py` **6/6 PASS**（outer `0.1446s`–`9.0019s <= 10.000s`：`manifest` `0.1446s`, `fabricate_stell_tank` `7.8615s`, `rts_command_and_move` `8.1189s`, `breach_turret_and_damage` `6.7229s`, `destroy_malis_cores_victory` 首跑瞬时 `9.489s` 超时后复跑 `9.0019s` PASS, `pack_2048_combat` `7.9810s`）。
+- **报告与路线图**：发布 [交付报告](../../reports/027-onset-combat-victory.md)，更新 [路线图](../../roadmaps/autustry.md)，移入归档 `docs/plans/archived/027-onset-combat-victory.md`。
+- **待闭环**：执行受护工作树/分支移除与 `policy.json` 保留登记。
 
 ## 10. 待澄清事项
 
