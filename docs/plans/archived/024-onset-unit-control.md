@@ -111,6 +111,10 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），Rust / 
 - **落地身份与等价性**：`autustry` `main` 变基后快进合入实现 `15fba1b02c16a3a8547f6aed124f7ade670be5c9`（`91c8c04 = 15fba1b`）与终审 `a0bb43481e0521a5e69e53a057e37d755a83123b`（`a0d6dc1 = a0bb434`）；`auto-ui` `refs/plan-delivery/plan-024-origin-master` 锚定 `6750c04ffa1276cb77d32050866d056f6e1ba882`，本地 `master` 由 `0dfc6d233b6812921b251db7f480ec414c843981` 受保护三方快进至 `f88589b27a85505290061980ccda3441a3965536`（`6750c04ff = f88589b27`，4/4 blob 一致；92/92 非重叠 WIP SHA-256 未变，548 个未跟踪条目未变；`window2d/script_cmd.rs` 零冲突 `reverse_exact: true`，`window2d/mod.rs` 单处正交单行冲突保留 `update_pointer_world_from_px` 与 `ground_hover` 且逆向校验 `reverse_exact: true`）；`auto-lang` 未改动。
 - **变基后 `main` 复跑（`test_onset_play.py` 6/6，无 `--shots`，外层 wall 秒）**：`manifest` `0.2045s`（内 `0.107302s`）、`spawn_and_fly` `6.7939s`（内 `6.750763s`）、`aim_and_fire` `6.3610s`（内 `6.316353s`）、`camera_modes` `6.4109s`（内 `6.368245s`）、`pack_2048` `5.8743s`（内 `5.831117s`）、`pack_switch_and_layers` `6.2214s`（内 `6.178229s`）；全部 `<= 6.7939s <= 10.000s`，`py_compile` 2/2 通过。
 
+2026-12-30 · stage: merge · PLAN-024 r1 · checkpoint: `cleaned` · outcome: `pass`。
+- **归档提交**：`1e3db4b2cd25a20e2820c1c369c79e962cf4d98e`（`docs/reports/024-onset-unit-control.md`、`docs/roadmaps/autustry.md`、`docs/plans/archived/024-onset-unit-control.md`）。
+- **受保护清理**：3 棵工作树（`D:/autostack/.wt/autustry-024/{autustry,auto-ui,auto-lang}`）均通过 `wt-guard.ps1` clean 检查后移除；删除已合入本地分支 `plan-024-onset-unit-control` 与 `plan-024-age-unit-control`（保留 `refs/plan-delivery/plan-024-origin-master`）及空目录 `D:/autostack/.wt/autustry-024`。仅删除 `D:/autostack/plan-artifacts/plan-024/autustry-unit-control/target`（`7,903` 文件、`12,197,786,559` B / `11.360 GiB`），保留 `44` 个查看器与回执文件（`229,596,386` B / `218.960 MiB`，`bin/age-2d-window.exe` SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`）。D 盘可用空间恢复至 `11.344 GiB`；已登记至 `D:/autostack/plan-artifacts/.retention/policy.json`（`id: autustry-024`，`status: archived (held)`）。
+
 ## 10. 待澄清事项
 
 无阻断。若 `typed_ffi` / `Script3` 存在阻断 `evoke` 旋转或射击的宿主行为差异，或任一 `test_onset_play.py` 用例超过 `10.000s`，则暂停并回到规划阶段决策。
