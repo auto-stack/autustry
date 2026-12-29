@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-011
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: cte-boundaries
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-010]
 affects: [autustry]
@@ -78,7 +78,7 @@ D:/autostack/.wt/autustry-011/autustry，分支 plan-011-cte-boundaries。证据
 - [x] T-03 work · 依赖 T-02，新增 tests/cte/probe.py 验证 V02 与 V03，产出语言缺口决策，AC-02。
 - [x] T-04 work · V04，独立重跑 WindRest 并核对未变依赖，AC-03。
 - [x] T-05 work · 依赖 T-01 至 T-04，更新 SD-01、SD-02、README、路线及测试说明，执行 V05，AC-04。
-- [ ] T-06 review · 独立终审 V01 至 V05 及全部验收项。
+- [x] T-06 review · 独立终审 V01 至 V05 及全部验收项。
 - [ ] T-07 merge · 待授权执行正式合入、报告、归档和清理。
 
 ## 9. 复审记录
@@ -183,6 +183,10 @@ reading 编译期执行 1 次，普通调用 2 次。runtime 对照为 0 和 3�
 SD-01、SD-02、两层路线、总路线和重放说明已在候选中同步。候选树 a3354cadce7e3d7e2828154f8d8d28af9784a566。python -B validation.py ready 核对提交、批准快照、非文档依赖、源码与逐例日志、文档、表格、相对链接和 Python 语法，含准备 0.5328570 秒、核验 0.7227134 秒、清理 0.0075990 秒，共 1.2631694 秒。38 份 Markdown、365 条链接和 29 份 Python。G3、目录、检查器及原测试输入未改动。未改变已交付接口。
 
 stage: work · outcome: execution_done · next: review。T-06 与 T-07 待执行。
+
+### 2026-12-29 · stage: review · PLAN-011 r1
+
+review_scope: final · outcome: pass · next: merge。批准快照 5047f13，执行交接 f2c55db，reviewed_commit 为 857cb6b6b92707f0d917c907577a1cfdea1e1e32。终审文档提交 002444312fa2ec960c74452257e39b8f068c286a，见计划分支 [独立终审](../reviews/011-cte-boundaries.md)。AC-01 至 AC-04 通过，SD-01、SD-02 冻结。独立 AV 验证没有改变编译器和 AGE 的现行接口。后续正式交付时再核对依赖和工作区变化。T-07 未授权，本轮不合入或推送 PLAN-011。
 
 ## 10. 待澄清事项
 
