@@ -104,39 +104,12 @@ fn duct_top_name(s int) str {
     if s == 10 { return "dt_10" }
     if s == 11 { return "dt_11" }
     if s == 12 { return "dt_12" }
-    if s == 13 { return "dt_13" }
-    if s == 14 { return "dt_14" }
-    if s == 15 { return "dt_15" }
-    if s == 16 { return "dt_16" }
-    if s == 17 { return "dt_17" }
-    if s == 18 { return "dt_18" }
-    if s == 19 { return "dt_19" }
-    if s == 20 { return "dt_20" }
-    if s == 21 { return "dt_21" }
-    if s == 22 { return "dt_22" }
-    return "dt_23"
+    return "dt_13"
 }
 
-fn bore_b_name(s int) str {
-    if s == 0 { return "bb_0" }
-    if s == 1 { return "bb_1" }
-    if s == 2 { return "bb_2" }
-    return "bb_3"
-}
-
-fn bore_t_name(s int) str {
-    if s == 0 { return "bt_0" }
-    if s == 1 { return "bt_1" }
-    if s == 2 { return "bt_2" }
-    return "bt_3"
-}
-
-fn bore_l_name(s int) str {
-    if s == 0 { return "bl_0" }
-    if s == 1 { return "bl_1" }
-    if s == 2 { return "bl_2" }
-    return "bl_3"
-}
+fn bore_b_name(s int) str { if s == 0 { return "bb_0" }; return "bb_1" }
+fn bore_t_name(s int) str { if s == 0 { return "bt_0" }; return "bt_1" }
+fn bore_l_name(s int) str { if s == 0 { return "bl_0" }; return "bl_1" }
 
 fn turb_b_name(s int) str {
     if s == 0 { return "tb_0" }
@@ -154,73 +127,14 @@ fn wall_name(s int) str {
     if s == 2 { return "bw_2" }
     if s == 3 { return "bw_3" }
     if s == 4 { return "bw_4" }
-    if s == 5 { return "bw_5" }
-    if s == 6 { return "bw_6" }
-    if s == 7 { return "bw_7" }
-    if s == 8 { return "bw_8" }
-    if s == 9 { return "bw_9" }
-    if s == 10 { return "bw_10" }
-    if s == 11 { return "bw_11" }
-    if s == 12 { return "bw_12" }
-    if s == 13 { return "bw_13" }
-    if s == 14 { return "bw_14" }
-    return "bw_15"
+    return "bw_5"
 }
 
-fn router_name(s int) str {
-    if s == 0 { return "dr_0" }
-    if s == 1 { return "dr_1" }
-    if s == 2 { return "dr_2" }
-    if s == 3 { return "dr_3" }
-    if s == 4 { return "dr_4" }
-    if s == 5 { return "dr_5" }
-    if s == 6 { return "dr_6" }
-    return "dr_7"
-}
-
-fn router_top_name(s int) str {
-    if s == 0 { return "drt_0" }
-    if s == 1 { return "drt_1" }
-    if s == 2 { return "drt_2" }
-    if s == 3 { return "drt_3" }
-    if s == 4 { return "drt_4" }
-    if s == 5 { return "drt_5" }
-    if s == 6 { return "drt_6" }
-    return "drt_7"
-}
-
-fn bridge_name(s int) str {
-    if s == 0 { return "br_0" }
-    if s == 1 { return "br_1" }
-    if s == 2 { return "br_2" }
-    if s == 3 { return "br_3" }
-    if s == 4 { return "br_4" }
-    if s == 5 { return "br_5" }
-    if s == 6 { return "br_6" }
-    return "br_7"
-}
-
-fn bridge_span_name(s int) str {
-    if s == 0 { return "brg_0" }
-    if s == 1 { return "brg_1" }
-    if s == 2 { return "brg_2" }
-    if s == 3 { return "brg_3" }
-    if s == 4 { return "brg_4" }
-    if s == 5 { return "brg_5" }
-    if s == 6 { return "brg_6" }
-    return "brg_7"
-}
-
-fn node_name(s int) str {
-    if s == 0 { return "bn_0" }
-    if s == 1 { return "bn_1" }
-    if s == 2 { return "bn_2" }
-    if s == 3 { return "bn_3" }
-    if s == 4 { return "bn_4" }
-    if s == 5 { return "bn_5" }
-    if s == 6 { return "bn_6" }
-    return "bn_7"
-}
+fn router_name(s int) str { if s == 0 { return "dr_0" }; if s == 1 { return "dr_1" }; if s == 2 { return "dr_2" }; return "dr_3" }
+fn router_top_name(s int) str { if s == 0 { return "drt_0" }; if s == 1 { return "drt_1" }; if s == 2 { return "drt_2" }; return "drt_3" }
+fn bridge_name(s int) str { if s == 0 { return "br_0" }; if s == 1 { return "br_1" }; if s == 2 { return "br_2" }; return "br_3" }
+fn bridge_span_name(s int) str { if s == 0 { return "brg_0" }; if s == 1 { return "brg_1" }; if s == 2 { return "brg_2" }; return "brg_3" }
+fn node_name(s int) str { if s == 0 { return "bn_0" }; if s == 1 { return "bn_1" }; if s == 2 { return "bn_2" }; return "bn_3" }
 
 fn plink_name(s int) str {
     if s == 0 { return "pl_0" }
@@ -228,35 +142,12 @@ fn plink_name(s int) str {
     if s == 2 { return "pl_2" }
     if s == 3 { return "pl_3" }
     if s == 4 { return "pl_4" }
-    if s == 5 { return "pl_5" }
-    if s == 6 { return "pl_6" }
-    if s == 7 { return "pl_7" }
-    if s == 8 { return "pl_8" }
-    if s == 9 { return "pl_9" }
-    if s == 10 { return "pl_10" }
-    return "pl_11"
+    return "pl_5"
 }
 
-fn crush_b_name(s int) str {
-    if s == 0 { return "cb_0" }
-    if s == 1 { return "cb_1" }
-    if s == 2 { return "cb_2" }
-    return "cb_3"
-}
-
-fn crush_r_name(s int) str {
-    if s == 0 { return "cr_0" }
-    if s == 1 { return "cr_1" }
-    if s == 2 { return "cr_2" }
-    return "cr_3"
-}
-
-fn crush_t_name(s int) str {
-    if s == 0 { return "ct_0" }
-    if s == 1 { return "ct_1" }
-    if s == 2 { return "ct_2" }
-    return "ct_3"
-}
+fn crush_b_name(s int) str { if s == 0 { return "cb_0" }; return "cb_1" }
+fn crush_r_name(s int) str { if s == 0 { return "cr_0" }; return "cr_1" }
+fn crush_t_name(s int) str { if s == 0 { return "ct_0" }; return "ct_1" }
 
 fn furn_b_name(s int) str {
     if s == 0 { return "fb_0" }
@@ -306,32 +197,10 @@ fn st_sl_name(u int) str {
     return "st_sl_3"
 }
 
-fn br_ba_name(s int) str {
-    if s == 0 { return "br_ba_0" }
-    if s == 1 { return "br_ba_1" }
-    return "br_ba_2"
-}
-
-fn br_tu_name(s int) str {
-    if s == 0 { return "br_tu_0" }
-    if s == 1 { return "br_tu_1" }
-    return "br_tu_2"
-}
-
-fn br_ht_name(s int) str {
-    if s == 0 { return "br_ht_0" }
-    if s == 1 { return "br_ht_1" }
-    return "br_ht_2"
-}
-
-fn proj_name(p int) str {
-    if p == 0 { return "pr_0" }
-    if p == 1 { return "pr_1" }
-    if p == 2 { return "pr_2" }
-    if p == 3 { return "pr_3" }
-    if p == 4 { return "pr_4" }
-    return "pr_5"
-}
+fn br_ba_name(s int) str { if s == 0 { return "br_ba_0" }; return "br_ba_1" }
+fn br_tu_name(s int) str { if s == 0 { return "br_tu_0" }; return "br_tu_1" }
+fn br_ht_name(s int) str { if s == 0 { return "br_ht_0" }; return "br_ht_1" }
+fn proj_name(p int) str { if p == 0 { return "pr_0" }; if p == 1 { return "pr_1" }; if p == 2 { return "pr_2" }; return "pr_3" }
 
 fn def_hu_name(e int) str {
     if e == 2 { return "md_hu_2" }
@@ -387,13 +256,7 @@ fn item_name(s int) str {
     if s == 2 { return "it_2" }
     if s == 3 { return "it_3" }
     if s == 4 { return "it_4" }
-    if s == 5 { return "it_5" }
-    if s == 6 { return "it_6" }
-    if s == 7 { return "it_7" }
-    if s == 8 { return "it_8" }
-    if s == 9 { return "it_9" }
-    if s == 10 { return "it_10" }
-    return "it_11"
+    return "it_5"
 }
 
 fn item_gr_name(s int) str {
@@ -402,13 +265,7 @@ fn item_gr_name(s int) str {
     if s == 2 { return "ig_2" }
     if s == 3 { return "ig_3" }
     if s == 4 { return "ig_4" }
-    if s == 5 { return "ig_5" }
-    if s == 6 { return "ig_6" }
-    if s == 7 { return "ig_7" }
-    if s == 8 { return "ig_8" }
-    if s == 9 { return "ig_9" }
-    if s == 10 { return "ig_10" }
-    return "ig_11"
+    return "ig_5"
 }
 
 fn item_sa_name(s int) str {
@@ -417,13 +274,7 @@ fn item_sa_name(s int) str {
     if s == 2 { return "is_2" }
     if s == 3 { return "is_3" }
     if s == 4 { return "is_4" }
-    if s == 5 { return "is_5" }
-    if s == 6 { return "is_6" }
-    if s == 7 { return "is_7" }
-    if s == 8 { return "is_8" }
-    if s == 9 { return "is_9" }
-    if s == 10 { return "is_10" }
-    return "is_11"
+    return "is_5"
 }
 
 fn item_si_name(s int) str {
@@ -432,13 +283,7 @@ fn item_si_name(s int) str {
     if s == 2 { return "il_2" }
     if s == 3 { return "il_3" }
     if s == 4 { return "il_4" }
-    if s == 5 { return "il_5" }
-    if s == 6 { return "il_6" }
-    if s == 7 { return "il_7" }
-    if s == 8 { return "il_8" }
-    if s == 9 { return "il_9" }
-    if s == 10 { return "il_10" }
-    return "il_11"
+    return "il_5"
 }
 
 fn item_kind_name(kind int, s int) str {
@@ -784,10 +629,45 @@ fn find_furn_at(tx int, ty int) int { return state.get_i32(tile_id(tx, ty), "fs"
 fn find_fab_at(tx int, ty int) int { return state.get_i32(tile_id(tx, ty), "tbs", -1) }
 fn find_breach_at(tx int, ty int) int { return state.get_i32(tile_id(tx, ty), "brs", -1) }
 
-fn find_bore_at(tx int, ty int) int {
+fn init_bldg(id int, tx int, ty int) int {
+    let _1 = state.set_i32(id, "a", 1)
+    let _2 = state.set_i32(id, "x", tx)
+    let _3 = state.set_i32(id, "y", ty)
+    return 0
+}
+
+fn init_enemy(e int, x f32, y f32, hp int) int {
+    let id = 998000 + e
+    let _1 = state.set_i32(id, "a", 1)
+    let _2 = state.set_f32(id, "x", x)
+    let _3 = state.set_f32(id, "y", y)
+    let _4 = state.set_i32(id, "hp", hp)
+    return 0
+}
+
+fn find_free_slot(base int, cap int) int {
     var s = 0
-    while s < 4 {
-        let id = 900000 + s
+    while s < cap {
+        if state.get_i32(base + s, "a", 0) == 0 { return s }
+        s = s + 1
+    }
+    return -1
+}
+
+fn find_1x1_at(base int, cap int, tx int, ty int) int {
+    var s = 0
+    while s < cap {
+        let id = base + s
+        if state.get_i32(id, "a", 0) == 1 && state.get_i32(id, "x", -1) == tx && state.get_i32(id, "y", -1) == ty { return s }
+        s = s + 1
+    }
+    return -1
+}
+
+fn find_2x2_at(base int, cap int, tx int, ty int) int {
+    var s = 0
+    while s < cap {
+        let id = base + s
         if state.get_i32(id, "a", 0) == 1 {
             let bx = state.get_i32(id, "x", -1)
             let by = state.get_i32(id, "y", -1)
@@ -798,6 +678,41 @@ fn find_bore_at(tx int, ty int) int {
     return -1
 }
 
+fn mark_2x2(tx int, ty int, occ int, pt int, ps int) int {
+    var dy = 0
+    while dy <= 1 {
+        var dx = 0
+        while dx <= 1 {
+            let _o = set_tile_occ(tx + dx, ty + dy, occ)
+            let _p = set_tile_pwr(tx + dx, ty + dy, pt, ps)
+            dx = dx + 1
+        }
+        dy = dy + 1
+    }
+    return 0
+}
+
+fn mark_3x3(tx int, ty int, occ int, key str, slot int, pt int, ps int) int {
+    var dy = -1
+    while dy <= 1 {
+        var dx = -1
+        while dx <= 1 {
+            let tid = tile_id(tx + dx, ty + dy)
+            let _o = state.set_i32(tid, "occ_b", occ)
+            if key != "" { let _k = state.set_i32(tid, key, slot) }
+            if pt >= 0 { let _p = set_tile_pwr(tx + dx, ty + dy, pt, ps) }
+            dx = dx + 1
+        }
+        dy = dy + 1
+    }
+    return 0
+}
+
+fn find_bore_at(tx int, ty int) int { return find_2x2_at(900000, 2, tx, ty) }
+fn find_crusher_at(tx int, ty int) int { return find_2x2_at(975000, 2, tx, ty) }
+fn find_wall_at(tx int, ty int) int { return find_1x1_at(940000, 6, tx, ty) }
+fn find_node_at(tx int, ty int) int { return find_1x1_at(970000, 4, tx, ty) }
+
 fn find_turb_at(tx int, ty int) int {
     var s = 0
     while s < 2 {
@@ -806,44 +721,6 @@ fn find_turb_at(tx int, ty int) int {
             let ux = state.get_i32(id, "x", -1)
             let uy = state.get_i32(id, "y", -1)
             if tx >= ux - 1 && tx <= ux + 1 && ty >= uy - 1 && ty <= uy + 1 { return s }
-        }
-        s = s + 1
-    }
-    return -1
-}
-
-fn find_wall_at(tx int, ty int) int {
-    var s = 0
-    while s < 16 {
-        let id = 940000 + s
-        if state.get_i32(id, "a", 0) == 1 {
-            if state.get_i32(id, "x", -1) == tx && state.get_i32(id, "y", -1) == ty { return s }
-        }
-        s = s + 1
-    }
-    return -1
-}
-
-fn find_node_at(tx int, ty int) int {
-    var s = 0
-    while s < 8 {
-        let id = 970000 + s
-        if state.get_i32(id, "a", 0) == 1 {
-            if state.get_i32(id, "x", -1) == tx && state.get_i32(id, "y", -1) == ty { return s }
-        }
-        s = s + 1
-    }
-    return -1
-}
-
-fn find_crusher_at(tx int, ty int) int {
-    var s = 0
-    while s < 4 {
-        let id = 975000 + s
-        if state.get_i32(id, "a", 0) == 1 {
-            let cx = state.get_i32(id, "x", -1)
-            let cy = state.get_i32(id, "y", -1)
-            if tx >= cx && tx <= cx + 1 && ty >= cy && ty <= cy + 1 { return s }
         }
         s = s + 1
     }
@@ -962,12 +839,23 @@ fn can_place_breach(tx int, ty int) bool {
 // --- Ghost preview ---
 
 fn update_ghost(me int, tool int, dir int) int {
-    let _h = hide_all_ghosts()
-    if tool <= 0 { return 0 }
+    if tool <= 0 {
+        let _h = hide_all_ghosts()
+        let _ut = state.set_i32(me, "ug_t", -1)
+        return 0
+    }
     let cur = node2d.find("Cursor")
     if cur <= 0 { return 0 }
     let tx = f32_to_i32(me, node2d.get_x(cur))
     let ty = f32_to_i32(me, node2d.get_y(cur))
+    if state.get_i32(me, "ug_t", -1) == tool && state.get_i32(me, "ug_d", -1) == dir && state.get_i32(me, "ug_x", -999) == tx && state.get_i32(me, "ug_y", -999) == ty {
+        return 0
+    }
+    let _ut = state.set_i32(me, "ug_t", tool)
+    let _ud = state.set_i32(me, "ug_d", dir)
+    let _ux = state.set_i32(me, "ug_x", tx)
+    let _uy = state.set_i32(me, "ug_y", ty)
+    let _h = hide_all_ghosts()
     let fx = i32_to_f32(me, tx)
     let fy = i32_to_f32(me, ty)
     let ang = dir_rot(dir)
@@ -1171,12 +1059,12 @@ fn hide_item_slot(s int) int {
 
 fn restore_all_visuals(me int) int {
     var s = 0
-    while s < 24 {
+    while s < 14 {
         if state.get_i32(920000 + s, "a", 0) == 1 { let _r = show_duct_visual(me, s) }
         s = s + 1
     }
     s = 0
-    while s < 4 {
+    while s < 2 {
         if state.get_i32(900000 + s, "a", 0) == 1 { let _r = show_bore_visual(me, s) }
         s = s + 1
     }
@@ -1186,27 +1074,27 @@ fn restore_all_visuals(me int) int {
         s = s + 1
     }
     s = 0
-    while s < 16 {
+    while s < 6 {
         if state.get_i32(940000 + s, "a", 0) == 1 { let _r = show_wall_visual(me, s) }
         s = s + 1
     }
     s = 0
-    while s < 8 {
+    while s < 4 {
         if state.get_i32(960000 + s, "a", 0) == 1 { let _r = show_router_visual(me, s) }
         s = s + 1
     }
     s = 0
-    while s < 8 {
+    while s < 4 {
         if state.get_i32(965000 + s, "a", 0) == 1 { let _r = show_bridge_visual(me, s) }
         s = s + 1
     }
     s = 0
-    while s < 8 {
+    while s < 4 {
         if state.get_i32(970000 + s, "a", 0) == 1 { let _r = show_node_visual(me, s) }
         s = s + 1
     }
     s = 0
-    while s < 4 {
+    while s < 2 {
         if state.get_i32(975000 + s, "a", 0) == 1 { let _r = show_crusher_visual(me, s) }
         s = s + 1
     }
@@ -1216,12 +1104,12 @@ fn restore_all_visuals(me int) int {
         s = s + 1
     }
     s = 0
-    while s < 12 {
+    while s < 6 {
         let _r = show_plink_visual(s)
         s = s + 1
     }
     s = 0
-    while s < 12 {
+    while s < 6 {
         if state.get_i32(930000 + s, "a", 0) == 1 { let _r = show_item_visual(me, s) }
         s = s + 1
     }
@@ -1236,7 +1124,7 @@ fn restore_all_visuals(me int) int {
         s = s + 1
     }
     s = 0
-    while s < 3 {
+    while s < 2 {
         if state.get_i32(994000 + s, "a", 0) == 1 { let _r = show_breach_visual(s) }
         s = s + 1
     }
@@ -1306,7 +1194,7 @@ fn show_breach_visual(s int) int {
 fn spawn_active_cmds(me int, pack str, gen int) Str {
     var out = ""
     var s = 0
-    while s < 24 {
+    while s < 14 {
         if state.get_i32(920000 + s, "a", 0) == 1 {
             let _g = state.set_i32(920000 + s, "g", gen)
             out = append_cmd(out, spawn_one_duct(s, pack))
@@ -1314,7 +1202,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 4 {
+    while s < 2 {
         if state.get_i32(900000 + s, "a", 0) == 1 {
             let _g = state.set_i32(900000 + s, "g", gen)
             out = append_cmd(out, spawn_one_bore(s, pack))
@@ -1330,7 +1218,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 16 {
+    while s < 6 {
         if state.get_i32(940000 + s, "a", 0) == 1 {
             let _g = state.set_i32(940000 + s, "g", gen)
             out = append_cmd(out, spawn_one_wall(s, pack))
@@ -1338,7 +1226,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 8 {
+    while s < 4 {
         if state.get_i32(960000 + s, "a", 0) == 1 {
             let _g = state.set_i32(960000 + s, "g", gen)
             out = append_cmd(out, spawn_one_router(s, pack))
@@ -1346,7 +1234,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 8 {
+    while s < 4 {
         let bid = 965000 + s
         if state.get_i32(bid, "a", 0) == 1 {
             let _g = state.set_i32(bid, "g", gen)
@@ -1359,7 +1247,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 8 {
+    while s < 4 {
         if state.get_i32(970000 + s, "a", 0) == 1 {
             let _g = state.set_i32(970000 + s, "g", gen)
             out = append_cmd(out, spawn_one_node(s, pack))
@@ -1367,7 +1255,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 4 {
+    while s < 2 {
         if state.get_i32(975000 + s, "a", 0) == 1 {
             let _g = state.set_i32(975000 + s, "g", gen)
             out = append_cmd(out, spawn_one_crusher(s, pack))
@@ -1383,7 +1271,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 12 {
+    while s < 6 {
         let lid = 985000 + s
         if state.get_i32(lid, "a", 0) == 1 {
             let _g = state.set_i32(lid, "g", gen)
@@ -1394,7 +1282,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 12 {
+    while s < 6 {
         let iid = 930000 + s
         if state.get_i32(iid, "a", 0) == 1 {
             let kind = state.get_i32(iid, "kind", 1)
@@ -1421,7 +1309,7 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 0
-    while s < 3 {
+    while s < 2 {
         if state.get_i32(994000 + s, "a", 0) == 1 {
             let _g = state.set_i32(994000 + s, "g", gen)
             out = append_cmd(out, spawn_one_breach(s, pack))
@@ -1455,11 +1343,12 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
 // --- Bridge linking & power grid recomputation ---
 
 fn recompute_bridges(me int) Str {
+    if state.get_i32(me, "bridges", 0) == 0 { return "" }
     var cmds = ""
     let pack = state.get_str(me, "pack", "main")
     let gen = state.get_i32(me, "zone_gen", 1)
     var s = 0
-    while s < 8 {
+    while s < 4 {
         let bid = 965000 + s
         if state.get_i32(bid, "a", 0) == 1 {
             let bx = state.get_i32(bid, "x", 0)
@@ -1503,15 +1392,6 @@ fn recompute_bridges(me int) Str {
         s = s + 1
     }
     return cmds
-}
-
-fn pwr_center_x(pt int, ps int) int {
-    if pt == 1 { return state.get_i32(910000 + ps, "x", 0) }
-    if pt == 2 { return state.get_i32(970000 + ps, "x", 0) }
-    if pt == 3 { return state.get_i32(900000 + ps, "x", 0) }
-    if pt == 4 { return state.get_i32(975000 + ps, "x", 0) }
-    if pt == 6 { return state.get_i32(990000 + ps, "x", 0) }
-    return state.get_i32(980000 + ps, "x", 0)
 }
 
 fn set_pwr_flag(pt int, ps int, v int) int {
@@ -1566,16 +1446,17 @@ fn add_plink(me int, idx int, x1 int, y1 int, x2 int, y2 int, pack str, gen int)
 }
 
 fn recompute_power_grid(me int) Str {
+    if state.get_i32(me, "nodes", 0) == 0 && state.get_i32(me, "powerLinks", 0) == 0 { return "" }
     var cmds = ""
     let pack = state.get_str(me, "pack", "main")
     let gen = state.get_i32(me, "zone_gen", 1)
     var s = 0
-    while s < 8 {
+    while s < 4 {
         let _ = state.set_i32(970000 + s, "pw", 0)
         s = s + 1
     }
     s = 0
-    while s < 4 {
+    while s < 2 {
         let _ = state.set_i32(900000 + s, "pw", 0)
         let _c = state.set_i32(975000 + s, "pw", 0)
         s = s + 1
@@ -1587,7 +1468,7 @@ fn recompute_power_grid(me int) Str {
         s = s + 1
     }
     s = 0
-    while s < 12 {
+    while s < 6 {
         let _ = state.set_i32(985000 + s, "a", 0)
         let _h = hide_node(plink_name(s))
         s = s + 1
@@ -1595,9 +1476,9 @@ fn recompute_power_grid(me int) Str {
 
     // Fixed-point propagation through beam nodes (up to 6 passes).
     var pass = 0
-    while pass < 6 {
+    while pass < 4 {
         var ni = 0
-        while ni < 8 {
+        while ni < 4 {
             let nid = 970000 + ni
             if state.get_i32(nid, "a", 0) == 1 {
                 let nx = state.get_i32(nid, "x", 0)
@@ -1634,7 +1515,7 @@ fn recompute_power_grid(me int) Str {
     // Emit orthogonal laser beams for every beam-node link (dedupe node-node by ni < ps).
     var nlinks = 0
     var ni = 0
-    while ni < 8 {
+    while ni < 4 {
         let nid = 970000 + ni
         if state.get_i32(nid, "a", 0) == 1 {
             let nx = state.get_i32(nid, "x", 0)
@@ -1655,7 +1536,7 @@ fn recompute_power_grid(me int) Str {
                             hit = 1
                             let ps = state.get_i32(tid, "ps", -1)
                             if pt != 2 || ni < ps {
-                                if nlinks < 12 {
+                                if nlinks < 6 {
                                     cmds = append_cmd(cmds, add_plink(me, nlinks, nx, ny, hx, hy, pack, gen))
                                     nlinks = nlinks + 1
                                 }
@@ -1672,7 +1553,7 @@ fn recompute_power_grid(me int) Str {
 
     var bore_pw = 0
     s = 0
-    while s < 4 {
+    while s < 2 {
         if state.get_i32(900000 + s, "a", 0) == 1 && state.get_i32(900000 + s, "pw", 0) == 1 { bore_pw = 1 }
         s = s + 1
     }
@@ -1711,17 +1592,10 @@ fn try_place_duct(me int, tx int, ty int, d int) Str {
     if !can_place_1x1(tx, ty) { return "kv_set|buildMsg|Blocked tile" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 1 { return "kv_set|buildMsg|Need 1 Be" }
-    var slot = -1
-    var s = 0
-    while s < 24 {
-        if slot < 0 && state.get_i32(920000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Duct cap (24)" }
+    let slot = find_free_slot(920000, 14)
+    if slot < 0 { return "kv_set|buildMsg|Duct cap (14)" }
     let id = 920000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "d", d)
     let _5 = state.set_i32(id, "occ", 0)
     let _6 = state.set_i32(tile_id(tx, ty), "ds", slot)
@@ -1747,28 +1621,14 @@ fn try_place_bore(me int, tx int, ty int, d int) Str {
     if !can_place_2x2(tx, ty) || ok == 0 { return "kv_set|buildMsg|Face Be/Gr wall" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 40 { return "kv_set|buildMsg|Need 40 Be" }
-    var slot = -1
-    var s = 0
-    while s < 4 {
-        if slot < 0 && state.get_i32(900000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Bore cap (4)" }
+    let slot = find_free_slot(900000, 2)
+    if slot < 0 { return "kv_set|buildMsg|Bore cap (2)" }
     let id = 900000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "d", d)
     let _5 = state.set_i32(id, "p", 0)
     let _ok = state.set_i32(id, "ok", ok)
-    let _o0 = set_tile_occ(tx, ty, 1)
-    let _o1 = set_tile_occ(tx + 1, ty, 1)
-    let _o2 = set_tile_occ(tx, ty + 1, 1)
-    let _o3 = set_tile_occ(tx + 1, ty + 1, 1)
-    let _p0 = set_tile_pwr(tx, ty, 3, slot)
-    let _p1 = set_tile_pwr(tx + 1, ty, 3, slot)
-    let _p2 = set_tile_pwr(tx, ty + 1, 3, slot)
-    let _p3 = set_tile_pwr(tx + 1, ty + 1, 3, slot)
+    let _m = mark_2x2(tx, ty, 1, 3, slot)
     let _6 = state.set_i32(me, "bores", state.get_i32(me, "bores", 0) + 1)
     let _7 = state.set_i32(me, "beryllium", be - 40)
     var out = "kv_add|beryllium|-40;kv_add|bores|1;kv_set|buildMsg|Placed Bore"
@@ -1787,28 +1647,12 @@ fn try_place_turb(me int, tx int, ty int) Str {
     if !can_place_turb(tx, ty) { return "kv_set|buildMsg|Need 3x3 vent" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 60 { return "kv_set|buildMsg|Need 60 Be" }
-    var slot = -1
-    var s = 0
-    while s < 2 {
-        if slot < 0 && state.get_i32(910000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
+    let slot = find_free_slot(910000, 2)
     if slot < 0 { return "kv_set|buildMsg|Turb cap (2)" }
     let id = 910000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_f32(id, "r", 0.0)
-    var ody = -1
-    while ody <= 1 {
-        var odx = -1
-        while odx <= 1 {
-            let _oo = set_tile_occ(tx + odx, ty + ody, 1)
-            let _pp = set_tile_pwr(tx + odx, ty + ody, 1, slot)
-            odx = odx + 1
-        }
-        ody = ody + 1
-    }
+    let _m = mark_3x3(tx, ty, 1, "", 0, 1, slot)
     let _5 = state.set_i32(me, "turbines", state.get_i32(me, "turbines", 0) + 1)
     let _6 = state.set_i32(me, "power", state.get_i32(me, "power", 0) + 60)
     let _7 = state.set_i32(me, "beryllium", be - 60)
@@ -1828,17 +1672,10 @@ fn try_place_wall(me int, tx int, ty int) Str {
     if !can_place_1x1(tx, ty) { return "kv_set|buildMsg|Blocked tile" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 6 { return "kv_set|buildMsg|Need 6 Be" }
-    var slot = -1
-    var s = 0
-    while s < 16 {
-        if slot < 0 && state.get_i32(940000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Wall cap (16)" }
+    let slot = find_free_slot(940000, 6)
+    if slot < 0 { return "kv_set|buildMsg|Wall cap (6)" }
     let id = 940000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _ob = set_tile_occ(tx, ty, 1)
     let _4 = state.set_i32(me, "walls", state.get_i32(me, "walls", 0) + 1)
     let _5 = state.set_i32(me, "beryllium", be - 6)
@@ -1856,17 +1693,10 @@ fn try_place_router(me int, tx int, ty int) Str {
     if !can_place_1x1(tx, ty) { return "kv_set|buildMsg|Blocked tile" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 3 { return "kv_set|buildMsg|Need 3 Be" }
-    var slot = -1
-    var s = 0
-    while s < 8 {
-        if slot < 0 && state.get_i32(960000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Router cap (8)" }
+    let slot = find_free_slot(960000, 4)
+    if slot < 0 { return "kv_set|buildMsg|Router cap (4)" }
     let id = 960000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "rr", 2)
     let _5 = state.set_i32(id, "occ", 0)
     let _6 = state.set_i32(tile_id(tx, ty), "rs", slot)
@@ -1887,17 +1717,10 @@ fn try_place_bridge(me int, tx int, ty int, d int) Str {
     if !can_place_1x1(tx, ty) { return "kv_set|buildMsg|Blocked tile" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 5 { return "kv_set|buildMsg|Need 5 Be" }
-    var slot = -1
-    var s = 0
-    while s < 8 {
-        if slot < 0 && state.get_i32(965000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Bridge cap (8)" }
+    let slot = find_free_slot(965000, 4)
+    if slot < 0 { return "kv_set|buildMsg|Bridge cap (4)" }
     let id = 965000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "d", d)
     let _5 = state.set_i32(id, "occ", 0)
     let _6 = state.set_i32(id, "tgt", -1)
@@ -1921,17 +1744,10 @@ fn try_place_node(me int, tx int, ty int) Str {
     if !can_place_1x1(tx, ty) { return "kv_set|buildMsg|Blocked tile" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 8 { return "kv_set|buildMsg|Need 8 Be" }
-    var slot = -1
-    var s = 0
-    while s < 8 {
-        if slot < 0 && state.get_i32(970000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Node cap (8)" }
+    let slot = find_free_slot(970000, 4)
+    if slot < 0 { return "kv_set|buildMsg|Node cap (4)" }
     let id = 970000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "pw", 0)
     let _ob = set_tile_occ(tx, ty, 1)
     let _pp = set_tile_pwr(tx, ty, 2, slot)
@@ -1953,28 +1769,14 @@ fn try_place_crusher(me int, tx int, ty int, d int) Str {
     if !can_place_crusher(tx, ty, d) { return "kv_set|buildMsg|Face any wall" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 10 { return "kv_set|buildMsg|Need 10 Be" }
-    var slot = -1
-    var s = 0
-    while s < 4 {
-        if slot < 0 && state.get_i32(975000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Crusher cap (4)" }
+    let slot = find_free_slot(975000, 2)
+    if slot < 0 { return "kv_set|buildMsg|Crusher cap (2)" }
     let id = 975000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "d", d)
     let _5 = state.set_i32(id, "p", 0)
     let _6 = state.set_f32(id, "r", 0.0)
-    let _o0 = set_tile_occ(tx, ty, 1)
-    let _o1 = set_tile_occ(tx + 1, ty, 1)
-    let _o2 = set_tile_occ(tx, ty + 1, 1)
-    let _o3 = set_tile_occ(tx + 1, ty + 1, 1)
-    let _p0 = set_tile_pwr(tx, ty, 4, slot)
-    let _p1 = set_tile_pwr(tx + 1, ty, 4, slot)
-    let _p2 = set_tile_pwr(tx, ty + 1, 4, slot)
-    let _p3 = set_tile_pwr(tx + 1, ty + 1, 4, slot)
+    let _m = mark_2x2(tx, ty, 1, 4, slot)
     let _7 = state.set_i32(me, "crushers", state.get_i32(me, "crushers", 0) + 1)
     let _8 = state.set_i32(me, "beryllium", be - 10)
     var out = "kv_add|beryllium|-10;kv_add|crushers|1;kv_set|buildMsg|Placed Crusher"
@@ -1993,33 +1795,15 @@ fn try_place_furn(me int, tx int, ty int) Str {
     if !can_place_furn(tx, ty) { return "kv_set|buildMsg|Need 3x3 floor" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 20 { return "kv_set|buildMsg|Need 20 Be" }
-    var slot = -1
-    var s = 0
-    while s < 2 {
-        if slot < 0 && state.get_i32(980000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
+    let slot = find_free_slot(980000, 2)
     if slot < 0 { return "kv_set|buildMsg|Furnace cap (2)" }
     let id = 980000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "in_gr", 0)
     let _5 = state.set_i32(id, "in_sa", 0)
     let _6 = state.set_i32(id, "p", 0)
     let _7 = state.set_i32(id, "pw", 0)
-    var ody = -1
-    while ody <= 1 {
-        var odx = -1
-        while odx <= 1 {
-            let tid = tile_id(tx + odx, ty + ody)
-            let _oo = state.set_i32(tid, "occ_b", 1)
-            let _ff = state.set_i32(tid, "fs", slot)
-            let _pp = set_tile_pwr(tx + odx, ty + ody, 5, slot)
-            odx = odx + 1
-        }
-        ody = ody + 1
-    }
+    let _m = mark_3x3(tx, ty, 1, "fs", slot, 5, slot)
     let _8 = state.set_i32(me, "furnaces", state.get_i32(me, "furnaces", 0) + 1)
     let _9 = state.set_i32(me, "beryllium", be - 20)
     var out = "kv_add|beryllium|-20;kv_add|furnaces|1;kv_set|buildMsg|Placed Furnace"
@@ -2038,31 +1822,13 @@ fn try_place_fab(me int, tx int, ty int) Str {
     if !can_place_furn(tx, ty) { return "kv_set|buildMsg|Need 3x3 floor" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 30 { return "kv_set|buildMsg|Need 30 Be" }
-    var slot = -1
-    var s = 0
-    while s < 2 {
-        if slot < 0 && state.get_i32(990000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
+    let slot = find_free_slot(990000, 2)
     if slot < 0 { return "kv_set|buildMsg|TankFab cap (2)" }
     let id = 990000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _4 = state.set_i32(id, "p", 0)
     let _5 = state.set_i32(id, "pw", 0)
-    var ody = -1
-    while ody <= 1 {
-        var odx = -1
-        while odx <= 1 {
-            let tid = tile_id(tx + odx, ty + ody)
-            let _oo = state.set_i32(tid, "occ_b", 1)
-            let _ff = state.set_i32(tid, "tbs", slot)
-            let _pp = set_tile_pwr(tx + odx, ty + ody, 6, slot)
-            odx = odx + 1
-        }
-        ody = ody + 1
-    }
+    let _m = mark_3x3(tx, ty, 1, "tbs", slot, 6, slot)
     let _6 = state.set_i32(me, "fabs", state.get_i32(me, "fabs", 0) + 1)
     let _7 = state.set_i32(me, "beryllium", be - 30)
     var out = "kv_add|beryllium|-30;kv_add|fabs|1;kv_set|buildMsg|Placed TankFab"
@@ -2081,33 +1847,16 @@ fn try_place_breach(me int, tx int, ty int) Str {
     if !can_place_breach(tx, ty) { return "kv_set|buildMsg|Need 3x3 clear" }
     let be = state.get_i32(me, "beryllium", 150)
     if be < 25 { return "kv_set|buildMsg|Need 25 Be" }
-    var slot = -1
-    var s = 0
-    while s < 3 {
-        if slot < 0 && state.get_i32(994000 + s, "a", 0) == 0 { slot = s }
-        s = s + 1
-    }
-    if slot < 0 { return "kv_set|buildMsg|Breach cap (3)" }
+    let slot = find_free_slot(994000, 2)
+    if slot < 0 { return "kv_set|buildMsg|Breach cap (2)" }
     let id = 994000 + slot
-    let _1 = state.set_i32(id, "a", 1)
-    let _2 = state.set_i32(id, "x", tx)
-    let _3 = state.set_i32(id, "y", ty)
+    let _in = init_bldg(id, tx, ty)
     let _fx = state.set_f32(id, "fx", i32_to_f32(me, tx) + 0.5)
     let _fy = state.set_f32(id, "fy", i32_to_f32(me, ty) + 0.5)
     let _4 = state.set_f32(id, "ang", 0.0)
     let _5 = state.set_i32(id, "cd", 0)
     let _6 = state.set_i32(id, "ht", 0)
-    var ody = -1
-    while ody <= 1 {
-        var odx = -1
-        while odx <= 1 {
-            let tid = tile_id(tx + odx, ty + ody)
-            let _oo = state.set_i32(tid, "occ_b", 1)
-            let _bb = state.set_i32(tid, "brs", slot)
-            odx = odx + 1
-        }
-        ody = ody + 1
-    }
+    let _m = mark_3x3(tx, ty, 1, "brs", slot, -1, -1)
     let _7 = state.set_i32(me, "turrets", state.get_i32(me, "turrets", 0) + 1)
     let _8 = state.set_i32(me, "beryllium", be - 25)
     var out = "kv_add|beryllium|-25;kv_add|turrets|1;kv_set|buildMsg|Placed Breach"
@@ -2149,7 +1898,7 @@ fn try_lock_mine(me int, tx int, ty int) str {
 
 fn clear_items_on(me int, ct int, cs int) int {
     var k = 0
-    while k < 12 {
+    while k < 6 {
         let iid = 930000 + k
         if state.get_i32(iid, "a", 0) == 1 && state.get_i32(iid, "ct", 0) == ct && state.get_i32(iid, "cs", -1) == cs {
             let _h = hide_item_slot(k)
@@ -2213,14 +1962,7 @@ fn try_deconstruct(me int, tx int, ty int) Str {
         let bid = 900000 + bs
         let bx = state.get_i32(bid, "x", -1)
         let by = state.get_i32(bid, "y", -1)
-        let _o0 = set_tile_occ(bx, by, 0)
-        let _o1 = set_tile_occ(bx + 1, by, 0)
-        let _o2 = set_tile_occ(bx, by + 1, 0)
-        let _o3 = set_tile_occ(bx + 1, by + 1, 0)
-        let _p0 = set_tile_pwr(bx, by, 0, -1)
-        let _p1 = set_tile_pwr(bx + 1, by, 0, -1)
-        let _p2 = set_tile_pwr(bx, by + 1, 0, -1)
-        let _p3 = set_tile_pwr(bx + 1, by + 1, 0, -1)
+        let _m = mark_2x2(bx, by, 0, 0, -1)
         let _1 = state.set_i32(bid, "a", 0)
         let _2 = state.set_i32(me, "bores", state.get_i32(me, "bores", 1) - 1)
         let _3 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 40)
@@ -2234,14 +1976,7 @@ fn try_deconstruct(me int, tx int, ty int) Str {
         let cid = 975000 + cs
         let cx = state.get_i32(cid, "x", -1)
         let cy = state.get_i32(cid, "y", -1)
-        let _o0 = set_tile_occ(cx, cy, 0)
-        let _o1 = set_tile_occ(cx + 1, cy, 0)
-        let _o2 = set_tile_occ(cx, cy + 1, 0)
-        let _o3 = set_tile_occ(cx + 1, cy + 1, 0)
-        let _p0 = set_tile_pwr(cx, cy, 0, -1)
-        let _p1 = set_tile_pwr(cx + 1, cy, 0, -1)
-        let _p2 = set_tile_pwr(cx, cy + 1, 0, -1)
-        let _p3 = set_tile_pwr(cx + 1, cy + 1, 0, -1)
+        let _m = mark_2x2(cx, cy, 0, 0, -1)
         let _1 = state.set_i32(cid, "a", 0)
         let _2 = state.set_i32(me, "crushers", state.get_i32(me, "crushers", 1) - 1)
         let _3 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 10)
@@ -2255,16 +1990,7 @@ fn try_deconstruct(me int, tx int, ty int) Str {
         let uid = 910000 + us
         let ux = state.get_i32(uid, "x", -1)
         let uy = state.get_i32(uid, "y", -1)
-        var ody = -1
-        while ody <= 1 {
-            var odx = -1
-            while odx <= 1 {
-                let _oo = set_tile_occ(ux + odx, uy + ody, 0)
-                let _pp = set_tile_pwr(ux + odx, uy + ody, 0, -1)
-                odx = odx + 1
-            }
-            ody = ody + 1
-        }
+        let _m = mark_3x3(ux, uy, 0, "", 0, 0, -1)
         let _1 = state.set_i32(uid, "a", 0)
         let _2 = state.set_i32(me, "turbines", state.get_i32(me, "turbines", 1) - 1)
         let _3 = state.set_i32(me, "power", state.get_i32(me, "power", 60) - 60)
@@ -2278,18 +2004,7 @@ fn try_deconstruct(me int, tx int, ty int) Str {
         let fid = 980000 + fs
         let fx = state.get_i32(fid, "x", -1)
         let fy = state.get_i32(fid, "y", -1)
-        var ody = -1
-        while ody <= 1 {
-            var odx = -1
-            while odx <= 1 {
-                let tid = tile_id(fx + odx, fy + ody)
-                let _oo = state.set_i32(tid, "occ_b", 0)
-                let _ff = state.set_i32(tid, "fs", -1)
-                let _pp = set_tile_pwr(fx + odx, fy + ody, 0, -1)
-                odx = odx + 1
-            }
-            ody = ody + 1
-        }
+        let _m = mark_3x3(fx, fy, 0, "fs", -1, 0, -1)
         let _1 = state.set_i32(fid, "a", 0)
         let _2 = state.set_i32(me, "furnaces", state.get_i32(me, "furnaces", 1) - 1)
         let _3 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 20)
@@ -2311,18 +2026,7 @@ fn try_deconstruct(me int, tx int, ty int) Str {
         let fid = 990000 + tbs
         let fx = state.get_i32(fid, "x", tx)
         let fy = state.get_i32(fid, "y", ty)
-        var ody = -1
-        while ody <= 1 {
-            var odx = -1
-            while odx <= 1 {
-                let tid = tile_id(fx + odx, fy + ody)
-                let _oo = state.set_i32(tid, "occ_b", 0)
-                let _ff = state.set_i32(tid, "tbs", -1)
-                let _pp = set_tile_pwr(fx + odx, fy + ody, 0, -1)
-                odx = odx + 1
-            }
-            ody = ody + 1
-        }
+        let _m = mark_3x3(fx, fy, 0, "tbs", -1, 0, -1)
         let _1 = state.set_i32(fid, "a", 0)
         let _2 = state.set_i32(me, "fabs", state.get_i32(me, "fabs", 1) - 1)
         let _3 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 30)
@@ -2335,17 +2039,7 @@ fn try_deconstruct(me int, tx int, ty int) Str {
         let bid = 994000 + brs
         let bx = state.get_i32(bid, "x", tx)
         let by = state.get_i32(bid, "y", ty)
-        var ody = -1
-        while ody <= 1 {
-            var odx = -1
-            while odx <= 1 {
-                let tid = tile_id(bx + odx, by + ody)
-                let _oo = state.set_i32(tid, "occ_b", 0)
-                let _bb = state.set_i32(tid, "brs", -1)
-                odx = odx + 1
-            }
-            ody = ody + 1
-        }
+        let _m = mark_3x3(bx, by, 0, "brs", -1, -1, -1)
         let _1 = state.set_i32(bid, "a", 0)
         let _2 = state.set_i32(me, "turrets", state.get_i32(me, "turrets", 1) - 1)
         let _3 = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + 25)
@@ -2369,7 +2063,7 @@ fn spawn_item_at(me int, kind int, ct int, cs int, in_d int, t_val f32) int {
     }
     var slot = -1
     var k = 0
-    while k < 12 {
+    while k < 6 {
         if slot < 0 && state.get_i32(930000 + k, "a", 0) == 0 { slot = k }
         k = k + 1
     }
@@ -2578,7 +2272,7 @@ fn step_economy(me int) Str {
 
     if state.get_i32(me, "bores", 0) > 0 {
         var b = 0
-        while b < 4 {
+        while b < 2 {
             let bid = 900000 + b
             if state.get_i32(bid, "a", 0) == 1 {
                 var step_p = 1
@@ -2608,7 +2302,7 @@ fn step_economy(me int) Str {
 
     if state.get_i32(me, "crushers", 0) > 0 {
         var c = 0
-        while c < 4 {
+        while c < 2 {
             let cid = 975000 + c
             if state.get_i32(cid, "a", 0) == 1 {
                 let r = state.get_f32(cid, "r", 0.0) + 0.14
@@ -2666,7 +2360,7 @@ fn step_economy(me int) Str {
 
     if state.get_i32(me, "items", 0) > 0 {
         var k = 0
-        while k < 12 {
+        while k < 6 {
             let iid = 930000 + k
             if state.get_i32(iid, "a", 0) == 1 {
                 let ct = state.get_i32(iid, "ct", 0)
@@ -2885,6 +2579,16 @@ fn find_nearest_enemy(x f32, y f32, max_r f32) int {
     return best
 }
 
+fn kv_sub(key str, d int) Str {
+    if d == -20 { return "kv_add|" + key + "|-20" }
+    if d == -25 { return "kv_add|" + key + "|-25" }
+    if d == -35 { return "kv_add|" + key + "|-35" }
+    if d == -15 { return "kv_add|" + key + "|-15" }
+    if d == -10 { return "kv_add|" + key + "|-10" }
+    if d == -5 { return "kv_add|" + key + "|-5" }
+    return ""
+}
+
 fn damage_enemy(me int, e int, dmg int, pack str, gen int) Str {
     let eid = 998000 + e
     if state.get_i32(eid, "a", 0) == 0 { return "" }
@@ -2895,21 +2599,9 @@ fn damage_enemy(me int, e int, dmg int, pack str, gen int) Str {
     let _hp = state.set_i32(eid, "hp", nhp)
     var out = ""
     if e == 0 {
-        if delta == -20 { out = "kv_add|malis1Hp|-20" }
-        if delta == -25 { out = "kv_add|malis1Hp|-25" }
-        if delta == -35 { out = "kv_add|malis1Hp|-35" }
-        if delta == -15 { out = "kv_add|malis1Hp|-15" }
-        if delta == -10 { out = "kv_add|malis1Hp|-10" }
-        if delta == -5 { out = "kv_add|malis1Hp|-5" }
-        if nhp == 0 { out = "kv_set|malis1Hp|0" }
+        if nhp == 0 { out = "kv_set|malis1Hp|0" } else { out = kv_sub("malis1Hp", delta) }
     } else if e == 1 {
-        if delta == -20 { out = "kv_add|malis2Hp|-20" }
-        if delta == -25 { out = "kv_add|malis2Hp|-25" }
-        if delta == -35 { out = "kv_add|malis2Hp|-35" }
-        if delta == -15 { out = "kv_add|malis2Hp|-15" }
-        if delta == -10 { out = "kv_add|malis2Hp|-10" }
-        if delta == -5 { out = "kv_add|malis2Hp|-5" }
-        if nhp == 0 { out = "kv_set|malis2Hp|0" }
+        if nhp == 0 { out = "kv_set|malis2Hp|0" } else { out = kv_sub("malis2Hp", delta) }
     } else if e == 2 {
         if nhp == 0 { out = "kv_set|enemyDef1Hp|0" } else { out = "kv_set|enemyDef1Hp|alive" }
     } else {
@@ -2939,7 +2631,7 @@ fn damage_enemy(me int, e int, dmg int, pack str, gen int) Str {
 
 fn fire_proj(me int, x f32, y f32, tx f32, ty f32, en int, pack str, gen int) Str {
     let slot = state.get_i32(me, "proj_idx", 0)
-    let _pi = state.set_i32(me, "proj_idx", (slot + 1) % 6)
+    let _pi = state.set_i32(me, "proj_idx", (slot + 1) % 4)
     let pid = 996000 + slot
     let dx = tx - x
     let dy = ty - y
@@ -2969,7 +2661,7 @@ fn step_combat(me int) Str {
 
     // 1. Advance active shell / missile visuals.
     var p = 0
-    while p < 6 {
+    while p < 4 {
         let pid = 996000 + p
         if state.get_i32(pid, "a", 0) == 1 {
             let ttl = state.get_i32(pid, "ttl", 0) - 1
@@ -3008,12 +2700,7 @@ fn step_combat(me int) Str {
                         let _p = state.set_i32(fid, "p", 0)
                         let _be = state.set_i32(me, "beryllium", be - 10)
                         let _si = state.set_i32(me, "silicon", si - 10)
-                        var uslot = -1
-                        var ui = 0
-                        while ui < 4 {
-                            if uslot < 0 && state.get_i32(992000 + ui, "a", 0) == 0 { uslot = ui }
-                            ui = ui + 1
-                        }
+                        let uslot = find_free_slot(992000, 4)
                         if uslot >= 0 {
                             let uid = 992000 + uslot
                             let sx = i32_to_f32(me, state.get_i32(fid, "x", 277)) + 2.4
@@ -3031,10 +2718,6 @@ fn step_combat(me int) Str {
                             let _8 = state.set_i32(uid, "ord", 0)
                             let _9 = state.set_i32(uid, "cd", 0)
                             let _n = state.set_i32(me, "tanks", n + 1)
-                            if uslot == 0 {
-                                let _tx = state.set_i32(me, "tank0X", f32_to_i32(me, sx))
-                                let _ty = state.set_i32(me, "tank0Y", f32_to_i32(me, sy))
-                            }
                             out = append_cmd(out, "kv_add|beryllium|-10;kv_add|silicon|-10;kv_add|tanks|1;kv_set|buildMsg|Stell Built!")
                             if state.get_i32(uid, "g", 0) != gen {
                                 let _g = state.set_i32(uid, "g", gen)
@@ -3106,7 +2789,7 @@ fn step_combat(me int) Str {
 
     // 4. Friendly breach turrets auto-aim and fire shells when enemy is in range 15.0.
     s = 0
-    while s < 3 {
+    while s < 2 {
         let bid = 994000 + s
         if state.get_i32(bid, "a", 0) == 1 {
             let bx = state.get_f32(bid, "fx", 0.0)
@@ -3292,22 +2975,10 @@ fn ready(ctx str) Str {
     let _e12 = state.set_i32(me, "enemyCores", 2)
     let _e13 = state.set_i32(me, "victory", 0)
     // Initialize Malis Base 1/2 cores & defenders (real onset.msav coordinates).
-    let _m0a = state.set_i32(998000, "a", 1)
-    let _m0x = state.set_f32(998000, "x", 288.0)
-    let _m0y = state.set_f32(998000, "y", 314.0)
-    let _m0h = state.set_i32(998000, "hp", 100)
-    let _m1a = state.set_i32(998001, "a", 1)
-    let _m1x = state.set_f32(998001, "x", 294.0)
-    let _m1y = state.set_f32(998001, "y", 223.0)
-    let _m1h = state.set_i32(998001, "hp", 100)
-    let _m2a = state.set_i32(998002, "a", 1)
-    let _m2x = state.set_f32(998002, "x", 291.5)
-    let _m2y = state.set_f32(998002, "y", 322.5)
-    let _m2h = state.set_i32(998002, "hp", 50)
-    let _m3a = state.set_i32(998003, "a", 1)
-    let _m3x = state.set_f32(998003, "x", 294.5)
-    let _m3y = state.set_f32(998003, "y", 232.5)
-    let _m3h = state.set_i32(998003, "hp", 50)
+    let _m0 = init_enemy(0, 288.0, 314.0, 100)
+    let _m1 = init_enemy(1, 294.0, 223.0, 100)
+    let _m2 = init_enemy(2, 291.5, 322.5, 50)
+    let _m3 = init_enemy(3, 294.5, 232.5, 50)
 
     let ship = spawn_ship_cmds(pack)
     let lay = sync_layers("true", "true", "true")
@@ -3425,6 +3096,7 @@ fn fire_at(ctx str) Str {
     let tx = f32_to_i32(me, node2d.get_x(cur))
     let ty = f32_to_i32(me, node2d.get_y(cur))
     let d = state.get_i32(me, "dir", 0)
+    let _ug = state.set_i32(me, "ug_t", -1)
     if tool == 1 { return try_place_duct(me, tx, ty, d) }
     if tool == 2 { return try_place_bore(me, tx, ty, d) }
     if tool == 3 { return try_place_turb(me, tx, ty) }
@@ -3443,6 +3115,7 @@ fn fire_at(ctx str) Str {
 
 fn select_tool(me int, tool int, pack str) Str {
     let _t = state.set_i32(me, "tool", tool)
+    let _ut = state.set_i32(me, "ug_t", -1)
     if tool == 0 {
         let _hg = hide_all_ghosts()
         return sync_tool_dots(0)

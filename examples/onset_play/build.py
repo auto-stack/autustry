@@ -28,7 +28,7 @@ THEME = dict(panel=style(CARD), button_normal=style([.024, .042, .070, 1]),
              progress_bg=style(LINE), progress_fill=ACCENT, accent_color=ACCENT,
              text_color=[.93, .95, .99, 1])
 
-# 5 Stage B + 9 Stage C + 14 Stage D + 14 Stage E regions (all bundled Mindustry 40da0047 GPL-3.0 sprites).
+# 5 Stage B + 9 Stage C + 14 Stage D + 15 Stage E regions (all bundled Mindustry 40da0047 GPL-3.0 sprites).
 UNIT_REGIONS = [
     "evoke", "evoke-cell", "circle-shadow", "bullet", "bullet-back",
     "duct-bottom", "duct-top-0",
@@ -234,6 +234,37 @@ def _compress_spans(cells_by_y: dict[int, list[int]]) -> list[tuple[int, int, in
     return spans
 
 
+def _greedy_rects(cells: set[tuple[int, int]]) -> list[tuple[int, int, int, int]]:
+    rem = set(cells)
+    rects: list[tuple[int, int, int, int]] = []
+    while rem:
+        ax, ay = min(rem, key=lambda p: (p[1], p[0]))
+        x1 = ax
+        while (x1 + 1, ay) in rem:
+            x1 += 1
+        y1 = ay
+        while all((x, y1 + 1) in rem for x in range(ax, x1 + 1)):
+            y1 += 1
+        for y in range(ay, y1 + 1):
+            for x in range(ax, x1 + 1):
+                rem.remove((x, y))
+        rects.append((ax, x1, ay, y1))
+    return rects
+
+
+def _emit_rect_if(x0: int, x1: int, y0: int, y1: int, code: int) -> str:
+    conds = []
+    if x0 == x1:
+        conds.append(f"tx == {x0}")
+    else:
+        conds.append(f"tx >= {x0} && tx <= {x1}")
+    if y0 == y1:
+        conds.append(f"ty == {y0}")
+    else:
+        conds.append(f"ty >= {y0} && ty <= {y1}")
+    return f"    if {' && '.join(conds)} {{ return {code} }}"
+
+
 def _build_map_tile_kind(msav_path: Path):
     """Generate Auto is_core_tile and map_tile_kind(tx, ty) directly from onset.msav.
 
@@ -245,10 +276,10 @@ def _build_map_tile_kind(msav_path: Path):
     x_lo, x_hi, y_lo, y_hi = BASIN_BOUNDS
 
     core_cells: list[tuple[int, int]] = []
-    ore_cells: list[tuple[int, int]] = []
-    graph_cells: list[tuple[int, int]] = []
-    vent_by_y: dict[int, list[int]] = {}
-    wall_by_y: dict[int, list[int]] = {}
+    ore_cells: set[tuple[int, int]] = set()
+    graph_cells: set[tuple[int, int]] = set()
+    vent_cells: set[tuple[int, int]] = set()
+    wall_cells: set[tuple[int, int]] = set()
 
     for ay in range(y_lo, y_hi + 1):
         fy = h - 1 - ay
@@ -260,13 +291,13 @@ def _build_map_tile_kind(msav_path: Path):
             if blk == "core-bastion":
                 core_cells.append((ax, ay))
             elif ov == "ore-wall-beryllium":
-                ore_cells.append((ax, ay))
+                ore_cells.add((ax, ay))
             elif blk == "graphitic-wall":
-                graph_cells.append((ax, ay))
+                graph_cells.add((ax, ay))
             elif blk != "air":
-                wall_by_y.setdefault(ay, []).append(ax)
+                wall_cells.add((ax, ay))
             elif "vent" in fl:
-                vent_by_y.setdefault(ay, []).append(ax)
+                vent_cells.add((ax, ay))
 
     lines = [
         "// Auto-generated from onset.msav by examples/onset_play/build.py.",
@@ -290,31 +321,25 @@ def _build_map_tile_kind(msav_path: Path):
     lines.append("fn map_tile_kind(tx int, ty int) int {")
     lines.append(f"    if tx < {x_lo} || tx > {x_hi} || ty < {y_lo} || ty > {y_hi} {{ return 2 }}")
     lines.append("    if is_core_tile(tx, ty) { return 4 }")
-    for ox, oy in ore_cells:
-        lines.append(f"    if tx == {ox} && ty == {oy} {{ return 3 }}")
-    for gx, gy in graph_cells:
-        lines.append(f"    if tx == {gx} && ty == {gy} {{ return 5 }}")
-    for ty, lo, hi in _compress_spans(vent_by_y):
-        if lo == hi:
-            lines.append(f"    if ty == {ty} && tx == {lo} {{ return 1 }}")
-        else:
-            lines.append(f"    if ty == {ty} && tx >= {lo} && tx <= {hi} {{ return 1 }}")
-    wall_spans = _compress_spans(wall_by_y)
-    for ty, lo, hi in wall_spans:
-        if lo == hi:
-            lines.append(f"    if ty == {ty} && tx == {lo} {{ return 2 }}")
-        else:
-            lines.append(f"    if ty == {ty} && tx >= {lo} && tx <= {hi} {{ return 2 }}")
+    for r in _greedy_rects(ore_cells):
+        lines.append(_emit_rect_if(*r, 3))
+    for r in _greedy_rects(graph_cells):
+        lines.append(_emit_rect_if(*r, 5))
+    for r in _greedy_rects(vent_cells):
+        lines.append(_emit_rect_if(*r, 1))
+    wall_rects = _greedy_rects(wall_cells)
+    for r in wall_rects:
+        lines.append(_emit_rect_if(*r, 2))
     lines.append("    return 0")
     lines.append("}")
 
     meta = dict(
         economy_basin=list(BASIN_BOUNDS),
         core_tiles=len(core_cells),
-        ore_wall_beryllium_basin=[list(c) for c in ore_cells],
-        graphitic_wall_basin=[list(c) for c in graph_cells],
-        vent_basin_tiles=sum(len(v) for v in vent_by_y.values()),
-        wall_spans=len(wall_spans),
+        ore_wall_beryllium_basin=[list(c) for c in sorted(ore_cells)],
+        graphitic_wall_basin=[list(c) for c in sorted(graph_cells)],
+        vent_basin_tiles=len(vent_cells),
+        wall_spans=len(wall_rects),
     )
     return "\n".join(lines) + "\n", meta
 

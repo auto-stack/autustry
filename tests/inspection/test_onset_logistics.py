@@ -190,7 +190,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
             BUILD_BTN["router"],
             *click_world(283.5, 405.5, cl, ct),
             BUILD_BTN["fire"],
-            *[script_step(0.0, 0.0, 1, 0.016)] * 12,
+            *[script_step(0.0, 0.0, 1, 0.016)] * 9,
             *([shot("logi")] if shots_dir else []),
         ]
         data, _, prepared = run_player(player, proj_main, actions, temp, limit_sec=limit)
@@ -235,7 +235,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
             *click_world(265.5, 425.5, cl, ct),
             *click_world(265.5, 416.5, cl, ct),
             BUILD_BTN["fire"],
-            *[script_step(0.0, 0.0, 1, 0.016)] * 6,
+            *[script_step(0.0, 0.0, 1, 0.016)] * 5,
             *([shot("smelt")] if shots_dir else []),
         ]
         data, _, prepared = run_player(player, proj_main, actions, temp, limit_sec=limit)
