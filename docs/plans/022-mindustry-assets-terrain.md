@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-022
-status: execution_done
+status: reviewed
 feature_name: mindustry-assets-terrain
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-020, PLAN-021]
 affects: [autustry]
@@ -82,7 +82,7 @@ Windows x64，Python 3.14 + Pillow，Auto，复用 PLAN-021 预建 dev `age-2d-w
 - [x] T-03 work · 依赖 T-02 · 更新 `tests/inspection/test_terrain.py` 支持 `--mode {mindustry,synthetic}`，生成双模式预备项目，跑通 6+6 用例、截图目视核验与实窗启动验证。V02、V03、AC-03、AC-04。
 - [x] T-04 work · 依赖 T-03 · 生成 `Open-Mindustry-Terrain-Viewer.cmd`，更新设计/路线/README 文档，执行 `py_compile`、链接检查、`git diff --check` 及既有检查回归。V04、AC-05。
 - [x] T-05 work · 依赖 T-04 · 工作树提交全部改动，更新共享计划 §9 为 `execution_done`。
-- [ ] T-06 review · 依赖 T-05 · 独立审查者核验 `AC-01`–`AC-05` 与 `SD-01`，独立复跑 6+6 用例并目视检查真实贴图截图，提交 `docs/reviews/022-mindustry-assets-terrain.md`，更新共享计划为 `reviewed`。
+- [x] T-06 review · 依赖 T-05 · 独立审查者核验 `AC-01`–`AC-05` 与 `SD-01`，独立复跑 6+6 用例并目视检查真实贴图截图，提交 `docs/reviews/022-mindustry-assets-terrain.md`，更新共享计划为 `reviewed`。
 - [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
@@ -100,6 +100,18 @@ Windows x64，Python 3.14 + Pillow，Auto，复用 PLAN-021 预建 dev `age-2d-w
 - **V04 · 语法/链接/洁净度**：`py_compile` 4/4 通过，160 条 Markdown 相对链接 `0` 断裂，`git diff --check` 返回 `0`，`specs.json` 数量 `0`。
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-05 完成，待 T-06 独立终审。
+
+### 2026-12-29 · stage: review · PLAN-022 r1
+
+review_scope: final · outcome: pass · next: merge。独立审查者 `9b831110-62a0-4426-a898-050659b3b514` 未参与实现。正式复审报告位于开发树 `docs/reviews/022-mindustry-assets-terrain.md`（纯文档提交 `3a5fa2a05f6394255899382f3b06e079ac912733`，受审实现保持 `7eba01e3c9013ea392e63b985e6c8636a6a56daf`）。批准计划语义摘要 `d4ec2ebc4c7dac826cb79c5d4c224d92a42cc66543cb879206952f0bcb90d932` 核对一致。
+
+- **独立核验**：复用播放器 `age-2d-window.exe`（`49BDD896…`）；`assets/` 全部 15 个文件与 `E:/autustry-010-check/Mindustry/core/assets/` 及 `assets/ATTRIBUTION.md` 字节/SHA-256 完全一致；`load_atlas` 主 4 页 / 备 8 页各 5,200 区域；`yellow-stone-edge` 3×3 质心与 `shadow_map.png` 双线性衰减核对一致。
+- **独立复跑（顺序无 `--shots`，12/12 通过，全部 `<= 10.000s`）**：
+  - `mindustry` 6/6：`manifest` 0.096860s（外 0.134s）、`atlas_4096` 4.165008s（外 4.1985s，`gpu_max: 32768`, `limit: 4096`）、`atlas_2048` 3.950559s（外 3.9848s，`gpu_max: 32768`, `limit: 2048`）、`pack_switch` 5.296090s（外 5.329s）、`layers` 6.761654s（外 6.7953s）、`camera` 5.655924s（外 5.6915s）。
+  - `synthetic` 6/6：`manifest` 0.084800s（外 0.1173s）、`atlas_4096` 4.235330s（外 4.2682s）、`atlas_2048` 3.911599s（外 3.9465s）、`pack_switch` 5.341049s（外 5.376s）、`layers` 6.462044s（外 6.4949s）、`camera` 5.621691s（外 5.6556s）。
+- **目视核验**：抽检 `01_all_4096.png`、`02_all_2048.png`、`03_switch_2048_no_bldg.png`、`05_floor_edges.png`、`06_with_shadows.png`、`07_walls_ores.png`、`09_picked_ore.png`、`10_camera_zoomed.png`，原版像素艺术、8 向边缘、2×2 大墙、3×3 喷口、双线性阴影、墙铍矿、静止 Sharded 核心及单行状态栏均清晰无误。`live-loading.json` 报告 `outcome: "ready"`（`4.594s`）。
+- **洁净度与非阻断说明**：`py_compile` 4/4、Markdown 相对链接 160+13 条 0 断裂、`git diff --check` exit `0`、`specs.json` 数量 `0`。非阻断文字微瑕：`docs/designs/autustry-game.md:200` 的 `原原创测试纹理路径` 可在 T-07 收尾时顺手修正。
+- T-06 通过，`status: reviewed`。T-07 留待用户审阅后授权合入与清理；本次未合入、未推送。
 
 ## 10. 待澄清事项
 
