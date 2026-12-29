@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-019
-status: executing
+status: execution_done
 delivered: false
 feature_name: msav-survey
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 0
+current_step: 3
 total_steps: 5
 depends_on: [PLAN-010, PLAN-018]
 affects: [autustry]
@@ -64,15 +64,29 @@ work 负责 V01 至 V03，review 独立抽验。初始均未执行。遵从既�
 
 共享计划单写。D:/autostack/.wt/autustry-019/autustry，plan-019-msav-survey。证据 D:/autostack/plan-artifacts/plan-019/autustry-survey。
 
-- [ ] T-01 work · tools/msav_inspect.py 和 tests/inspection，逐格读取及兼容性。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01。新增 examples/survey 和验证，在 AGE 显示及操作。V02、AC-02。
-- [ ] T-03 work · 证据、设计与路线更新。V03、AC-03。
+- [x] T-01 work · tools/msav_inspect.py 和 tests/inspection，逐格读取及兼容性。V01、AC-01。
+- [x] T-02 work · 依赖 T-01。新增 examples/survey 和验证，在 AGE 显示及操作。V02、AC-02。
+- [x] T-03 work · 证据、设计与路线更新。V03、AC-03。
 - [ ] T-04 review · 终审 AC-01 至 AC-03 和 SD-01。
 - [ ] T-05 merge · 留待后续交付。
 
 ## 9. 复审记录
 
 2026-12-29 · stage: new · PLAN-019 r1 · outcome: pass · next: work。批准快照为本计划首次提交 §1 至 §8。
+
+### 2026-12-29 · stage: work · PLAN-019 r1
+
+批准 919a3d0932c5c9de8d1f016eaf43dae155976465。基线 plan-018-entity-scheduler 9e1c4327508fccc90f2b747db57b49af8c7c8bf1。实现提交均在 §8 开发树的 plan-019-msav-survey，逐格读取 0e7e02d，实测代码 c055a0645ceca9f16fec01f7d9bd8c6ef86b516d，只补文档后的候选 59063cad179345b2078b951e1e0a9f43f90e85c4。不改默认客户端、原始输入、AGE 或编译器。SD-01 见候选 docs/designs/autustry-game.md、路线、README 和 examples/survey/README.md。
+
+证据在 §8 独立目录。沿用用户授权的隔离并行，每轮先检查占用，见 occ-*.json，其他树有 cargo、rustc、python 等任务，新增项目独立。一次探查仅 pythonw 时 PowerShell 单项拼接报错，已修正并重查。播放器为 009 交付、010 验证的 dev Windows x64 age-2d-window.exe 副本，auto-ui 5cec996173d676316ce24de030890a3f7cb00897，SHA-256 3ac9a23d98689a8c419d92800ee336bc68930be8ab81feeb99e99d3c2fde8114。未构建或更换引擎。以下单位为秒。各固定用例含准备、检查和清理，预算 10 秒。
+
+- V01 · AC-01。17:40 试读首图 0.08836，两图累计 0.142556。python -B grid.py 逐例运行 tests/inspection/test_msav.py 的全部 38 项及 test_grid.py，参数 --maps E:/github/Mindustry/core/assets/maps/erekir。首轮 grid-run.log 共 39 通过，最长 0.450825。将摘要绑定到同一份有界读取后，17:53:30 重跑 39 通过，最长 0.471140，逐例起止差和内部阶段在 grid-final.log 和 grid.json。格序用例另核对全部 29 个坏样本、行交叉、边界和两图统计。旧组未改。
+- V02 · AC-02。python -B probe.py 加目录名，调用 examples/survey/build.py --map 指定的 onset.msav --out 新目录，再由 AGE --project 生成三帧。初版 case0 总 5.153146，选框默认取 16 像素导致边过粗、提示换行。改四条细边和缩短提示后 case1 总 4.968143。修正管线纵向相邻标记与文本位置，final 生成 0.933319，总 6.982599。证据为 probe-*.log、final/metrics.json、render-final 的 report.json 和 focus、picked、overview 三张 PNG。源文件 9a24aece5659ca6a1bd1c537b2897e9204803ad9145ab553362e4725e3a2d3d7。三核心文件坐标 (276,107)、(287,197)、(293,288)。初始相机 [213.5,178.5,160,90]，E4 选区 294 中心、4 覆盖。仅作文件层专题图，未执行战役、原图绘制或动态模拟。
+- V02 固定组。python -B suite.py 执行 tests/inspection/test_survey.py，逐例见 suite-1.log 和 suite-2.log。首轮 build 0.846166、view 4.008246、camera 2.903108。加强跨四页像素核对后 17:53:16 复跑分别 0.850454、4.690939、2.919722，通过。两图导出、边界分区、现有目录和坏输入保护、点击选择、全图遮挡和返回、指针缩放和平移均有断言，脚本错误为零。缩放拖动后相机 [225.5,194,128,72]。
+- V02 桌面补充检查。live_survey.py 复用现有窗口探针，window-1 至 7 日志只作诊断，非通过证据。1、2 约 9 秒内选区探针超时。3、4 确认不在前台，约 4 秒中止。5 获前台，2.705 秒显示选框，全图单像素检查约 9 秒内超时。6 后台测试焦点消息不能替代真实焦点，约 9 秒内中止。7 失焦主动停止。桌面工具初始化另报 os error 3。保留实窗完整操作未证实的限制，以 AGE 固定回放和图片逐像素验证交互。17:52:51 独立可见窗口 --window --staged-loading --project final/project 已打开，open.json 验证 1920 × 1200、ready、100%、3.111006 秒，标题正确且进程响应。Open-The-Onset.cmd 可复开。
+- V03 · AC-03。17:54:35 python -B verify.py 0.839883，身份、祖先、状态、git diff --check、链接、语法和无落地合并预览通过。verify-candidate.log 预览树 29f299ac2e40fedb8e212ab805d387ece9036e87，70 文档、630 链接、44 Python。未改共享引擎，未跑 WindRest Haven 全量回归。
+
+stage: work · outcome: execution_done · next: review。T-01 至 T-03 完成，T-04 独立复审，T-05 留待后续。
 
 ## 10. 待澄清事项
 
