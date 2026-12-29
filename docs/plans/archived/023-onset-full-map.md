@@ -113,6 +113,8 @@ Windows x64，Python 3.14 + Pillow，Auto，Rust / wgpu dev/debug 增量构建�
 - **`auto-ui` 本地 `master` 受保护快进**：`origin/master` 轨道锚定 `refs/plan-delivery/plan-023-origin-master` → `e38420bc5`；本地 `master` `87ae2998d` → `0dfc6d233`（8/8 blob 完全一致，3/3 重叠 WIP 文件逆向合并逐字节一致，91 个非重叠 WIP 文件与 546 个未跟踪路径未改动，未推送）。
 - **合入后 `main` 复跑**：`py_compile` 4/4；`test_onset.py` 9/9 全部通过（外层 `0.1794s`–`6.1346s <= 10.000s`）。
 
+2026-12-29 · stage: merge · checkpoint: cleaned · PLAN-023 r1 · outcome: pass。3 棵工作树经 `wt-guard.ps1` 检查均为 clean，已移除 3 棵工作树、2 条本地分支（`plan-023-onset-full-map`、`plan-023-age-world512`）、空目录 `.wt/autustry-023` 及 `target/` 下 `7,903` 个构建缓存文件（`12,197,080,581` B / `11.359 GiB`，D 盘可用 `16.73 GB`）。保留 `44` 个自包含演示与核验文件（`228,186,590` B / `217.616 MiB`），已登记 `plan-artifacts/.retention/policy.json`（`id: autustry-023`，`archived (held)`）。
+
 ## 10. 待澄清事项
 
 无阻断。若 `auto-ui` 构建受依赖漂移阻断或 512×512 地图加载/任一用例超过 `10.000s`，则暂停并回到规划阶段决策。
