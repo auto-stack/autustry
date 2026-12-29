@@ -1,0 +1,23 @@
+type Single {
+    value int
+}
+
+type Tagged {
+    value int
+    unit int
+}
+
+fn describe(columns int, tagged bool) int {
+    if tagged { return columns * 10 + 1 }
+    return columns * 10
+}
+
+fn classify<T>(row T) int {
+    return #{ describe(ct_field_count(T), ct_has_field(T, "unit")) }
+}
+
+fn main() int {
+    let a = Single { value: 8 }
+    let b = Tagged { value: 8, unit: 2 }
+    return classify(a) * 100 + classify(b)
+}

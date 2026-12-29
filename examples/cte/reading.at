@@ -1,0 +1,23 @@
+// Both alternatives are source declarations. Only one pair is bound.
+#if true {
+    type Reading {
+        value int
+        unit int
+    }
+    fn offset() int { return 100 }
+} else {
+    type Reading {
+        value int
+    }
+    fn offset() int { return 200 }
+}
+
+fn signature(columns int, has_unit bool) int {
+    if has_unit { return columns * 10 + 1 }
+    return columns * 10
+}
+
+fn main() int {
+    let code = #{ signature(ct_field_count(Reading), ct_has_field(Reading, "unit")) }
+    return offset() + code
+}

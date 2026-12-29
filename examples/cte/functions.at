@@ -1,0 +1,14 @@
+// Choose declarations before binding, then call both selected functions.
+#for i in 0..2 {
+    #if i == 0 {
+        fn left() int { return 3 }
+    } else {
+        fn right() int { return 7 }
+    }
+}
+
+fn combine() int {
+    return left() * 10 + right()
+}
+
+combine()
