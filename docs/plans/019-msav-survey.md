@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-019
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: msav-survey
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 3
+current_step: 4
 total_steps: 5
 depends_on: [PLAN-010, PLAN-018]
 affects: [autustry]
@@ -67,7 +67,7 @@ work 负责 V01 至 V03，review 独立抽验。初始均未执行。遵从既�
 - [x] T-01 work · tools/msav_inspect.py 和 tests/inspection，逐格读取及兼容性。V01、AC-01。
 - [x] T-02 work · 依赖 T-01。新增 examples/survey 和验证，在 AGE 显示及操作。V02、AC-02。
 - [x] T-03 work · 证据、设计与路线更新。V03、AC-03。
-- [ ] T-04 review · 终审 AC-01 至 AC-03 和 SD-01。
+- [x] T-04 review · 终审 AC-01 至 AC-03 和 SD-01。
 - [ ] T-05 merge · 留待后续交付。
 
 ## 9. 复审记录
@@ -87,6 +87,14 @@ work 负责 V01 至 V03，review 独立抽验。初始均未执行。遵从既�
 - V03 · AC-03。17:54:35 python -B verify.py 0.839883，身份、祖先、状态、git diff --check、链接、语法和无落地合并预览通过。verify-candidate.log 预览树 29f299ac2e40fedb8e212ab805d387ece9036e87，70 文档、630 链接、44 Python。未改共享引擎，未跑 WindRest Haven 全量回归。
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-03 完成，T-04 独立复审，T-05 留待后续。
+
+### 2026-12-29 · stage: review · PLAN-019 r1
+
+review_scope: final · outcome: pass · next: merge。批准 919a3d0932c5c9de8d1f016eaf43dae155976465，执行交接 83f3e777827b48364c8d1946d6cd8e807912c280。独立报告见 §8 的 plan-019-msav-survey 开发树 docs/reviews/019-msav-survey.md，审查候选 59063cad179345b2078b951e1e0a9f43f90e85c4，报告提交 cfba024cf3acaf893feca96df92d0568a0c3ec4f 只增报告。AC-01 至 AC-03、SD-01 通过。12 项独立抽验全过，新增 grid 0.442534、build 0.941064、view 4.684871、camera 3.457241 秒。两份核查日志共 5211 字节，归档 ZIP 共 1691 字节，回读通过。恢复清单在 §8 的 review/read/recovery.json 与 review/view/recovery.json，无悬置清理项。
+
+附加 1920 × 1200 AGE 脚本检查见 scaled.py、scaled1.log、scaled2.log。第一轮回放的相机断言误按基准窗口取 160 × 90，实际按物理比例为 160 × 100，UI 在 [0,60,1920,1080]。原先的全图探针以像素左边缘换算，取到 (760,550)，偏离实际图标。按像素中心核对 (761,551)、(752,687)、(735,822) 和平移后的选框，第二轮耗时 5.990775 秒通过。候选和原有测试未变。实窗完整手势仍未独立验证。
+
+T-05 留待后续按依赖顺序交付，保留开发树。实体性能优化后移。
 
 ## 10. 待澄清事项
 
