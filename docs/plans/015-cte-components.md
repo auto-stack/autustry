@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-015
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: cte-components
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-014]
 affects: [autustry, auto-lang]
@@ -76,7 +76,7 @@ work 负责实施，review 独立复核。以下初始均未执行。沿用用�
 - [x] T-03 work · 依赖 T-01，语句重写、局部范围与提前退出，V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03，新增 examples/cte 与 tests/cte，执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 完成 SD-01 至 SD-03、报告和路线，V05、AC-04。
-- [ ] T-06 review · 独立终审两仓候选及 V01 至 V05。
+- [x] T-06 review · 独立终审两仓候选及 V01 至 V05。
 - [ ] T-07 merge · 待后续合入、交付、归档与清理。
 
 ## 9. 复审记录
@@ -376,6 +376,12 @@ SD-01 与 SD-02 见 auto-lang d2edf85323913168efc50c0d0030e7cccfed6488。相对�
 verify.py 核实依赖、分支、批准快照、git diff --check、文档和 Python 语法、两仓未落地合并预览。应用预览树 22ff0d5be9a889a9604d10e601ced670d059b340，核验耗时 1.495841。计划在共享 main，候选和计划合并后的预览覆盖 55 份 Markdown、504 条相对链接和 33 个 Python 文件，无错误。交付时须处理 013、014 依赖并复核实际合入结果。
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-05 和 AC-01 至 AC-03 的实施验证完成，AC-04 交独立终审。
+
+### 2026-12-29 · stage: review · PLAN-015 r1
+
+review_scope: final · outcome: pass · next: merge。批准 e73a6a81ae38dc404675ef7c0eace8cd2f9fbc26，执行交接 f3cef6d87f1eb1c082b463a19f070a55822d91a7。独立终审见 plan-015-cte-components 分支 docs/reviews/015-cte-components.md，仅复审文档提交 c5e94541dbdd46c59f9394fac68d0bfd1722b2e4。Autustry 候选 8c51c435db82c6b0c2723a70b27bb4888e7557ee。auto-lang 候选 d2edf85323913168efc50c0d0030e7cccfed6488，相对实测 3a313960407e5c128b90bae6b5a7325aa229d80c 仅补充规范。AC-01 至 AC-04 通过，SD-01 与 SD-02 属于 auto-lang，SD-03 属于 Autustry。
+
+本轮验证普通 Auto AV 中的显式跨组件合并、作用域、提前退出与冲突处理。保留 013 至 015 开发分支。T-07 尚未执行，交付时先处理依赖，再核对两仓合并结果、固定组并集和实际消费入口。
 
 ## 10. 待澄清事项
 
