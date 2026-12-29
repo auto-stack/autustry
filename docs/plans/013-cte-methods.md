@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-013
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: cte-methods
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-012]
 affects: [autustry, auto-lang]
@@ -78,7 +78,7 @@ Windows x64、Python、Rust、普通 Auto 单文件和包、预建 dev av-worker
 - [x] T-03 work · 依赖 T-01、T-02，扩展包绑定及多轮生成，实现 SD-02，V03，AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03，在 examples/cte、tests/cte 落实并执行 V02 至 V04，AC-01 至 AC-03。
 - [x] T-05 work · 同步 SD-01 至 SD-03 和研究、路线，V05，AC-04。
-- [ ] T-06 review · 独立验证两仓候选及 V01 至 V05。
+- [x] T-06 review · 独立验证两仓候选及 V01 至 V05。
 - [ ] T-07 merge · 后续获授权合入、报告、归档、清理。
 
 ## 9. 复审记录
@@ -233,6 +233,12 @@ all1 91/91，最大 0.616921。同步说明文档后在最终提交重跑，13:3
 verify.py 核对 git、批准快照、依赖、改动范围和 git diff --check，git merge-tree --write-tree 预览 0785dd0ef6cc542c89536f118384a2a3d23eab3d。候选及预览的 47 份 Markdown、444 条相对链接与 31 个 Python 文件均通过。旧位置 0.718406，新位置 0.970411，两次树身份相同。未实际合入。
 
 stage: work · outcome: execution_done · next: review。AC-01 至 AC-03 的实施验证完成。AC-04 交由独立终审。T-06、T-07 待执行。
+
+### 2026-12-29 · stage: review · PLAN-013 r1
+
+review_scope: final · outcome: pass · next: merge。批准 e6a97eebe0bc81634532ce52988efd8feed8677d，执行交接 8cbc13a1e48fee49647e5b4d1889db9e7e2af213。独立终审见 plan-013-cte-methods 分支 docs/reviews/013-cte-methods.md，仅复审文档提交 f74d07eb948fd2f7bfa519ac42334f0501a168e7。冻结的实现为 Autustry ea63f76d22e87c2473c5d06733093d6bb22204c3 与 auto-lang 23112279a9820bd99f5f4ad8c9a4b8cce2344b32。AC-01 至 AC-04 通过。SD-01、SD-02 归 auto-lang，SD-03 及上层路线归 Autustry。仅覆盖普通 Auto AV 的受限访问器及显式导入生成。
+
+当前专树位于 E:/autostack/.wt/autustry-013/。正式合入前核对两仓基线、编译器依赖与固定组覆盖，按真实入口处理新冲突和复测。本轮仅正式交付 PLAN-012。PLAN-013 进入 reviewed，T-07 待后续合入、交付和归档。
 
 ## 10. 待澄清事项
 
