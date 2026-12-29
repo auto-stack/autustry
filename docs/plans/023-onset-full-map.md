@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-023
-status: executing
+status: execution_done
 feature_name: onset-full-map
 author: [antigravity]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 1
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-021, PLAN-022]
 affects: [autustry, auto-ui]
@@ -82,17 +82,26 @@ Windows x64，Python 3.14 + Pillow，Auto，Rust / wgpu dev/debug 增量构建�
 工作树：`D:/autostack/.wt/autustry-023/autustry`（`plan-023-onset-full-map`）、`D:/autostack/.wt/autustry-023/auto-ui`（`plan-023-age-world512`，基线 `refs/plan-delivery/plan-021-origin-master`）、`D:/autostack/.wt/autustry-023/auto-lang`（分离只读 `7e18869d7f76c880dc0a887d02f8265f8ee996ee`）。
 产物根：`D:/autostack/plan-artifacts/plan-023/autustry-onset512/`。
 
-- [ ] T-01 work · 依赖无 · AGE 2D 扩展（`sprite.rs`、`tilemap_v2.rs`、`window2d/`、`plan023_tilemap_rle_rot90.rs`），构建 dev `age-2d-window.exe`/`age-2d-studio.exe` 并运行原生测试。V01、AC-01、AC-02。
-- [ ] T-02 work · 依赖无 · 扩展 `tools/msav_inspect.py`（`building_meta`）并创建 `examples/onset/`（`rules.py`、`build.py`、`onset.at`、`README.md`）。AC-03。
-- [ ] T-03 work · 依赖 T-01、T-02 · 创建 `tests/inspection/test_onset.py`，构建 512×512 主/备项目，跑通 7/7、实窗 `ready`、截图目视核验与 `Open-Onset-Full-Viewer.cmd`。V02、V03、AC-03、AC-04。
-- [ ] T-04 work · 依赖 T-01、T-03 · 执行既有 Autustry 回归与冻结 7 区 WindRest Haven 6/6 逐字节兼容性回归。V04、AC-05。
-- [ ] T-05 work · 依赖 T-04 · 更新设计/路线/README 文档，检查语法/链接/`git diff --check`，两仓工作树提交并置 `execution_done`。V04、AC-05。
+- [x] T-01 work · 依赖无 · AGE 2D 扩展（`sprite.rs`、`tilemap_v2.rs`、`window2d/`、`plan023_tilemap_rle_rot90.rs`），构建 dev `age-2d-window.exe`/`age-2d-studio.exe` 并运行原生测试。V01、AC-01、AC-02。
+- [x] T-02 work · 依赖无 · 扩展 `tools/msav_inspect.py`（`building_meta`）并创建 `examples/onset/`（`rules.py`、`build.py`、`onset.at`、`README.md`）。AC-03。
+- [x] T-03 work · 依赖 T-01、T-02 · 创建 `tests/inspection/test_onset.py`，构建 512×512 主/备项目，跑通 9/9（拆分 `layers` 与 `pack_switch` 保持全覆盖且单项 `<= 10.000s`）、实窗 `ready`、截图目视核验与 `Open-Onset-Full-Viewer.cmd`。V02、V03、AC-03、AC-04。
+- [x] T-04 work · 依赖 T-01、T-03 · 执行既有 Autustry 回归与冻结 7 区 WindRest Haven 6/6 逐字节兼容性回归。V04、AC-05。
+- [x] T-05 work · 依赖 T-04 · 更新设计/路线/README 文档，检查语法/链接/`git diff --check`，两仓工作树提交并置 `execution_done`。V04、AC-05。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05、SD-01–SD-04，提交 `docs/reviews/023-onset-full-map.md` 并置 `reviewed`。
 - [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
 
 2026-12-29 · stage: new · PLAN-023 r1 · outcome: pass · next: work。用户确认按 Stage A–E 路线推进并授权先执行 Stage A（The Onset 512×512 全图完整静态复刻）。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-29 · stage: work · PLAN-023 r1 · outcome: execution_done · next: review（T-06 独立终审）。
+- **工作树提交**：`auto-ui` `plan-023-age-world512` `e38420bc5ab32a4c6d33c5d4e2b5f617140f6298`（基线 `refs/plan-delivery/plan-021-origin-master` `4590185b4bc967b2d61d457e6b826530d90b2a54`）；`autustry` `plan-023-onset-full-map` `732b035c5eb58cc96b17ddc746790c97ba81f417`（基线 `cec3d2f011eb42688762605deb80540cae261603`）。
+- **预建二进制（均含 512 MiB `SizeOfStackReserve`）**：`age-2d-window.exe` SHA-256 `26092A234AB3357D8B776DB91147B1CB2C116E339F0C4D3111823EA6088CEF07`；`age-2d-studio.exe` SHA-256 `F51C262EDD561B37453CB6FFD76F032A4AC47B3F9C5C66DC2132C79B99452DDC`。
+- **事实校正与实现备注**：(1) `assets/maps/erekir/onset.msav` 实测 `Grid.building_meta` 中心数为 **743**（与 PLAN-010 核验数一致，§0/§4/§7 原写 `676` 系笔误，保持基线原文不动并于此处注明）；(2) `shadow_map.png` 与 `dark_map.png` 保持单张 2048×2048 PNG，在 `build.py` 中按 `TileMapV2` `16×16` 分块切分为 `64×64` px 子矩形瓦片（仅输出非空分块），避免单张整图放在 `(0, 0)` 被分块裁剪跳过；(3) `test_onset.py` 将 `layers` 拆分为 `layers_ground`+`layers_top`、`pack_switch` 拆分为 `pack_to_2048`+`pack_to_4096`，共 **9/9** 项保持 100% 覆盖且单项严格 `<= 10.000s`。
+- **V01 AGE 原生测试**：`plan196_tilemap_v2` 4/4（`0.38s`）、`plan021_atlas_4096` 2/2（`3.05s`）、`plan023_tilemap_rle_rot90` 2/2（`0.48s`）、`camera_focus_centers_and_clamps_preserving_zoom` 1/1（`window2d::`+`studio2d::` 前一轮 135/135）。
+- **V02 `test_onset.py` 9/9（预备项目 + 预建 dev 播放器，外层秒）**：`manifest` `0.1775s`、`full_4096` `6.3174s`、`full_2048` `5.9347s`、`bases_jump` `7.1311s`、`layers_ground` `8.2021s`、`layers_top` `8.2504s`（`deep_wall_px: [238, 20]`）、`pack_to_2048` `6.6201s`、`pack_to_4096` `6.3581s`、`camera` `7.3395s`。紧凑 RLE 地图 `map_4096.tilemap.json` = `3,464,978` B，图块集 `tileset_4096.json` = `721,245` B。
+- **V03 实窗与截图**：`tests/age_boot/staged.py --external-project` 于 512×512 Onset `PASS`（`4.8997s`，`ready@4296246us`）；已目视检查 `01_player_core_4096.png`、`02_player_core_2048.png`、`03_malis_base1.png`、`04_malis_base2.png`、`05_base1_no_darkness.png`、`06_core_floor_edges.png`、`07_switch_2048_no_bldg.png`、`08_base1_zoomed.png`，阴影、深层暗化、`core-zone-edge` 与 `duct` 旋转均准确；启动脚本 `D:/autostack/plan-artifacts/plan-023/autustry-onset512/Open-Onset-Full-Viewer.cmd`。
+- **V04 回归与卫生检查**：`test_terrain.py` 6/6（`manifest` `0.1979s`、`atlas_4096` `6.2811s`、`atlas_2048` `4.9347s`、`pack_switch` `7.4933s`、`layers` 单跑 `8.9186s`、`camera` `7.7304s`）；`test_aatls.py` `0.6906s`、`age_boot/check.py` `2.601s`、`onset.msav` `building_meta` 校验 `743` 中心（`test_grid.py` 需完整 `erekir/` 含 `aegis.msav`，本仓仅收 `onset.msav`）；冻结 7 区 WindRest Haven 6/6 帧 SHA-256 与 PLAN-021 基线 `49BDD896…` 完全一致（`state_diffs: {}`，新 `8.5357s` / 基线 `8.5652s`，`windrest-parity/summary.json`）且 `staged.py` `PASS`（`3.8739s`）。`py_compile`、Markdown 相对链接（0 断链）、两仓 `git diff --check` 通过，`specs.json` 为 0。
 
 ## 10. 待澄清事项
 
