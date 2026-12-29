@@ -6,7 +6,7 @@
 
 1. [组件](../../examples/cte/registry/z_parts.at)定义状态和行为。Amplifier 通过 Counter 类型的字段声明依赖，借用 value。Counter 拥有唯一的 value，其 update 的优先级为 0，Amplifier 为 1。第一次更新时 Counter 提前退出，Amplifier 仍执行。Buzzer 有另一套状态和行为。
 2. [实体](../../examples/cte/registry/y_types.at)沿用 016，由两个根生成 Pulse 和 Alarm。包绑定器按已解析的类型符号等待生成，注册端不能用手写同形记录、投影结果或两次导入同一类型冒充两个实体。
-3. [注册声明](../../examples/cte/registry/a_registry.at)把类型关联到清单中的主键，按编号升序生成 Slot。生成阶段直接构造普通 Auto 记录、方法和调用表达式。工厂创建的值有只读 kind、活动位 active 以及 data_pulse 和 data_alarm 两个有类型的载荷。创建时所有字段为零值，尚未入组。
+3. [注册声明](../../examples/cte/registry/a_registry.at)把类型关联到清单中的主键，按编号升序生成 Slot。生成阶段直接构造普通 Auto 记录、方法和调用表达式。工厂创建的值有只读 kind、活动位 active 以及 data_pulse 和 data_alarm 两个有类型的载荷。创建时所有载荷字段为零值，kind 保存活动类型编号或 -1，active 为 false，实例尚未入组。
 4. [管理器](../../examples/cte/registry/manager.at)先检查类型、票号上限和空位，再调用 create 和 add，分配递增票号并存入列表。tick 只扫描占用的位置。调用可变方法时先取出局部副本，调用后写回。移除按票号定位，调用 remove 后释放位置。clear 保留递增序列。外层应用按这些入口维护状态，直接写公开字段会绕过约定。
 
 ## 三种编号
