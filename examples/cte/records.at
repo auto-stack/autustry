@@ -1,0 +1,25 @@
+// No field list appears in the rules. Each stage consumes its predecessor.
+#[ct_fields("{type}View", "c{index}_{field}", "Packed{type}", "p_{field}")]
+type Reading {
+    value int
+    valid bool
+}
+
+fn signature(columns int, found bool) int {
+    if found { return columns * 10 + 1 }
+    return columns * 10
+}
+
+fn main() int {
+    let raw = Reading { value: 7, valid: true }
+    let view_row = ReadingView { c0_value: raw.value, c1_valid: raw.valid }
+    let packed_row = PackedReadingView {
+        p_c0_value: view_row.c0_value,
+        p_c1_valid: view_row.c1_valid
+    }
+    let check = #{ signature(ct_field_count(PackedReadingView), ct_has_field(PackedReadingView, "p_c1_valid")) }
+    if packed_row.p_c1_valid {
+        return check * 10 + packed_row.p_c0_value
+    }
+    return 0
+}
