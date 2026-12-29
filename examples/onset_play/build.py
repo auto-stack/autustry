@@ -28,17 +28,24 @@ THEME = dict(panel=style(CARD), button_normal=style([.024, .042, .070, 1]),
              progress_bg=style(LINE), progress_fill=ACCENT, accent_color=ACCENT,
              text_color=[.93, .95, .99, 1])
 
-# 5 Stage B regions + 9 Stage C regions (all bundled Mindustry 40da0047 GPL-3.0 sprites).
+# 5 Stage B + 9 Stage C + 14 Stage D regions (all bundled Mindustry 40da0047 GPL-3.0 sprites).
 UNIT_REGIONS = [
     "evoke", "evoke-cell", "circle-shadow", "bullet", "bullet-back",
     "duct-bottom", "duct-top-0",
     "plasma-bore", "plasma-bore-top", "minelaser",
     "turbine-condenser", "turbine-condenser-rotator",
     "beryllium-wall", "item-beryllium",
+    "beam-node", "laser",
+    "duct-router", "duct-router-top",
+    "duct-bridge", "duct-bridge-bridge",
+    "cliff-crusher", "cliff-crusher-rotator", "cliff-crusher-top",
+    "silicon-arc-furnace", "silicon-arc-furnace-bottom",
+    "item-graphite", "item-sand", "item-silicon",
 ]
 
 # Starting player core basin in AGE coordinates (x_lo, x_hi, y_lo, y_hi inclusive).
-BASIN_BOUNDS = (255, 305, 385, 420)
+# Covers Core (275..278,402..405), East vent (289,395) + Be ore, South vent (272,425) + graphitic-wall.
+BASIN_BOUNDS = (245, 305, 385, 430)
 
 
 def panel(key, bounds, color, children=(), visible=True):
@@ -83,18 +90,19 @@ def interface():
             btn("p4096", (12, 519, 152, 28), "Main 4096", "pack_4096"),
             btn("p2048", (12, 552, 152, 28), "Fallback 2048", "pack_2048"),
         ]),
-        # Top-center Core Resource Bar (Stage C).
-        panel("res_bar", (310, 12, 660, 38), CARD, [
-            text("r_line", 14, 9, 632,
+        # Top-center Core Resource Bar (Stage C+D).
+        panel("res_bar", (240, 12, 800, 38), CARD, [
+            text("r_line", 14, 9, 772,
                  "[color=#6ef0a4]Be: {kv.beryllium}[/color]   "
                  "[color=#9ec5ff]Gr: {kv.graphite}[/color]   "
-                 "[color=#ffd37f]Pwr: +{kv.power}[/color]   "
-                 "Mined: {kv.mined}   Bores: {kv.bores}   Ducts: {kv.ducts}", .68),
+                 "[color=#e5e9f0]Si: {kv.silicon}[/color]   "
+                 "[color=#ffd37f]Pwr: +{kv.power} (L:{kv.powerLinks})[/color]   "
+                 "Mined: {kv.mined}   Smelt: {kv.smelted}", .66),
         ]),
-        # Right-side Build Palette (Stage C).
-        panel("build_bar", (1084, 12, 184, 444), CARD, [
-            panel("b_acc", (180, 0, 4, 444), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE C[/color]", .70),
+        # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
+        panel("build_bar", (1084, 12, 184, 592), CARD, [
+            panel("b_acc", (180, 0, 4, 592), ACCENT),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE D[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -112,15 +120,28 @@ def interface():
             btn("b_t5", (12, 269, 160, 28), "   [6] Deconstruct", "tool_decon"),
             panel("dot_t5", (20, 279, 9, 9), GOOD, visible=False),
             panel("b_sep1", (12, 306, 160, 1), LINE),
-            btn("b_rot", (12, 316, 160, 28), "Rotate [R]", "tool_rot"),
-            text("b_leg", 12, 354, 160,
-                 "[color=#93aec5]Bore: face Be wall\nTurbine: 3x3 vent\nDuct -> Core: +Be[/color]", .56),
+            btn("b_rot", (12, 316, 160, 28), "Rotate [Q/E/R]", "tool_rot"),
+            panel("b_sep2", (12, 349, 160, 1), LINE),
+            btn("b_t6", (12, 356, 160, 28), "   [7] Router (3)", "tool_router"),
+            panel("dot_t6", (20, 366, 9, 9), GOOD, visible=False),
+            btn("b_t7", (12, 389, 160, 28), "   [8] Bridge (5)", "tool_bridge"),
+            panel("dot_t7", (20, 399, 9, 9), GOOD, visible=False),
+            btn("b_t8", (12, 422, 160, 28), "   [9] BeamNode (8)", "tool_node"),
+            panel("dot_t8", (20, 432, 9, 9), GOOD, visible=False),
+            btn("b_t9", (12, 455, 160, 28), "   Crusher (10)", "tool_crusher"),
+            panel("dot_t9", (20, 465, 9, 9), GOOD, visible=False),
+            btn("b_t10", (12, 488, 160, 28), "   ArcFurnace (20)", "tool_furnace"),
+            panel("dot_t10", (20, 498, 9, 9), GOOD, visible=False),
+            btn("b_mine", (12, 521, 160, 28), "   Mine Beam [M]", "tool_mine"),
+            panel("dot_mine", (20, 531, 9, 9), GOOD, visible=False),
+            text("b_leg", 12, 560, 160,
+                 "[color=#93aec5]Gr+Sa+Pwr -> Silicon[/color]", .54),
         ]),
         panel("status", (200, 628, 980, 80), CARD, [
             text("st_top", 14, 8, 952,
-                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  /  Pwr: +{kv.power}  /  {kv.camMode}  /  {kv.status}  /  Shots: {kv.shots}", .68),
+                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  {kv.camMode}", .65),
             text("st_hint", 14, 42, 952,
-                 "[color=#93aec5]WASD: Fly  /  Mouse: Aim  /  Click/X: Fire or Build  /  1-6: Tools  /  R: Rotate  /  F: Follow  /  Wheel: Zoom  /  Esc: Core[/color]", .58),
+                 "[color=#93aec5]WASD: Fly  /  Mouse: Aim  /  LMB: Fire or Build  /  RMB: Decon/Cancel  /  1-9: Tools  /  M: Mine  /  Q/E/R: Rot  /  F: Follow  /  Esc: Core[/color]", .54),
         ]),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -192,7 +213,7 @@ def _compress_spans(cells_by_y: dict[int, list[int]]) -> list[tuple[int, int, in
 def _build_map_tile_kind(msav_path: Path):
     """Generate Auto is_core_tile and map_tile_kind(tx, ty) directly from onset.msav.
 
-    Return codes: 0=open floor, 1=open vent, 2=wall/obstacle, 3=ore-wall-beryllium, 4=core-bastion.
+    Return codes: 0=floor, 1=vent, 2=wall/block, 3=ore-wall-beryllium, 4=core-bastion, 5=graphitic-wall.
     """
     grid = load_grid(msav_path)
     w, h = grid.width, grid.height
@@ -201,6 +222,7 @@ def _build_map_tile_kind(msav_path: Path):
 
     core_cells: list[tuple[int, int]] = []
     ore_cells: list[tuple[int, int]] = []
+    graph_cells: list[tuple[int, int]] = []
     vent_by_y: dict[int, list[int]] = {}
     wall_by_y: dict[int, list[int]] = {}
 
@@ -215,6 +237,8 @@ def _build_map_tile_kind(msav_path: Path):
                 core_cells.append((ax, ay))
             elif ov == "ore-wall-beryllium":
                 ore_cells.append((ax, ay))
+            elif blk == "graphitic-wall":
+                graph_cells.append((ax, ay))
             elif blk != "air":
                 wall_by_y.setdefault(ay, []).append(ax)
             elif "vent" in fl:
@@ -222,7 +246,7 @@ def _build_map_tile_kind(msav_path: Path):
 
     lines = [
         "// Auto-generated from onset.msav by examples/onset_play/build.py.",
-        "// Codes: 0=floor, 1=vent, 2=wall/block, 3=ore-wall-beryllium, 4=core-bastion.",
+        "// Codes: 0=floor, 1=vent, 2=wall/block, 3=ore-wall-beryllium, 4=core-bastion, 5=graphitic-wall.",
         "fn is_core_tile(tx int, ty int) bool {",
     ]
     if core_cells:
@@ -244,6 +268,8 @@ def _build_map_tile_kind(msav_path: Path):
     lines.append("    if is_core_tile(tx, ty) { return 4 }")
     for ox, oy in ore_cells:
         lines.append(f"    if tx == {ox} && ty == {oy} {{ return 3 }}")
+    for gx, gy in graph_cells:
+        lines.append(f"    if tx == {gx} && ty == {gy} {{ return 5 }}")
     for ty, lo, hi in _compress_spans(vent_by_y):
         if lo == hi:
             lines.append(f"    if ty == {ty} && tx == {lo} {{ return 1 }}")
@@ -262,6 +288,7 @@ def _build_map_tile_kind(msav_path: Path):
         economy_basin=list(BASIN_BOUNDS),
         core_tiles=len(core_cells),
         ore_wall_beryllium_basin=[list(c) for c in ore_cells],
+        graphitic_wall_basin=[list(c) for c in graph_cells],
         vent_basin_tiles=sum(len(v) for v in vent_by_y.values()),
         wall_spans=len(wall_spans),
     )
@@ -315,6 +342,20 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         _rect_fn("reg_turb_rot", main_regs["turbine-condenser-rotator"], fb_regs["turbine-condenser-rotator"]),
         _rect_fn("reg_wall", main_regs["beryllium-wall"], fb_regs["beryllium-wall"]),
         _rect_fn("reg_item_be", main_regs["item-beryllium"], fb_regs["item-beryllium"]),
+        _rect_fn("reg_item_gr", main_regs["item-graphite"], fb_regs["item-graphite"]),
+        _rect_fn("reg_item_sa", main_regs["item-sand"], fb_regs["item-sand"]),
+        _rect_fn("reg_item_si", main_regs["item-silicon"], fb_regs["item-silicon"]),
+        _rect_fn("reg_node", main_regs["beam-node"], fb_regs["beam-node"]),
+        _rect_fn("reg_power_beam", main_regs["laser"], fb_regs["laser"]),
+        _rect_fn("reg_router", main_regs["duct-router"], fb_regs["duct-router"]),
+        _rect_fn("reg_router_top", main_regs["duct-router-top"], fb_regs["duct-router-top"]),
+        _rect_fn("reg_bridge", main_regs["duct-bridge"], fb_regs["duct-bridge"]),
+        _rect_fn("reg_bridge_span", main_regs["duct-bridge-bridge"], fb_regs["duct-bridge-bridge"]),
+        _rect_fn("reg_crusher", main_regs["cliff-crusher"], fb_regs["cliff-crusher"]),
+        _rect_fn("reg_crusher_rot", main_regs["cliff-crusher-rotator"], fb_regs["cliff-crusher-rotator"]),
+        _rect_fn("reg_crusher_top", main_regs["cliff-crusher-top"], fb_regs["cliff-crusher-top"]),
+        _rect_fn("reg_furnace", main_regs["silicon-arc-furnace"], fb_regs["silicon-arc-furnace"]),
+        _rect_fn("reg_furnace_bot", main_regs["silicon-arc-furnace-bottom"], fb_regs["silicon-arc-furnace-bottom"]),
         tile_kind_fn,
     ]
     script_text = (HERE / "onset_play.at").read_text(encoding="utf8") + "\n" + "\n".join(helpers)
@@ -327,7 +368,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     write(project / "project.json", dict(
         schema="age.game2d/2",
-        title="Autustry · The Onset Playable (Stage B+C · Evoke & Economy)",
+        title="Autustry · The Onset Playable (Stage B+C+D · Logistics & Power)",
         viewport=[1280, 720],
         base_viewport=[1280, 720],
         stretch_mode="canvas_items",
@@ -362,11 +403,12 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
             on_tile_click="dispatch",
             on_ui_action="dispatch",
             on_signal="dispatch",
+            on_interact="dispatch",
         )]),
     ))
 
     metrics = dict(
-        stage="C",
+        stage="D",
         source_sha256=data.source_sha256,
         injected_limit=limit,
         initial_zone=initial_zone,

@@ -12,7 +12,7 @@
 
 **[The Onset · 512×512 全图完整静态复刻（Stage A）](examples/onset/README.md)** · 15 地表、2 矿石、8 静态墙、2 水晶、16 类建筑（743 中心）、3 基地跳转、双线性阴影与深层暗化。
 
-**[The Onset · 玩家飞船 `evoke`、建造与经济闭环（Stage B+C）](examples/onset_play/README.md)** · WASD 飞行、360° 光标旋转、双联等离子射击、`1–6` 建造/拆除、`R` 旋转、`plasma-bore` 激光采矿、`duct` 运矿入核心与 `turbine-condenser` 喷口发电。
+**[The Onset · 玩家飞船 `evoke`、建造、物流电网与炼硅（Stage B+C+D）](examples/onset_play/README.md)** · WASD 飞行、`Mine Beam [M]` 采墙矿、`Q/E/R` 旋转、右键拆除、`beam-node` 光束电网、`duct-router`/`duct-bridge` 物流、`cliff-crusher` 产砂与 `silicon-arc-furnace` 通电炼硅。
 
 [The Onset 原版启动观察](docs/reports/onset-lifecycle.md) · [MSAV v11 读取](docs/reports/msav-v11.md) · [原图和运行时绑定](docs/reports/java-sprite-binding.md) · [运行独立数据检查器](examples/inspection/README.md)
 
