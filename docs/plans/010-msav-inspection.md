@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-010
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: msav-inspection
 author: [codex]
 created_at: 2026-12-28
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-009]
 affects: [autustry]
@@ -80,7 +80,7 @@ Windows x64、Python 3.14、zlib、Auto、AGE 2D，dev 播放器、Studio 与预
 - [x] T-03 work · 依据 §4 的加载顺序实现素材候选核对、样本与反例，接收 T-02 的统计，V03。
 - [x] T-04 work · 用 T-02、T-03 的非空间结果制作 Auto 检查器，验证实际画面、交互及包，V04。
 - [x] T-05 work · 完成跨版本兼容检查和 SD-01 至 SD-03，更新两层路线和索引，V05、V06。
-- [ ] T-06 review · 独立终审全部验收项。
+- [x] T-06 review · 独立终审全部验收项。
 - [ ] T-07 merge · 后续正式合入、归档与清理。
 
 ## 9. 复审记录
@@ -284,6 +284,16 @@ verify10.py 额外汇总初写期望 18 对，实际 6 组各 1、2、2、5、4�
 #### T-05 · V06 同步与交接
 
 SD-01、SD-02、SD-03 在 986f218 的设计和路线中落地，另补首页和使用说明。python -B validate10.py before 核对基线、差异、无冲突预合并树、链接、表格、计划阶段、Python 语法，31 份 Markdown、296 条相对链接、28 份 Python，0.4799557 秒。没有修改原有驱动、G3 客户端及对应测试。独立终审、正式合入、归档及推送尚未执行。
+
+### 2026-12-29 · 原版桌面入口补测
+
+E:/autustry-010-check/Open-Onset.cmd 在新的独立配置启动原版，保留第一轮可用窗口。快捷入口两次新局分别有 248,781、248,769 个非空方块格。第三局正常到达观察帧后，检查脚本等待命令标准输出，须单独关闭该检查窗口，脚本随后找不到已退出的子进程。改为从独立目录读取 PID 并核对命令行。第四局 15.5319771 秒观察到第 550 帧，程序记录退出保存，包含关闭共 15.8288278 秒。属于原版桌面观察，独立于 AGE 用例。observations.py 核对 4 份启动日志与 6 张本地原版图，耗时 0.0117335 秒，见 launch-checked.json。
+
+相对同一源文件的 248,590，四局依次净增 190、190、191、179。四次覆盖格均为 674，建筑占格均为 1,044，建筑中心均为 743。前两轮逐项解释的装饰分布不能外推到其他新局。原版检出、用户原有存档和 AGE 项目没有写入上述临时观测内容。
+
+### 2026-12-29 · stage: review · PLAN-010 r1
+
+review_scope: final · outcome: pass · next: merge。批准基线 345bb4e，执行交接 2e8aa86，reviewed_commit 为 c42ea0214b58c8c9963a7fb8274aea858d184eb5。[独立终审](../reviews/010-msav-inspection.md) 在计划分支的纯文档提交 62db467e00d8756e87cfb25661b5999b0cca98a4。AC-01 至 AC-05 通过，SD-01 至 SD-03 冻结。首次复审 onset 子进程触发 7 秒超时，同命令、同阈值连续三次重测通过，原因未明。额外第四局观测由维护者复核。T-07 未执行，尚未授权将 PLAN-010 正式合入、归档或推送。
 
 ## 10. 待澄清事项
 
