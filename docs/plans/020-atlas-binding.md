@@ -1,13 +1,13 @@
 ---
 plan_id: PLAN-020
-status: execution_done
+status: reviewed
 delivered: false
 feature_name: atlas-binding
 author: [codex]
 created_at: 2026-12-29
 updated_at: 2026-12-29
 plan_revision: 1
-current_step: 4
+current_step: 5
 total_steps: 6
 depends_on: [PLAN-019]
 affects: [autustry]
@@ -71,7 +71,7 @@ work 执行，review 独立抽验，以下尚未运行。按已有用户授权�
 - [x] T-02 work · 依赖 T-01。核心区样本、角色和 Auto 绑定，examples/atlas，V02、AC-02。
 - [x] T-03 work · 依赖 T-02。AGE 入口和 tests/inspection 回放、负例与校验，V01 至 V03、AC-01 至 AC-03。
 - [x] T-04 work · 依赖 T-03。设计、路线、操作说明及证据，V04、AC-03。
-- [ ] T-05 review · 独立终审 AC-01 至 AC-03、SD-01、SD-02。
+- [x] T-05 review · 独立终审 AC-01 至 AC-03、SD-01、SD-02。
 - [ ] T-06 merge · 后续交付时复核依赖与合并，不在本轮推送。
 
 ## 9. 复审记录
@@ -90,6 +90,14 @@ work 执行，review 独立抽验，以下尚未运行。按已有用户授权�
 - V04、AC-03。18:32:39 verify.py 0.814605，candidate-check.log 记录工作树、祖先、批准内容、差异、语法、链接和无落地预览通过，树 f1fa14e30542fd08117f7df6b6cee380e9dfb7f0，74 文档、666 链接、50 Python。
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-04 完成。保留 T-05 独立终审和 T-06 后续交付。
+
+### 2026-12-29 · stage: review · PLAN-020 r1
+
+review_scope: final · outcome: pass · next: merge。批准 1e7aec5c64a140f441696d0b30932c25a278f5de，执行交接 98800c293c3a4021b8b89131a4f0b41020964b5d。独立终审报告见 §8 开发树 docs/reviews/020-atlas-binding.md，候选 ba84a4e46c3a344f8fd42cecb1154ff3dd0f3df2，提交 5930c2193edb6063b2ffe5fc4f2f1f87117ccb23 只增报告。AC-01 至 AC-03、SD-01、SD-02 通过。实测提交后未改执行代码。
+
+- 独立复跑 V01 至 V03 共 8/8，读取器 1 项 0.4153429 秒，检查器 7 项 21.0583305 秒，最长单例 3.8446691 秒，六次 AGE 回放无脚本错误。V04 复核 0.4042739 秒。报告加入后复查 68 份文档、669 条链接、50 个 Python 文件。实窗 1920 × 1200，2.827290 秒就绪。
+- §8 证据目录 Binding-Report.md 列出主备 32 对字段和全部恢复清单。12 份归档共 12 项，原 38022 字节，ZIP 9911 字节，已回读验证。保留 typed、profile 初次失败现场。review 下三份独立记录及用时见终审报告。
+- 结论限两套本地文件与独立诊断图采样。两套均有通用队标。若后续支持仅有专用队标的包，需对齐静态候选与 Auto 对通用队标的前置检查。未在地图显示原始像素。T-06 按依赖次序留待后续交付。
 
 ## 10. 待澄清事项
 
