@@ -427,6 +427,12 @@ verify.py 核实依赖、分支、批准快照、git diff --check、文档和 Py
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-05 和 AC-01 至 AC-03 的实施验证完成，AC-04 交独立终审。
 
+#### T-05 · 命名规则复核与勘误
+
+独立审查 65eea39 时发现 SD-02 名称预算的说明范围不清。暂停评审后使用 worker4 复现，names.py 含启动 1.395036。128 字节的原名方法、显式策略名和实体字段均返回 4，耗时 0.206148、0.154969、0.205472。129 字节的原名方法返回 4，0.217777。129 字节的显式策略名和实体字段分别在 ct_component 和 ct_entity 报 source.cte.budget，零调用，0.236821、0.228038。行为符合 §5 按原名发现与标注有界的要求。
+
+stage: work · outcome: execution_done · next: review。auto-lang 规范候选更新为 1395e53b930e71b9bee890b41b3b1552b8db2abb，仅澄清标注、模板名称与普通源方法名的边界。verify.py 用时 1.469069，确认相对于实测 1fdf128fdcf278ce6010f2f0fe0b45cb87ab9d35 仅规范文件变动，未改应用候选、实现、测试或验收。复用上述实测与完整回归。
+
 ## 10. 待澄清事项
 
 无阻断。AGE、图形回归和其他后端未纳入此通用编译器计划。
