@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-025
-status: execution_done
+status: reviewed
 feature_name: onset-build-economy
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-024]
 affects: [autustry]
@@ -92,7 +92,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_build.py` 6/6、实窗 `staged.py` `PASS`、6 张截图目视核验与 `Open-Onset-Economy.cmd`。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03 · 用新构建 Stage C 项目复跑 `test_onset_play.py` 6/6 并复跑 `test_onset.py` 9/9。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/025-onset-build-economy.md` 并置 `reviewed`。AC-05。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/025-onset-build-economy.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
@@ -114,6 +114,8 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - **实窗启动与 6 张截图**：清醒桌面下 `staged.py --external-project` 实测 `PASS`（`6.6800s`，`ready@5.234803s`）；在最终单入口 `dispatch` 构建的 `01:53` DWM 4 Hz（`250ms`/present）节流时段下，直跑 `--window --staged-loading` 于 `ready@8.633s` / handoff `8.683s` 完成并 `WM_CLOSE` 正常退出（`rc=0`，快于同条件下未改动的 PLAN-024 对照 `9.281s` 超时；`staged.py` 自身 ~9.0s 上限在两者上同时触顶）。`D:/autostack/plan-artifacts/plan-025/autustry-build-economy/` 下已提供 `Open-Onset-Economy.cmd` 与全部从最终 `plan25_dispatch` 构建刷新的 6 张截图（`01_build_ghost.png` `7.261s`、`02_mining_and_ducts.png` `9.312s` 单帧 `be=101/mined=0`、`03_core_delivered.png` `9.413s` 单帧 `be=104/mined=3`、`04_turbine_vent.png` `7.247s`、`05_deconstruct_refund.png` `7.423s`、`06_economy_2048.png` `9.363s`；`test_onset_build.py` 严格 `limit_sec=9.4` 未放宽）。
 - **卫生检查**：`py_compile` 3/3 OK、Markdown 相对链接 749/749（0 失效）、`specs.json == 0`、`git diff --check` rc=0。
 - **待闭环门禁**：`T-06` 独立终审（`auto-plan-review`），`T-07` 合入与清理（仅用户审阅授权后执行，本轮未合入、未推送）。
+
+2026-12-30 · stage: review · PLAN-025 r1 · scope: final · outcome: pass · next: merge (T-07, awaiting user authorization). 独立终审子代理 `58390b04-9a15-4a7d-adea-e3a0e2e0e08d` 核验冻结提交 `55763deff109144aad6e43a8e8ecf57e92d384b1`（`AC-01`–`AC-05`、`SD-01`），仅文档提交评审报告 [025-onset-build-economy.md](../reviews/025-onset-build-economy.md)（分支 `plan-025-onset-build-economy`，`REVIEW_COMMIT` `e647998ba8adbb202293c6e60584d3f458dbfd9f`，合入时发布）。`OCCUPANCY_IDLE` 下独立复跑：Stage C `test_onset_build.py` 6/6 `PASS`（outer `0.1388s`–`7.7362s <= 10.000s`），Stage B `test_onset_play.py` 6/6 `PASS`（outer `0.2250s`–`8.5553s <= 10.000s`），Stage A `test_onset.py` 9/9 复用通过（`0.2592s`–`7.1853s`）；6 张最终截图目视核验零 HUD 重叠；卫生检查 `py_compile` 3/3、Markdown 相对链接 838/838（0 失效）、`git diff --check` rc=0、`specs.json == 0`；`auto-ui`/`auto-lang` 零 PLAN-025 改动；非阻断备注（DWM 4 Hz 节流、`turbine_power_on_vent` 未同测 2× 钻头加速、切包后虚影按点击重建、8 物品池与 `duct-bottom` 绑定说明）已载入评审报告。待闭环门禁：`T-07` 本地合入、归档与工作树清理（待用户审阅确认）。
 
 ## 10. 待澄清事项
 
