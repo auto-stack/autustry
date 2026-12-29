@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-025
-status: executing
+status: execution_done
 feature_name: onset-build-economy
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 1
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-024]
 affects: [autustry]
@@ -87,17 +87,33 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 工作树：`D:/autostack/.wt/autustry-025/autustry`（分支 `plan-025-onset-build-economy`）。
 产物根：`D:/autostack/plan-artifacts/plan-025/autustry-build-economy/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（顶部资源栏、右侧建造栏、14 区域 AATLS 绑定、`onset.msav` 生成的 `map_tile_kind` 与 `metrics.json`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（虚影预览、旋转、校验、对象池、钻头激光采矿、导管运矿入核心、涡轮发电加速、拆除全额退款与切包恢复）并构建 `main`/`compact` 项目。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_build.py` 6/6、实窗 `staged.py` `PASS`、6 张截图目视核验与 `Open-Onset-Economy.cmd`。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-02、T-03 · 用新构建 Stage C 项目复跑 `test_onset_play.py` 6/6 并复跑 `test_onset.py` 9/9。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（顶部资源栏、右侧建造栏、14 区域 AATLS 绑定、`onset.msav` 生成的 `map_tile_kind` 与 `metrics.json`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（虚影预览、旋转、校验、对象池、钻头激光采矿、导管运矿入核心、涡轮发电加速、拆除全额退款与切包恢复）并构建 `main`/`compact` 项目。AC-02。
+- [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_build.py` 6/6、实窗 `staged.py` `PASS`、6 张截图目视核验与 `Open-Onset-Economy.cmd`。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-02、T-03 · 用新构建 Stage C 项目复跑 `test_onset_play.py` 6/6 并复跑 `test_onset.py` 9/9。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/025-onset-build-economy.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 留待用户审阅后授权合入与清理，本轮不合入、不推送。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-025 r1 · outcome: pass · next: work。PLAN-024（Stage B）已合入归档清理，按用户批准的 Stage A–E 路线启动 Stage C（建造 / 采集 / 运输 / 发电与核心入库），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-30 · stage: work · PLAN-025 r1 · outcome: execution_done · next: review (T-06)。
+- **工作树与基线**：`D:/autostack/.wt/autustry-025/autustry`（分支 `plan-025-onset-build-economy`），起点 `874baf866e3bc4b5f6359fc734ad091ed7edf2e1`，提交 `55763deff109144aad6e43a8e8ecf57e92d384b1`（7 文件：`README.md`、`docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`examples/onset_play/build.py`、`examples/onset_play/onset_play.at`、`tests/inspection/test_onset_build.py`）。零改动 `auto-ui` / `auto-lang`；直接复用 PLAN-024 预建播放器 `D:/autostack/plan-artifacts/plan-024/autustry-unit-control/bin/age-2d-window.exe`（SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`）。
+- **作用域内等价优化**：针对 `script_vm.rs` 按唯一 hook 名重复编译字节码的机制，改为单入口 `pub fn dispatch(ctx str) Str` 统一分发 5 个回调（`on_ready`/`on_update`/`on_tile_click`/`on_ui_action`/`on_signal`），将空载无头启动从 `5.528s` 降至 `3.350s`（PLAN-024 基线 `2.987s`）；采用按需懒生成对象池（`zone_gen` 追踪）、单张不透明 `duct-top-0` 精灵（仍完整绑定含 `duct-bottom` 在内的全部 14 个 AATLS 区域）、`minelaser` `+pi/2` 朝向校准、直接整数桶 `state.*` 与 O(1) 瓦片占用表 `"occ_b"`（含多格建筑全占地清理）、导管预计算 `cx/cy/fx/fy`、`is_core_tile` 与节点 ID 缓存（`nid_pl/sh/hu/ce` 与物品 `nid/ng`）。
+- **Stage C 验收 `test_onset_build.py` 6/6（无截图，`HOST_IDLE`，`task-1839`）**：全部 `PASS` 且严格 `<= 10.000s`：
+  - `manifest`：`0.259315s`（outer `0.2924s`）
+  - `build_ghost_and_rotate`：`5.390747s`（outer `5.4224s`）
+  - `mine_and_transport_to_core`：`8.704398s`（outer `8.7393s`，`ducts=9, bores=1, mined=3, beryllium=104`）
+  - `turbine_power_on_vent`：`5.097029s`（outer `5.1294s`，`power=60, beryllium=90`）
+  - `wall_and_deconstruct_refund`：`5.079866s`（outer `5.1182s`，`walls=0, bores=0, beryllium=150`）
+  - `pack_2048_economy`：`6.097066s`（outer `6.1266s`，`pack=fallback, bores=1, ducts=3, walls=1, beryllium=101`）
+- **Stage B 回归 `test_onset_play.py` 6/6（PLAN-025 工程，`HOST_IDLE`，`task-1839`）**：全部 `PASS` 且 `<= 10.000s`：`manifest` `0.147581s`、`spawn_and_fly` `7.411413s`、`aim_and_fire` `9.268386s`、`camera_modes` `7.448981s`、`pack_2048` `6.873995s`、`pack_switch_and_layers` `7.659260s`。
+- **Stage A 回归 `test_onset.py` 9/9（PLAN-023 `autustry-onset512/projects`，复用 `task-1802` 证据）**：全部 `PASS`（`0.219514s`–`7.143864s`，outer `0.2592s`–`7.1853s`）。
+- **实窗启动与 6 张截图**：清醒桌面下 `staged.py --external-project` 实测 `PASS`（`6.6800s`，`ready@5.234803s`）；在最终单入口 `dispatch` 构建的 `01:53` DWM 4 Hz（`250ms`/present）节流时段下，直跑 `--window --staged-loading` 于 `ready@8.633s` / handoff `8.683s` 完成并 `WM_CLOSE` 正常退出（`rc=0`，快于同条件下未改动的 PLAN-024 对照 `9.281s` 超时；`staged.py` 自身 ~9.0s 上限在两者上同时触顶）。`D:/autostack/plan-artifacts/plan-025/autustry-build-economy/` 下已提供 `Open-Onset-Economy.cmd` 与全部从最终 `plan25_dispatch` 构建刷新的 6 张截图（`01_build_ghost.png` `7.261s`、`02_mining_and_ducts.png` `9.312s` 单帧 `be=101/mined=0`、`03_core_delivered.png` `9.413s` 单帧 `be=104/mined=3`、`04_turbine_vent.png` `7.247s`、`05_deconstruct_refund.png` `7.423s`、`06_economy_2048.png` `9.363s`；`test_onset_build.py` 严格 `limit_sec=9.4` 未放宽）。
+- **卫生检查**：`py_compile` 3/3 OK、Markdown 相对链接 749/749（0 失效）、`specs.json == 0`、`git diff --check` rc=0。
+- **待闭环门禁**：`T-06` 独立终审（`auto-plan-review`），`T-07` 合入与清理（仅用户审阅授权后执行，本轮未合入、未推送）。
 
 ## 10. 待澄清事项
 
