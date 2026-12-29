@@ -155,3 +155,32 @@ foreach ($case in $cases) {
 ```
 
 清单预览在原有三项后追加 `20=echo 21=zeta`。[示例入口](registry/main.at)返回 670117。用 reuse 核对空位复用和过期票号，用 reg-recovery 核对失败后的恢复。见[运行结果拆解](../../docs/reports/cte-registry.md)和[处理器对照](../../docs/reports/java-entity-registry.md)。
+
+## 实体分组与批量调度
+
+使用与 017 相同的 auto-lang 代码和预建 dev worker，另备本机测量宿主。先按上文准备 `$worker`。回到 Autustry 根目录，把 `$lang` 指向 auto-lang 的 `7e18869d7f76c880dc0a887d02f8265f8ee996ee` 检出。测量工具需 Python 3.11+、Rust 及该语言仓的离线依赖。在 Windows 上选独立空目录作为 `$build`，并在测试前一次性构建。
+
+```powershell
+python -B tools/cte/prepare_scheduler.py --lang $lang --out $build
+if ($LASTEXITCODE) { throw 'prepare scheduler host' }
+$bench = Join-Path $build 'target/debug/scheduler-host.exe'
+```
+
+日常检查只运行已有程序。[调度样例](scheduler/main.at)与[管理器](scheduler/world.at)直接引用 017 的注册、实体和组件文件。测试按模块名将这五份输入交给普通包绑定器。
+
+```powershell
+$cases = python -B -c "import sys; sys.path.insert(0,'tests/cte'); import scheduler; print(*scheduler.CASES, sep=chr(10))"
+if ($LASTEXITCODE -or !$cases) { throw 'scheduler inventory' }
+foreach ($case in $cases) {
+    python -B tests/cte/scheduler.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+python -B tests/cte/scale.py --host $bench --size 64 --mode dense --compare-worker $worker
+if ($LASTEXITCODE) { throw 'cross-check' }
+python -B tests/cte/scale.py --host $bench --size 10000 --mode dense --width 64
+if ($LASTEXITCODE) { throw 'dense' }
+python -B tests/cte/scale.py --host $bench --size 4096 --mode sparse --frames 4
+if ($LASTEXITCODE) { throw 'sparse' }
+```
+
+sample 返回 52122，mutation 返回 642。规模程序可选 fill、dense、filter、sparse、refill，各次使用独立临时目录。测量宿主的运行预算与标准 worker 不同。见[源码对照](../../docs/reports/java-entity-scheduler.md)、[实测结果与限制](../../docs/reports/entity-scheduler.md)。
