@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-027
-status: execution_done
+status: reviewed
 feature_name: onset-combat-victory
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-026]
 affects: [autustry]
@@ -95,7 +95,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_combat.py` 6/6、生成并高清目视核验 6 张截图、生成 `Open-Onset-FullGame.cmd`。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/027-onset-combat-victory.md` 并置 `reviewed`。AC-05。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/027-onset-combat-victory.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
@@ -138,6 +138,12 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
   - Stage C `test_onset_build.py` **6/6 PASS**（outer `0.1316s`–`7.9956s <= 10.000s`）
   - Stage B `test_onset_play.py` **6/6 PASS**（outer `0.1387s`–`8.5508s <= 10.000s`）
 - **产物与卫生**：已重建 `projects/{main,compact}`（`03:11:50` / `03:11:53`）并重新导出全部 6 张截图（`03:12:55`–`03:13:39`，高清抽检 `01`/`03`/`05`/`06` 零回退零遮挡）；`py_compile` 5/5 rc=0、`git diff --check` rc=0、`specs.json == 0`。
+
+2026-12-30 · stage: review (focused round 2) · PLAN-027 r1 · outcome: pass · next: merge (T-07)。
+- **终审身份**：`reviewed_commit: ddf7e7d8a62568f8c9e7ed54ac67294ef7c855c4`；二轮聚焦复审 doc-only 提交 `de3c90f3b75f81fa84d4416fc0da3835abb3a4b8`（`docs/reviews/027-onset-combat-victory.md`，保留 Round 1 `needs_fix` @ `c6d027f59`）。
+- **`F-01` 闭环**：`onset_play.at` 净减 `327` 行（含尾段 `3,874 -> 3,511` 行），`build.py` 贪心 2D 矩形压缩经 `3,484` 格逐格等价校验 `mismatches = 0`（注释已修正为 `+ 15 Stage E regions`），三项脏检查缓存零行为回退；全部 6 张截图（`03:12:55`–`03:13:39`）均晚于构建（`03:11:50`/`03:11:53`）且高清抽检零回退零遮挡。
+- **独立复跑（`OCCUPANCY_IDLE`，无 `--shots`）**：`router_and_bridge_logistics` 连续 **3/3 PASS**（`8.596s`/`8.621s`/`8.569s`，含整套共 **4/4 PASS**）；Stage E **6/6 PASS**（outer `0.1495s`–`9.1013s`）、Stage D **6/6 PASS**（outer `0.1286s`–`8.9173s`）、Stage C **6/6 PASS**（outer `0.2243s`–`8.2158s`）、Stage B **6/6 PASS**（outer `0.1298s`–`8.4049s`）；`py_compile` 5/5 rc=0、`git diff --check` rc=0、`specs.json == 0`；复用 Round 1 Markdown 链接 `856/856`、`age-2d-window.exe` SHA-256 与 `SD-01`。
+- **结论**：`AC-01..AC-05 PASS`、`SD-01 PASS`。准予执行 `T-07` 本地合入、归档与受护清理（未推送远端）。
 
 ## 10. 待澄清事项
 
