@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-026
-status: reviewed
+status: archived
 feature_name: onset-logistics-power
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-025]
 affects: [autustry]
@@ -96,7 +96,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - [x] T-04 work · 依赖 T-02、T-03 · 在 Stage D 构建上复跑 `test_onset_build.py` 6/6（允许 `stage in ("C","D")`）与 `test_onset_play.py` 6/6。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/026-onset-logistics-power.md` 并置 `reviewed`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
@@ -146,6 +146,12 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - **缺陷闭环**：`F-02` 已关闭（`b_mine` 高亮框 `screen y=533..574` vs `b_leg` `y=582..590`，留有 7 px 洁净间距，零按钮坐标变更）；`F-01` 已关闭（5 张 PNG `02:30:51`–`02:32:52` 均晚于 `projects/{main,compact}` 构建 `02:30:36`/`02:30:39`，高清目视确认 `05_logistics_2048.png` 金色光束正常、`02`/`05` 单行文案一致、`03` 显示 `Smelt: 3`；`--shots` 放宽仅限导出，日常无 `--shots` 保持 `limit_sec=9.4` 与 `<= 10.000s`）。
 - **独立复跑（`OCCUPANCY_IDLE`，无 `--shots`）**：Stage D `test_onset_logistics.py` **6/6 PASS**（outer `0.1284s`–`8.6903s <= 10.000s`）；`py_compile` 4/4 rc=0、`git diff --check` rc=0、`specs.json == 0`；复用首轮未变范围证据（Stage C 6/6、Stage B 6/6、Markdown 链接 `847/847`、`age-2d-window.exe` SHA-256、`SD-01`）。
 - **结论**：`AC-01..AC-05 PASS`、`SD-01 PASS`。准予执行 `T-07` 本地合入、归档与受护清理（未推送远端）。
+
+2026-12-30 · stage: merge (archived) · PLAN-026 r1 · outcome: archived · next: cleanup。
+- **合入身份**：变基至 `main`（`c80308f18966a4602c798434f89e23d3d0a085c4`）并 `--ff-only` 快进合入，落地 `HEAD`: `ec6102451749c99cfddd837ab6ebd25c2e182cb5`（未推送远端）。`git range-diff` 全 4 笔完全等价：`6a2bd80 = 32dec23`、`1bfe1df = e92dda0`、`301c4bf = ecf672c`、`9d95409 = ec61024`。
+- **变基后 `main` 复跑（无 `--shots`）**：`py_compile` rc=0；`tests/inspection/test_onset_logistics.py` **6/6 PASS**（outer `0.2571s`–`9.1141s <= 10.000s`：`manifest` `0.2571s`, `power_grid_and_beam_node` `6.7942s`, `router_and_bridge_logistics` `8.6798s`, `smelt_silicon_chain` `9.1141s`, `evoke_mine_and_controls` `6.2313s`, `pack_2048_logistics` `6.8987s`）。
+- **报告与路线图**：发布 [交付报告](../../reports/026-onset-logistics-power.md)，更新 [路线图](../../roadmaps/autustry.md)，移入归档 `docs/plans/archived/026-onset-logistics-power.md`。
+- **待闭环**：执行受护工作树/分支移除与 `policy.json` 保留登记。
 
 ## 10. 待澄清事项
 
