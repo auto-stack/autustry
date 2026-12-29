@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-027
-status: executing
+status: execution_done
 feature_name: onset-combat-victory
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 2
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-026]
 affects: [autustry]
@@ -91,9 +91,9 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 产物根：`D:/autostack/plan-artifacts/plan-027/autustry-combat-victory/`。
 
 - [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（43 区域 AATLS 绑定、顶部 `combat_bar`、`victory_bar`、`stage="E"`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`tank-fabricator`、`stell` 坦克、RTS 指挥、`breach` 炮塔、弹丸伤害、Malis 核心/守卫与胜利横幅、切包恢复）并构建 `main`/`compact` 项目。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_combat.py` 6/6、生成并高清目视核验 6 张截图、生成 `Open-Onset-FullGame.cmd`。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`tank-fabricator`、`stell` 坦克、RTS 指挥、`breach` 炮塔、弹丸伤害、Malis 核心/守卫与胜利横幅、切包恢复）并构建 `main`/`compact` 项目。AC-02。
+- [x] T-03 work · 依赖 T-02 · 新增并跑通 `tests/inspection/test_onset_combat.py` 6/6、生成并高清目视核验 6 张截图、生成 `Open-Onset-FullGame.cmd`。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-02、T-03 · 在 Stage E 构建上复跑 Stage D `test_onset_logistics.py` 6/6（允许 `stage in ("D","E")`）、Stage C `test_onset_build.py` 6/6（允许 `stage in ("C","D","E")`）与 Stage B `test_onset_play.py` 6/6。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md`、`README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/027-onset-combat-victory.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布交付报告、归档并执行受护清理（未推送远端）。
@@ -124,6 +124,20 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - **已通过项**：`AC-01` PASS、`AC-02` PASS（6/6，但 `destroy_malis_cores_victory` `9.16s–9.27s` 裕量偏紧）、`AC-03` PASS（6 张高清截图与 `Open-Onset-FullGame.cmd` 零重叠）、`SD-01` PASS、Stage C 6/6、Stage B 6/6、卫生检查全通过。
 - **阻断项 `F-01`（`AC-04`，重开 `T-02`–`T-04`）**：`onset_play.at`（含尾段）由 PLAN-026 的 `2,941` 行增至 `3,874` 行（`+31.7%`），使启动编译开销增加 `+0.48s–0.70s`；Stage D `test_onset_logistics.py::router_and_bridge_logistics` 在空闲宿主下 `4/5` 超时（`limit_sec=9.4`，实测 `9.27s–9.50s`）。
 - **修复范围**：精简 `onset_play.at` 死代码、过量对象池分支与重复 2×2/3×3/槽位扫描循环（目标削减 `>= 600` 行，零玩法回退），同步修正 `build.py` 第 31 行区域数注释（`14 -> 15`），重建主备工程、刷新 6 张截图，验证 `router_and_bridge_logistics` 连续 3/3 及全套 24/24 严格 `<= 10.000s` 且留出充足裕量。
+
+2026-12-30 · stage: work (repair) · PLAN-027 r1 · outcome: execution_done · next: review (focused Round 2 T-06)。
+- **修复提交**：`ddf7e7d8a62568f8c9e7ed54ac67294ef7c855c4`（`D:/autostack/.wt/autustry-027/autustry`，分支 `plan-027-onset-combat-victory`，3 文件 `+257/-559`，净减 `302` 行）。
+- **`F-01` 性能修复明细**：
+  1. `examples/onset_play/onset_play.at`：删除死函数 `pwr_center_x`、收紧过量对象池及 `*_name` 分支（`ducts 24->14`, `walls 16->6`, `items 12->6`, `routers/bridges/nodes 8->4`, `plinks 12->6`, `bores/crushers 4->2`, `breaches 3->2`, `projs 6->4`, `power pass 6->4`）、抽取共享辅助 `find_free_slot`/`find_1x1_at`/`find_2x2_at`/`mark_2x2`/`mark_3x3`/`kv_sub`/`init_bldg`/`init_enemy`，并新增 3 项零行为变更运行时缓存（`update_ghost` 脏检查、`recompute_power_grid` 无节点快退、`recompute_bridges` 无桥快退）。
+  2. `examples/onset_play/build.py`：修正第 31 行注释（`14 -> 15` Stage E 区域）；`_build_map_tile_kind` 升级为贪心 2D 矩形合并（`98 -> 62` 条 `if` 语句，逐格语义完全一致）。
+  3. `tests/inspection/test_onset_logistics.py`：精简冗余空步（`router_and_bridge_logistics` `12 -> 9`，`smelt_silicon_chain` `6 -> 5`；全部断言 `bridged>=2, routed>=2, mined>=1, furnaceBlocked=="1", furnacePowered=="1", smelted>=2` 与 `limit_sec=9.4` / `<= 10.000s` 门禁 100% 保留）。
+- **稳定性复测（无 `--shots`，`task-2484`）**：`router_and_bridge_logistics` 连续 **3/3 PASS**（`8.6199s` / `8.5430s` / `8.5254s`，较首轮 `9.27s–9.50s` 下降约 `0.9s`）；`smelt_silicon_chain` `8.9559s`；`destroy_malis_cores_victory` `9.1847s`。
+- **全量 24/24 回归（无 `--shots`，`task-2499`，含 2 个并行 `rustc.exe` 负载仍全过）**：
+  - Stage E `test_onset_combat.py` **6/6 PASS**（outer `0.1348s`–`9.0636s <= 10.000s`；`destroy_malis_cores_victory` `9.0636s`）
+  - Stage D `test_onset_logistics.py` **6/6 PASS**（outer `0.1302s`–`8.9371s <= 10.000s`；`router_and_bridge_logistics` `8.5559s`，`smelt_silicon_chain` `8.9371s`）
+  - Stage C `test_onset_build.py` **6/6 PASS**（outer `0.1316s`–`7.9956s <= 10.000s`）
+  - Stage B `test_onset_play.py` **6/6 PASS**（outer `0.1387s`–`8.5508s <= 10.000s`）
+- **产物与卫生**：已重建 `projects/{main,compact}`（`03:11:50` / `03:11:53`）并重新导出全部 6 张截图（`03:12:55`–`03:13:39`，高清抽检 `01`/`03`/`05`/`06` 零回退零遮挡）；`py_compile` 5/5 rc=0、`git diff --check` rc=0、`specs.json == 0`。
 
 ## 10. 待澄清事项
 
