@@ -1,0 +1,6 @@
+#[ct_fields("{type}Row", "c{index}_{field}")]
+#[ct_getters("get_{field}")]
+pub type Reading {
+    low int
+    high int
+}

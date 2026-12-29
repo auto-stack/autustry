@@ -1,0 +1,5 @@
+use z_measure.ReadingRow as Input
+
+#[ct_from("Input", "{type}Wire", "w_{field}")]
+#[ct_getters("read_{field}")]
+pub type WireRule {}

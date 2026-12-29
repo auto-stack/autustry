@@ -1,0 +1,9 @@
+use z_measure.ReadingRow
+use a_wire.InputWire as Packet
+
+fn main() int {
+    let row = ReadingRow { c0_low: 2, c1_high: 7 }
+    let packet = Packet { w_c0_low: row.get_c0_low(), w_c1_high: row.get_c1_high() }
+    let width = #{ ct_field_count(Packet) }
+    return width * 100 + packet.read_w_c0_low() * 10 + packet.read_w_c1_high()
+}

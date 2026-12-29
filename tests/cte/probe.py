@@ -36,11 +36,16 @@ def change(source, old, new):
     return source.replace(old, new)
 
 
-def send(worker, store, source, caps):
+def send(worker, store, source, caps, *, files=None):
     data = source.encode("utf-8")
     request = dict(recipe=RECIPE, nonce=secrets.token_hex(32), source_path="main.at",
                    source_b64=base64.b64encode(data).decode("ascii"), entry="d_main",
                    steps=[{"op": "run"}], caps=caps, store_root=str(store))
+    if files is not None:
+        request["project"] = dict(entry_path="main.at", files=[
+            dict(path=path, source_b64=base64.b64encode(text.encode("utf-8")).decode("ascii"))
+            for path, text in files.items()
+        ])
     request["request_hash"] = sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
     started = perf_counter()
     remaining = 8.8 - (started - START)
