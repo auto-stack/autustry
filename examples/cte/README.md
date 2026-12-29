@@ -13,7 +13,7 @@
 
 ## 一次性准备
 
-从 Autustry 根目录执行。前三个样例原验证环境是 Windows x64、CPython 3.14、Rust 1.98.0、auto-lang 提交 `b41693a6f91d94e2f07c27c485dc9b5b0084fc8f`。第四个样例需要含 PLAN-012 扩展的 auto-lang `3a6efe7748b61404ed9c7bf299ee8525782c4f05`。四个样例均可用该版本复验。可以把 `$lang` 替换为已有的独立检出。构建使用离线依赖和新目标目录。若机器上的 sccache 拒绝增量编译，在本次构建的子进程中取消包装器即可。
+从 Autustry 根目录执行。前三个样例原验证环境是 Windows x64、CPython 3.14、Rust 1.98.0、auto-lang 提交 `b41693a6f91d94e2f07c27c485dc9b5b0084fc8f`。第四个样例需要含 PLAN-012 扩展的 auto-lang `e812b0f32bf853cfad8e2c18517d60a70197bb48`。四个样例均可用该版本复验。可以把 `$lang` 替换为已有的独立检出。构建使用离线依赖和新目标目录。若机器上的 sccache 拒绝增量编译，在本次构建的子进程中取消包装器即可。
 
 ```powershell
 $lang = (Resolve-Path '../auto-lang').Path
