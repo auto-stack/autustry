@@ -1,6 +1,8 @@
 """Inspect stored MSAV v11 references without loading a scene or emitting a grid."""
 import argparse
+from array import array
 from collections import Counter
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import struct
@@ -21,6 +23,25 @@ OBJECT = struct.Struct(">HB")
 
 class MSAVError(ValueError):
     """The input cannot be safely interpreted by this inspection profile."""
+
+
+@dataclass
+class Grid:
+    """Stored cells at y * width + x, with no axis flip or runtime changes.
+
+    Each layer holds indices into names. Building markers are 0 for absent,
+    1 for an occupied non-center cell and 2 for a center (also occupied).
+    """
+
+    width: int
+    height: int
+    name: str
+    names: tuple
+    floor: array
+    overlay: array
+    block: array
+    building: bytearray
+    summary: dict
 
 
 class _Region:
@@ -136,8 +157,8 @@ def _patches(src):
     return n
 
 
-def _histograms(src, names, cells):
-    # Count an entire run at once. There is no array of cells or coordinates.
+def _histograms(src, names, cells, grid):
+    # Count an entire run at once. Expand only for load_grid, in file order.
     floors, overlays, blocks = Counter(), Counter(), Counter()
     left = cells
     while left:
@@ -149,6 +170,9 @@ def _histograms(src, names, cells):
             raise MSAVError("map: floor run exceeds area")
         floors[names[floor]] += run
         overlays[names[overlay]] += run
+        if grid is not None:
+            grid.floor.extend(array("H", [floor]) * run)
+            grid.overlay.extend(array("H", [overlay]) * run)
         left -= run
 
     left = cells
@@ -167,6 +191,8 @@ def _histograms(src, names, cells):
             center = src.byte()
             if center not in (0, 1):
                 raise MSAVError("map: invalid building marker")
+            if grid is not None:
+                grid.building[cells - left] = 1 + center
             if center:
                 size = src.integer()
                 if size < 1:
@@ -178,6 +204,8 @@ def _histograms(src, names, cells):
         if run > left:
             raise MSAVError("map: block run exceeds area")
         blocks[names[block]] += run
+        if grid is not None:
+            grid.block.extend(array("H", [block]) * run)
         left -= run
     src.finish()
     # Omit even the traversal order of first occurrences.
@@ -185,8 +213,7 @@ def _histograms(src, names, cells):
     return {key: dict(sorted(row.items())) for key, row in counts.items()}, occupied, centers
 
 
-def inspect_map(path: Path) -> dict:
-    """Return JSON-safe non-spatial statistics for the stored v11 records."""
+def _read(path, *, keep_grid):
     size, data = _inflate(Path(path))
     stream = _Region(data, "file")
     if stream.take(4) != b"MSAV":
@@ -214,11 +241,26 @@ def inspect_map(path: Path) -> dict:
         raise MSAVError("map: dimensions outside inspection budget")
     if (str(width), str(height)) != (meta["width"], meta["height"]):
         raise MSAVError("map: dimensions disagree with metadata")
-    counts, occupied, centers = _histograms(src, names, cells)
-    return dict(name=meta["name"], version=version, width=width, height=height, cells=cells,
-                compressed_bytes=size, inflated_bytes=len(data), regions=regions,
-                content_count=len(names), patch_count=patches, counts=counts,
-                building_cells=occupied, building_centers=centers)
+    summary = dict(name=meta["name"], version=version, width=width, height=height, cells=cells,
+                   compressed_bytes=size, inflated_bytes=len(data), regions=regions,
+                   content_count=len(names), patch_count=patches)
+    grid = None
+    if keep_grid:
+        grid = Grid(width, height, meta["name"], tuple(names), array("H"), array("H"),
+                    array("H"), bytearray(cells), summary)
+    counts, occupied, centers = _histograms(src, names, cells, grid)
+    summary.update(counts=counts, building_cells=occupied, building_centers=centers)
+    return grid if keep_grid else summary
+
+
+def inspect_map(path: Path) -> dict:
+    """Return JSON-safe statistics without allocating the cell layers."""
+    return _read(path, keep_grid=False)
+
+
+def load_grid(path: Path) -> Grid:
+    """Read the validated v11 layers and the same summary as inspect_map."""
+    return _read(path, keep_grid=True)
 
 
 if __name__ == "__main__":
