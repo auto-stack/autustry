@@ -521,6 +521,10 @@ verify.py 核实依赖、分支、批准快照、git diff --check、文档和 Py
 
 stage: work · outcome: execution_done · next: review。T-01 至 T-05、AC-01 至 AC-03 实施验证完成，AC-04 交独立终审。
 
+### 2026-12-29 · stage: work · PLAN-017 r1 · 文档复核
+
+终审指出实测报告中“所有字段为零值”可能将 kind 误读为零。暂停终审提交，仅在 docs/reports/cte-registry.md 澄清载荷字段为零值，kind 初始为活动类型编号或 -1，active 为 false。Autustry 最终候选 e0ba4bf8f531c1b1db6234f095c48abf7fb5b960，相对实测 9429ca8b72bc3c80c14fc6b46c84236c8558b023 仅此一处文档差异。auto-lang 仍为 7e18869d7f76c880dc0a887d02f8265f8ee996ee。复用输入不变的 V01 至 V04。16:59:05 运行 verify.py 0.999070，核对唯一文档差异与 V05，预览树 d95f074a73bb4d21bd5dc33c88344a3beb2ca9a1，63 份 Markdown、574 条链接和 37 个 Python 文件无错误。原批准范围和 AC、SD 不变。outcome: execution_done · next: review。
+
 ## 10. 待澄清事项
 
 无阻断。运行入口为普通 Auto AV，图形回归与其他后端不在此计划。
