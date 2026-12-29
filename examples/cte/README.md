@@ -100,3 +100,20 @@ foreach ($case in $cases) {
 ```
 
 sample 返回 209，reverse 返回 159。changed 在同一工作目录修改上游方法，依次得到 209、89、209。还可单独运行 view、local、readonly、restore 与 wrong-value。见[实测和限制](../../docs/reports/cte-bodies.md)。
+
+## 跨组件方法
+
+用含 PLAN-015 的 auto-lang `3a313960407e5c128b90bae6b5a7325aa229d80c` 按一次性准备步骤构建 worker。进入 Autustry 根目录运行。输入为[共享布局](components/z_layout.at)、[Alpha](components/z_left.at)、[Beta](components/z_right.at)、[合并规则](components/a_join.at)和[调用入口](components/main.at)。
+
+```powershell
+python -B tests/cte/components.py --worker $worker --case sample
+if ($LASTEXITCODE) { throw 'sample' }
+$cases = python -B -c "import sys; sys.path.insert(0,'tests/cte'); import components; print(*components.CASES, sep=chr(10))"
+if ($LASTEXITCODE -or !$cases) { throw 'components inventory' }
+foreach ($case in $cases) {
+    python -B tests/cte/components.py --worker $worker --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+```
+
+sample 返回 1812，priority 返回 1321，early 返回 812 和 612。tie 必须在绑定阶段报歧义并且没有运行时调用。见[用例与断言](../../tests/cte/components.py)、[Java 选择顺序](../../docs/reports/java-component-order.md)和[Auto 合并与控制流实测](../../docs/reports/cte-components.md)。
