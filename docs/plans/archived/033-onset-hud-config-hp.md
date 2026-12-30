@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-033
-status: execution_done
+status: archived
 feature_name: onset-hud-config-hp
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-032]
 affects: [autustry]
@@ -19,12 +19,12 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按 [Mindustry `40da0047a1` 第一关 UX/系统层源码分析](../reports/java-onset-ux-systems.md#二stage-kplan-033-原版风格建造-hud建筑检查配置面板与血条)，在已合入归档的 **Stage J · PLAN-032** 之上推进 **Stage K（PLAN-033）**：**零改动 `auto-ui` / `auto-lang`**，复用 PLAN-028 `--release` `age-2d-window.exe`（`512 MiB` 栈），补齐建造 HUD、建筑检查配置与战场血条：
+按 [Mindustry `40da0047a1` 第一关 UX/系统层源码分析](../../reports/java-onset-ux-systems.md#二stage-kplan-033-原版风格建造-hud建筑检查配置面板与血条)，在已合入归档的 **Stage J · PLAN-032** 之上推进 **Stage K（PLAN-033）**：**零改动 `auto-ui` / `auto-lang`**，复用 PLAN-028 `--release` `age-2d-window.exe`（`512 MiB` 栈），补齐建造 HUD、建筑检查配置与战场血条：
 - **分类图标建造面板（`PlacementFragment.java`）**：新增可开关的 `Build HUD [Z]`（复用 `age-2d-window.rs` 常开路由 `trade_use`，因 `KeyK` 仅在 `has_outfits()` 启用）分类图标建造面板（`cat_palette_modal`），按 Mindustry Java `Category`（`turret` / `production` / `distribution` / `power` / `defense` / `crafting` / `units`）展示真实 AATLS `TextureRect` 图标按钮；100% 保留 Stage B–J 既有右侧 `build_bar` 与全部按钮坐标不变。
 - **选中建筑造价与属性卡（`cost_card`）**：当选中可建工具（`1..4, 6..10, 12..13`）时，自动显示紧凑造价卡（位置避开全部既有按钮与小地图）：显示尺寸（`1x1`/`2x2`/`3x3`）、Be/Gr/Si 精确造价、电力/弹药/产出属性及当前库存可负担状态（绿/红）。
 - **建筑检查/配置面板（`Block.buildConfiguration`）**：当 `tool == 0`（`Fly / Fire`）点击已建玩家建筑（`breach`、`tank-fabricator`、`silicon-arc-furnace`、`turbine-condenser`、`plasma-bore`、`cliff-crusher`、`duct-router`、`duct-bridge`、`beam-node`）时打开 `inspect_panel`（点击空地/敌人仍照常开火，零影响 Stage B–J 战斗测试），提供 `Close`、定向方块 `Rotate`（`duct-bridge` 旋转后自动重连跨桥）、`Deconstruct` 及实时遥测：
-  - `breach`：弹药余量（`Be`）、状态（`Ready`/`No Ammo`）、射程（`16.0 tiles`），并绘制半透明 **Turret 射程圈**（`turret_range_ring`）。
-  - `tank-fabricator`：配方（`Stell: 30 Be + 10 Si`）、供电状态、制造进度 `%` 及暂停/继续制造切换。
+  - `breach`：弹药余量（`Be`）、状态（`Ready`/`No Ammo`）、射程（`15.0 tiles`），并绘制半透明 **Turret 射程圈**（`turret_range_ring`）。
+  - `tank-fabricator`：配方（`Stell: 10 Be + 10 Si`，建造费 `30 Be`）、供电状态、制造进度 `%` 及暂停/继续制造切换。
   - `silicon-arc-furnace`：供电状态、`Gr` + `Sa` 原料缓冲与熔炼进度。
   - `turbine-condenser`：`+60 Pwr` 产出与当前连接节点数。
   - `duct-bridge` / `duct-router`：朝向、目标跨度与 `Rotate` 重连。
@@ -47,7 +47,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：[Java UX/系统层源码分析](../reports/java-onset-ux-systems.md)、[上层设计](../designs/autustry-game.md#stage-jl-原版-ux-与系统层演进规划)、[总路线](../roadmaps/autustry.md)。
+- **来源与设计**：[Java UX/系统层源码分析](../../reports/java-onset-ux-systems.md)、[上层设计](../../designs/autustry-game.md#stage-jl-原版-ux-与系统层演进规划)、[总路线](../../roadmaps/autustry.md)。
 - **主线基线**：`D:/autostack/autustry` `main` `2ef38a73d77c1f982e2f43c1c0e59fe2198d6a62`。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-033/autustry`（分支 `plan-033-onset-hud-config-hp`）开发实施；不改动 `auto-ui` / `auto-lang` / Mindustry 源仓、不修改 `plan-019..032` 产物、不推送远端、不写 `specs.json`。
 
@@ -89,10 +89,12 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-03 work · 依赖 T-02 · 构建 `main`/`compact`、生成 `Open-Onset-HUD.cmd`、新增并跑通 `tests/inspection/test_onset_hud_config.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-03 · 全阶段 60/60 日常回归（Stage K–B 均 `<= 10.000s`）。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/033-onset-hud-config-hp.md`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/033-onset-hud-config-hp.md`、归档并受护清理（未推送远端）。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/033-onset-hud-config-hp.md`。AC-05。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/033-onset-hud-config-hp.md`、归档并受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-033 r1 · outcome: pass · next: work。Stage J（PLAN-032）已本地归档（`2ef38a7`），正式启动 Stage K（分类图标建造 HUD、造价卡、建筑检查/配置面板、射程圈与血条）。
 2026-12-30 · stage: work · PLAN-033 r1 · outcome: execution_done · next: review。已交付 Stage K 全部功能并修复 `05_unit_malis_hp_bars.png` 中 Malis 核心血条偏低遮挡（抬升至 `2.85` 格并放大至 `2.80×0.34`）；`py_compile` 11/11、`git diff --check` 零告警、首轮 **60/60** 日常回归全通过（`0.068s`–`8.949s`，Stage K `0.068s`–`3.746s`），6 张高清 PNG 均晚于最终构建且无重叠，`saves/` 无残留。
+2026-12-30 · stage: review · PLAN-033 r1 · outcome: pass · reviewed_commit: `0c5678a`（review commit `ae671a7`）· 独立终审首轮 **60/60** 全通过（`0.064s`–`6.604s`），6 张 PNG 复核通过。详见 [审查记录](../../reviews/033-onset-hud-config-hp.md)。
+2026-12-30 · stage: merge · PLAN-033 r1 · outcome: archived · delivery: `96b8571` / `8e59708`（`range-diff` 等价）· 同步对齐 `N-01`（配方 `10 Be + 10 Si`、射程 `15.0` 格）。交付报告见 [033-onset-hud-config-hp.md](../../reports/033-onset-hud-config-hp.md)。未推送远端。
