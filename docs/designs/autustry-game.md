@@ -230,7 +230,7 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 每阶段采用独立 Plan、独立工作树、自动化回归与独立复审推进：
 
-1. **Stage F（PLAN-028 · 音频与爆炸特效）**：导入 Mindustry `40da0047` GPL-3.0 原始 `.ogg` 音乐/音效（`Musics.java` / `Sounds.java`），复用 AGE 2D 既有 `kira` 音频、`layered_bgm`、`play_sfx`/`play_sfx_at`、`ParticleEmitter2d`（`fx2d.spawn_burst`）、爆炸冲击波环精灵与 `fx2d.camera_shake`，交付完整音画与爆炸特效闭环。
+1. **Stage F（[PLAN-028 已交付](../reports/028-onset-audio-fx.md) · 音频与爆炸特效）**：原样导入 17 个 Mindustry `40da0047` GPL-3.0 `.ogg` 音频文件（3 首音乐 + 14 个 SFX），复用 AGE 2D 既有 `kira` 音频、`layered_bgm`（`ambient`/`combat`）、`play_sfx`/`play_sfx_at`、`ParticleEmitter2d`（`fx2d.spawn_burst`）与 4 槽位膨胀冲击波环（`fx_ring_0..3`），并基于未改动 `auto-ui` `f88589b27` 独立构建 `--release` 播放器（震屏因 `camera_fx_enabled` 覆写 `browse_camera` 暂缓启用）。
 2. **Stage G（候选 · 源码级武器与 743 建筑实体化）**：按 `Weapon.java` / `BulletType.java` / `ItemTurret.java` 实现真飞行实弹碰撞、炮塔供弹与单位 HP/护甲/击毁/重生，将 `onset.msav` 中真实预设敌方建筑（炮塔、工厂、墙体、电网）实例化为可摧毁、可还击、可产兵的运行时建筑，并实现核心摧毁连锁爆炸。
 3. **Stage H（候选 · 战争迷雾、小地图与真寻路 RTS）**：接入实时战争迷雾（`FogRenderer` 视野揭雾）、实时小地图（`MinimapRenderer` / AGE `set_minimap`）、真寻路避障（`Pathfinder` / AGE `nav_find_path`）与拖拽拉框 RTS 指挥。
 4. **Stage I（候选 · CTE 迁回、MLog 剧情与存档）**：将 `onset_play` 逻辑迁移回 PLAN-016–018 CTE 实体/组件架构，补齐 `world-processor`（MLog）第一关剧情/任务提示、`evoke` 建造光束与 G7/E5 存档读档。

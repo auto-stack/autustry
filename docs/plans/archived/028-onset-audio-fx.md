@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-028
-status: executing
+status: archived
 feature_name: onset-audio-fx
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 2
-current_step: 5
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-027]
 affects: [autustry]
@@ -19,10 +19,10 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按 [Stage F–I 演进设计](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage E · PLAN-027** 之上启动 **Stage F（PLAN-028）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-024 预建 `age-2d-window.exe`（`kira 0.9` OGG Vorbis、`layered_bgm`、`play_sfx` / `play_sfx_at`、`ParticleEmitter2d` / `fx2d.spawn_burst`、`fx2d.camera_shake`），为 `examples/onset_play/` 接入完整原版音画与爆炸反馈闭环：
+按 [Stage F–I 演进设计](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage E · PLAN-027** 之上启动 **Stage F（PLAN-028）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-024 预建 `age-2d-window.exe`（`kira 0.9` OGG Vorbis、`layered_bgm`、`play_sfx` / `play_sfx_at`、`ParticleEmitter2d` / `fx2d.spawn_burst`、`fx2d.camera_shake`），为 `examples/onset_play/` 接入完整原版音画与爆炸反馈闭环：
 - **原版音频资产导入**：从 `E:/autustry-010-check/Mindustry/core/assets/` 原样导入 **17 个** Mindustry `40da0047` GPL-3.0 `.ogg` 文件（`3` 首音乐 + `14` 个 SFX）至 `assets/music/` 与 `assets/sounds/`，在 `assets/ATTRIBUTION.md` 登记完整 SHA-256。
 - **分层 BGM 与音效**：`ambient`（`game1.ogg`）/`combat`（`boss1.ogg`）实时淡入淡出，开局播 `land.ogg`、通关播 `uiUnlock.ogg`；建造/拆除/旋转/造兵/采矿/开火/命中/单位与核心爆炸分别触发原版 `Sounds.java` 对应音效（近场用 `play_sfx_at`，全局战斗与 UI 用 `play_sfx`）。
-- **`Fx` 粒子、冲击波环与震屏**：配置 3 个零速率突发粒子发射器（`fx_dust`、`fx_spark`、`fx_explode`）与 4 槽位 `circle` 膨胀冲击波环（`fx_ring_0..3`，直接整数桶 `999000+i`），搭配 `fx2d.camera_shake` 增强开火、爆破与核心摧毁打击感；日间地图不开启压暗场景的 `light_spawn`。
+- **`Fx` 粒子与冲击波环**：配置 3 个零速率突发粒子发射器（`fx_dust`、`fx_spark`、`fx_explode`）与 4 槽位 `circle` 膨胀冲击波环（`fx_ring_0..3`，直接整数桶 `999000+i`）；日间地图不开启压暗场景的 `light_spawn`，且因 `camera_fx_enabled` 会覆写 `browse_camera` 按 r2 暂缓 `camera_shake`。
 - **早期性能门禁**：完成 `build.py` 音频挂载后立即实测 debug `kira` OGG 解码对既有 `<= 10.000s` 测试的启动耗时影响。
 
 ## 1. 目标
@@ -51,7 +51,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：[上层设计 · Stage F–I 演进](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../roadmaps/autustry.md)、[底层设计 · 音频粒子盘点](../designs/age-2d-runtime.md#既有音频粒子与导航能力盘点供-stage-fh-复用)。
+- **来源与设计**：[上层设计 · Stage F–I 演进](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../../roadmaps/autustry.md)、[底层设计 · 音频粒子盘点](../../designs/age-2d-runtime.md#既有音频粒子与导航能力盘点供-stage-fh-复用)。
 - **主线基线**：`D:/autostack/autustry` `main` `f430e54`（已完成 Stage B–E 偏离登记与 Stage F–I 路线同步）；`auto-ui` 与 `auto-lang` 保持未改动。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-028/autustry`（分支 `plan-028-onset-audio-fx`）开发实施；不修改 `auto-ui` / `auto-lang`、不修改既有 `plan-019..027` 产物、不推送远端、不写 `specs.json`。
 
@@ -59,7 +59,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 
 ### 规范增量
 
-- **SD-01 · `docs/designs/autustry-game.md`**：扩展 `examples/onset_play/` 至 Stage F，导入并绑定 17 个 Mindustry `40da0047` GPL-3.0 `.ogg` 音频（`3` 音乐 + `14` SFX）、`layered_bgm`（`ambient`/`combat`）、3 个突发粒子发射器（`fx_dust`/`fx_spark`/`fx_explode`）、4 槽位 `circle` 膨胀冲击波环与 `fx2d.camera_shake`，支持 `4096 ↔ 2048` 切包恢复。关联 `AC-01`–`AC-04`。
+- **SD-01 · `docs/designs/autustry-game.md`**：扩展 `examples/onset_play/` 至 Stage F，导入并绑定 17 个 Mindustry `40da0047` GPL-3.0 `.ogg` 音频（`3` 音乐 + `14` SFX）、`layered_bgm`（`ambient`/`combat`）、3 个突发粒子发射器（`fx_dust`/`fx_spark`/`fx_explode`）与 4 槽位 `circle` 膨胀冲击波环（`fx_ring_0..3`），支持 `4096 ↔ 2048` 切包恢复（震屏因 `camera_fx_enabled` 覆写 `browse_camera` 暂缓）。关联 `AC-01`–`AC-04`。
 - **底层引擎规范**：无增量（零改动 `auto-ui` / `auto-lang`）。
 
 ### 另行声明的文档更新
@@ -94,8 +94,8 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 - [x] T-03 work · 依赖 T-02 · 扩展 `examples/onset_play/onset_play.at`（精简增量，接入 BGM/SFX/空间音效、`fx2d.spawn_burst`、4 槽位 `fx_ring_0..3` 冲击波环及切包恢复；因 `camera_fx_enabled` 会覆写 `browse_camera`，按 r2 避让 `camera_shake`）。AC-02。
 - [x] T-04 work · 依赖 T-03 · 新增并跑通 `tests/inspection/test_onset_audio_fx.py` 6/6，导出并高清目视核验 6 张截图，更新 `examples/onset_play/README.md`。V02、V03、AC-02、AC-03。
 - [x] T-05 work · 依赖 T-04 · 全阶段回归（Stage F/E/D/C/B 全部 `<= 10.000s`）与卫生检查，工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/028-onset-audio-fx.md` 并置 `reviewed`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/028-onset-audio-fx.md`、归档并执行受护清理（未推送远端）。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/028-onset-audio-fx.md` 并置 `reviewed`。AC-05。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/028-onset-audio-fx.md`、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
@@ -112,6 +112,15 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
   - Stage C `test_onset_build.py`：**6/6 PASS**（`0.116s`–`1.893s`）
   - Stage B `test_onset_play.py`：**6/6 PASS**（`0.101s`–`2.664s`）
 - **截图与卫生**：`01_build_dust_fx.png`..`06_audio_fx_2048.png` 6/6 高清目视核验通过（`Siege Cam` 准确锁定 Malis Base 1/2，爆炸冲击波环、粒子火花、弹坑与 `BGM: ambient/combat/victory` 清晰无遮挡），提供 `Open-Onset-AudioFX.cmd`；`py_compile` 6/6 rc=0、Markdown 相对链接 `744/744`（0 失效）、`git diff --check` rc=0、`specs.json == 0`。
+
+2026-12-30 · stage: review · PLAN-028 r2 · outcome: pass · next: merge (T-07)。
+- **终审身份**：`reviewed_commit: 25c7f46022f308a7d1ffa1aadbc7cc07f3523a03`；独立终审报告 `docs/reviews/028-onset-audio-fx.md`（提交 `7e27dd146290863639548e16d588715696d7a771`）。
+- **结论**：`verdict: pass`，0 阻断缺陷；17/17 `.ogg` SHA-256 一致、30/30 日常回归（`0.081s`–`3.072s`）全过、6/6 高清截图通过、`py_compile` 6/6 与 Markdown 链接 `876/876` 全过。非阻断说明 `N-01`–`N-04` 已于归档时同步收敛。
+
+2026-12-30 · stage: merge (archived & cleaned) · PLAN-028 r2 · outcome: archived · next: Stage G planning。
+- **合入身份**：变基至 `main`（`e057deb`）并 `--ff-only` 快进合入至 `3936d4e`（`range-diff`: `25c7f46 = 7cec5db`, `7e27dd1 = 3936d4e`）；未推送远端。
+- **变基后 `main` 复跑**：Stage F **6/6 PASS**（`0.232s`–`2.589s`）、Stage E **6/6 PASS**（`0.140s`–`3.098s`）。
+- **报告与归档**：发布 [交付报告](../../reports/028-onset-audio-fx.md)，更新 [上层设计](../../designs/autustry-game.md) 与 [总路线](../../roadmaps/autustry.md)，移入 `docs/plans/archived/028-onset-audio-fx.md`，清理工作树/分支并登记 `autustry-028` 至 `policy.json`。
 
 ## 10. 待澄清事项
 

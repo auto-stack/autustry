@@ -187,7 +187,7 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
         cl, ct = 283.3 - 17.5, 399.5 - 9.84375
         cl_m1, ct_m1 = 288.0 - 17.5, 314.0 - 9.84375
         actions = [
-            # Build & power tank-fabricator FIRST (150 - 60 - 16 - 30 - 10 = 34 Be -> 1 stell -> wait, build breach FIRST!).
+            # Place breach turret FIRST at Malis 1 (150 - 25 - 2 = 123 Be left), then power fab + spawn stell.
             LEFT_BTN["go_malis1"],
             COMBAT_BTN["breach"],
             *click_world(294.5, 317.5, cl_m1, ct_m1),
