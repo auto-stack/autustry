@@ -1,6 +1,6 @@
-# The Onset · Stage B–I：第一关完整可玩版本（CTE 调度、原版 MLog 目标、建造光束、存读档与全套玩法）
+# The Onset · Stage B–J：第一关完整可玩版本（含系统菜单、真暂停、多槽存读档与全快捷键）
 
-基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–H 全部能力与 **Stage I** CTE 实体注册/分组调度、`onset.msav` MLog 关卡目标、`evoke` 建造光束及 G7/E5 会话存读档（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
+基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–I 全部能力与 **Stage J** 系统菜单、真暂停状态机、3 槽存读档、设置面板（真实 `audio_bus_vol` 音量）、目标弹窗与完整快捷键（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
 
 ## Stage B · 飞船与操控
 
@@ -61,11 +61,25 @@
 - **`evoke` 核心建造光束**：建造或拆除建筑时自 `evoke` 发射金色 Sharded 建造光束（`evoke_build_beam`，持续 `4` ticks，累计 `buildBeams`）。
 - **G7/E5 会话存读档**：配置 `save_dir: "saves"`，顶部资源栏右端新增 **`Save`** / **`Load`**，基于 AGE `kv_save` / `kv_load` + `emit_signal:post_load` 支持无存档负例守卫（`No Save Found`）及跨进程冷启动完整恢复（建筑、坦克、迷雾、CTE 票号与 MLog 任务进度）。
 
+## Stage J · 系统菜单、真暂停、多槽存读档、设置面板与完整快捷键
+
+对照 [Mindustry `40da0047a1` 第一关 UX/系统层源码分析](../../docs/reports/java-onset-ux-systems.md)：
+- **`GameState.State` 真暂停状态机**：`menu` / `playing` / `paused`；非 `playing` 时 `update()` 与 `fire_at()` 立即早退（零 `cteVisits` / 经济 / 战斗推进，零世界点击渗透）。
+- **`PausedDialog` 暂停菜单（`Esc` / `Menu`）**：支持 `Resume`、`Sector Objective [J]`、`Settings [O]`、`Restart Sector`（全量清空建筑、占用、迷雾与 MLog 进度）、**3 槽独立存读档（Slot 1–3）**与 `Quit to Main Menu`。
+- **`SettingsMenuDialog` 设置面板（`O`）**：真实调用 AGE `audio_bus_vol` 调节 Master / Music / SFX 总线音量（0%–100%，步进 25%）；画质开关（`Fog` / `Dark` / `Map` / `4096` / `2048`）及键位说明。
+- **`MenuFragment` 桌面主菜单覆层**：左栏（`Continue`、`New Sector (Reset)`、`Load Slot 1–3`、`Settings`）+ 右侧 Erekir Sector 10 战役卡片与 `minimap_onset` 预览。
+- **完整快捷键**：新增 `P`（真暂停）、`Esc`（菜单/返回）、`O`（设置）、`J`（目标）、`N`（小地图）、`B`（拉框）、`H`（TankFab）、`T`（Breach）、`V`（回核心）、`F5`/`F9`（活动槽快存/快读）；注：`Space` 在预建 AGE 2D 中与 `E` 共用 `interact` 回调。
+
 ## 回归
 
 ```powershell
 $player = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe'
-$out = 'D:/autostack/plan-artifacts/plan-031/autustry-cte-mlog-save/projects'
+$out = 'D:/autostack/plan-artifacts/plan-032/autustry-menu-pause/projects'
+# Stage J（6 项）
+foreach ($case in 'menu_pause_hotkeys_manifest','true_pause_freezes_simulation_and_resumes','esc_pause_dialog_objective_and_settings_audio','multi_slot_save_load_and_restart_sector','menu_fragment_roundtrip_and_hotkeys','fallback_2048_menu_settings_parity') {
+    python -B tests/inspection/test_onset_menu_pause.py --root $out --player $player --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
 # Stage I（6 项）
 foreach ($case in 'cte_mlog_save_manifest','cte_registry_tickets_reuse_and_scheduler','evoke_build_beam_on_place_and_decon','mlog_world_processor_objectives_and_raiders','session_save_load_cross_process_and_empty_guard','fallback_2048_cte_mlog_save_parity') {
     python -B tests/inspection/test_onset_cte_mlog_save.py --root $out --player $player --case $case

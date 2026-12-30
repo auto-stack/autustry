@@ -99,8 +99,8 @@ def clean_saves(project: Path):
 def check_manifest(root: Path):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"], "I")
-    check(c["stage"], "I")
+    check(m["stage"] in ("I", "J"), True)
+    check(c["stage"] in ("I", "J"), True)
     check(m["save_dir"], "saves")
     mp = m["mlog_processors"]
     check(mp["count"], 4)

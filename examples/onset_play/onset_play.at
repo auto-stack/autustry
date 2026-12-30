@@ -4038,6 +4038,13 @@ fn ready(ctx str) Str {
     let _i13 = state.set_i32(me, "loads", 0)
     let _i14 = state.set_i32(me, "loadBlocked", 0)
     let _i15 = state.set_i32(me, "saved_valid", 0)
+    let _j0 = state.set_i32(me, "gameState", 1)
+    let _j1 = state.set_i32(me, "modal", 0)
+    let _j2 = state.set_i32(me, "ret_modal", 1)
+    let _j3 = state.set_i32(me, "activeSlot", 1)
+    let _j4 = state.set_i32(me, "volMaster", 100)
+    let _j5 = state.set_i32(me, "volMusic", 100)
+    let _j6 = state.set_i32(me, "volSfx", 100)
     // Initialize 16 real onset.msav Malis tactical structures (2 cores, 2 defenders, 4 breaches, 2 tank-fabs, 6 large walls).
     let _m0 = init_enemy(0, 288.0, 314.0, 287, 314, 100, 5, 2.5, 1, 1)
     let _m1 = init_enemy(1, 294.0, 223.0, 293, 223, 100, 5, 2.5, 1, 2)
@@ -4063,7 +4070,7 @@ fn ready(ctx str) Str {
     let k3 = ";kv_set|beryllium|150;kv_set|graphite|50;kv_set|silicon|30;kv_set|power|0;kv_set|powerLinks|0;kv_set|mined|0;kv_set|smelted|0"
     let k4 = ";kv_set|bores|0;kv_set|ducts|0;kv_set|walls|0;kv_set|routers|0;kv_set|bridges|0;kv_set|nodes|0;kv_set|crushers|0;kv_set|furnaces|0"
     let k5 = ";kv_set|routed|0;kv_set|bridged|0;kv_set|borePowered|0;kv_set|furnacePowered|0;kv_set|furnaceBlocked|0;kv_set|toolName|Fly / Fire;kv_set|dirName|East;kv_set|buildMsg|Ready"
-    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;kv_set|projHits|0;kv_set|pierceHits|0;kv_set|malisBldgsDestroyed|0;kv_set|chainDestroyed|0;kv_set|enemyTurretShots|0;kv_set|enemyUnitsSpawned|0;kv_set|turretNoAmmo|0;kv_set|stell0Hp|850;kv_set|tanksLost|0;kv_set|repaired|0;kv_set|minimap|true;kv_set|l_fog|true;kv_set|fogRevealed|0;kv_set|pathDetours|0;kv_set|pathWaypoints|0;kv_set|pathBlocked|0;kv_set|boxSelections|0;kv_set|boxMovedCount|0;kv_set|cteLive|0;kv_set|cteSerial|0;kv_set|cteReused|0;kv_set|cteVisits|0;kv_set|mlogStep|1;kv_set|mlogObj|Build Turbine (+60 Pwr);kv_set|mlogFlags|none;kv_set|mlogRaiders|0;kv_set|buildBeams|0;kv_set|saves|0;kv_set|loads|0;kv_set|loadBlocked|0;set_minimap|true;ui_show|mm_overlay|true;ui_show|dot_mm|true;set_bgm|ambient|0.0;play_sfx|sfx_land"
+    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;kv_set|projHits|0;kv_set|pierceHits|0;kv_set|malisBldgsDestroyed|0;kv_set|chainDestroyed|0;kv_set|enemyTurretShots|0;kv_set|enemyUnitsSpawned|0;kv_set|turretNoAmmo|0;kv_set|stell0Hp|850;kv_set|tanksLost|0;kv_set|repaired|0;kv_set|minimap|true;kv_set|l_fog|true;kv_set|fogRevealed|0;kv_set|pathDetours|0;kv_set|pathWaypoints|0;kv_set|pathBlocked|0;kv_set|boxSelections|0;kv_set|boxMovedCount|0;kv_set|cteLive|0;kv_set|cteSerial|0;kv_set|cteReused|0;kv_set|cteVisits|0;kv_set|mlogStep|1;kv_set|mlogObj|Build Turbine (+60 Pwr);kv_set|mlogFlags|none;kv_set|mlogRaiders|0;kv_set|buildBeams|0;kv_set|saves|0;kv_set|loads|0;kv_set|loadBlocked|0;kv_set|gameState|playing;kv_set|paused|false;kv_set|modal|none;kv_set|activeSlot|1;kv_set|volMaster|100;kv_set|volMusic|100;kv_set|volSfx|100;set_minimap|true;ui_show|mm_overlay|true;ui_show|dot_mm|true;set_bgm|ambient|0.0;play_sfx|sfx_land"
     let sl = ship + ";" + lay
     let kk1 = k1 + k2
     let kk2 = k3 + k4
@@ -4075,6 +4082,8 @@ fn ready(ctx str) Str {
 
 fn update(ctx str) Str {
     let me = node2d.self_id()
+    // True GameState pause/menu freeze: zero simulation, CTE visits, or entity advancement when not playing.
+    if state.get_i32(me, "gameState", 1) != 1 { return "" }
     let gen = state.get_i32(me, "zone_gen", 1)
     var pl = state.get_i32(me, "nid_pl", 0)
     var sh = state.get_i32(me, "nid_sh", 0)
@@ -4193,6 +4202,7 @@ fn wrap_place_fx(me int, tx int, ty int, res Str) Str {
 
 fn fire_at(ctx str) Str {
     let me = node2d.self_id()
+    if state.get_i32(me, "gameState", 1) != 1 { return "" }
     let tool = state.get_i32(me, "tool", 0)
     if tool == 0 { return do_fire(me, true) }
     let cur = node2d.find("Cursor")
@@ -4287,12 +4297,340 @@ fn rotate_dir(me int, delta int) Str {
     return append_cmd("play_sfx|sfx_rotate", dir_kv(nd))
 }
 
+// --- Stage J: GameState (menu/playing/paused), Multi-Slot Save/Load, Settings Audio & Restart ---
+
+fn state_label(gs int) str {
+    if gs == 0 { return "menu" }
+    if gs == 2 { return "paused" }
+    return "playing"
+}
+
+fn modal_label(m int) str {
+    if m == 1 { return "pause" }
+    if m == 2 { return "settings" }
+    if m == 3 { return "objective" }
+    if m == 4 { return "menu" }
+    return "none"
+}
+
+fn sync_game_state_ui(me int) Str {
+    let gs = state.get_i32(me, "gameState", 1)
+    let m = state.get_i32(me, "modal", 0)
+    var pflag = "false"
+    if gs != 1 { pflag = "true" }
+    var pb = "false"
+    if gs == 2 && m == 0 { pb = "true" }
+    var show_hud = "true"
+    var show_mm = "false"
+    var show_vic = "false"
+    if gs == 0 {
+        show_hud = "false"
+    } else {
+        if state.get_i32(me, "minimap", 1) == 1 { show_mm = "true" }
+        if state.get_i32(me, "victory", 0) == 1 { show_vic = "true" }
+    }
+    let a = "ui_show|pause_modal|" + dot_flag(m, 1) + ";ui_show|settings_modal|" + dot_flag(m, 2)
+    let b = ";ui_show|objective_modal|" + dot_flag(m, 3) + ";ui_show|menu_modal|" + dot_flag(m, 4)
+    let c = ";ui_show|paused_banner|" + pb + ";ui_show|rail|" + show_hud + ";ui_show|res_bar|" + show_hud
+    let d = ";ui_show|combat_bar|" + show_hud + ";ui_show|build_bar|" + show_hud + ";ui_show|status|" + show_hud
+    let e = ";ui_show|mm_overlay|" + show_mm + ";set_minimap|" + show_mm + ";ui_show|victory_bar|" + show_vic
+    let f = ";kv_set|gameState|" + state_label(gs) + ";kv_set|paused|" + pflag + ";kv_set|modal|" + modal_label(m)
+    return a + b + c + d + e + f
+}
+
+fn set_gs_modal(me int, gs int, m int) Str {
+    let _g = state.set_i32(me, "gameState", gs)
+    let _m = state.set_i32(me, "modal", m)
+    return append_cmd("play_sfx|sfx_ui", sync_game_state_ui(me))
+}
+
+fn vol_float_str(v int) str {
+    if v <= 0 { return "0.00" }
+    if v <= 25 { return "0.25" }
+    if v <= 50 { return "0.50" }
+    if v <= 75 { return "0.75" }
+    return "1.00"
+}
+
+fn adjust_vol(me int, key str, bus str, delta int) Str {
+    var nv = state.get_i32(me, key, 100) + delta
+    if nv < 0 { nv = 0 }
+    if nv > 100 { nv = 100 }
+    let _s = state.set_i32(me, key, nv)
+    return "audio_bus_vol|" + bus + "|" + vol_float_str(nv) + ";kv_set|" + key + "|" + fmt_tile(nv) + ";play_sfx|sfx_ui"
+}
+
+fn slot_key(slot int) str {
+    if slot == 2 { return "onset_s2" }
+    if slot == 3 { return "onset_s3" }
+    return "onset_s1"
+}
+
+fn do_save_slot(me int, slot int) Str {
+    let _as = state.set_i32(me, "activeSlot", slot)
+    let _sv = state.set_i32(me, "saved_valid", 1)
+    let ns = state.get_i32(me, "saves", 0) + 1
+    let _ns = state.set_i32(me, "saves", ns)
+    let sk = slot_key(slot)
+    return "kv_set|activeSlot|" + fmt_tile(slot) + ";kv_set|saves|" + fmt_tile(ns) + ";kv_set|buildMsg|Saved Slot " + fmt_tile(slot) + ";play_sfx|sfx_ui;kv_save|" + sk
+}
+
+fn do_load_slot(me int, slot int) Str {
+    let _as = state.set_i32(me, "pending_load_slot", slot)
+    return "kv_load|" + slot_key(slot) + ";emit_signal|OnsetPlayCtrl|post_load"
+}
+
+fn reset_pool_1x1(base int, cap int, key str) int {
+    var i = 0
+    while i < cap {
+        let id = base + i
+        if state.get_i32(id, "a", 0) == 1 {
+            let tx = state.get_i32(id, "x", 0)
+            let ty = state.get_i32(id, "y", 0)
+            let _o = set_tile_occ(tx, ty, 0)
+            if key != "" { let _k = state.set_i32(tile_id(tx, ty), key, -1) }
+            let _p = set_tile_pwr(tx, ty, 0, -1)
+        }
+        let _a = state.set_i32(id, "a", 0)
+        let _g = state.set_i32(id, "g", 0)
+        let _t = state.set_i32(id, "tk", 0)
+        i = i + 1
+    }
+    return 0
+}
+
+fn reset_pool_2x2(base int, cap int) int {
+    var i = 0
+    while i < cap {
+        let id = base + i
+        if state.get_i32(id, "a", 0) == 1 {
+            let _m = mark_2x2(state.get_i32(id, "x", 0), state.get_i32(id, "y", 0), 0, 0, -1)
+        }
+        let _a = state.set_i32(id, "a", 0)
+        let _g = state.set_i32(id, "g", 0)
+        let _t = state.set_i32(id, "tk", 0)
+        i = i + 1
+    }
+    return 0
+}
+
+fn reset_pool_3x3(base int, cap int, key str) int {
+    var i = 0
+    while i < cap {
+        let id = base + i
+        if state.get_i32(id, "a", 0) == 1 {
+            let _m = mark_3x3(state.get_i32(id, "x", 0), state.get_i32(id, "y", 0), 0, key, -1, 0, -1)
+        }
+        let _a = state.set_i32(id, "a", 0)
+        let _g = state.set_i32(id, "g", 0)
+        let _t = state.set_i32(id, "tk", 0)
+        i = i + 1
+    }
+    return 0
+}
+
+fn restart_sector(me int, pack str) Str {
+    let _r0 = reset_pool_1x1(920000, 14, "ds")
+    let _r1 = reset_pool_2x2(900000, 2)
+    let _r2 = reset_pool_3x3(910000, 2, "")
+    let _r3 = reset_pool_1x1(940000, 6, "")
+    let _r4 = reset_pool_1x1(960000, 4, "rs")
+    let _r5 = reset_pool_1x1(965000, 4, "bs")
+    let _r6 = reset_pool_1x1(970000, 4, "")
+    let _r7 = reset_pool_2x2(975000, 2)
+    let _r8 = reset_pool_3x3(980000, 2, "fs")
+    let _r9 = reset_pool_3x3(990000, 2, "tbs")
+    let _r10 = reset_pool_3x3(994000, 2, "brs")
+    var i = 0
+    while i < 12 {
+        let _a = state.set_i32(985000 + i, "a", 0)
+        let _g = state.set_i32(985000 + i, "g", 0)
+        let _pa = state.set_i32(996000 + i, "a", 0)
+        i = i + 1
+    }
+    i = 0
+    while i < 4 {
+        let _a = state.set_i32(992000 + i, "a", 0)
+        let _g = state.set_i32(992000 + i, "g", 0)
+        let _t = state.set_i32(992000 + i, "tk", 0)
+        i = i + 1
+    }
+    i = 0
+    while i < 128 {
+        let _tk = state.set_i32(1800000 + i, "tk", 0)
+        let _ev = state.set_i32(1800000 + i, "ever", 0)
+        i = i + 1
+    }
+    var fc = state.get_i32(me, "fogRevealed", 0)
+    if fc > 1024 { fc = 1024 }
+    i = 0
+    while i < fc {
+        let rx = state.get_i32(1600000 + i, "x", 0) / 4
+        let ry = state.get_i32(1600000 + i, "y", 0) / 4
+        let _fr = state.set_i32(1500000 + rx * 128 + ry, "r", 0)
+        i = i + 1
+    }
+    // Clear item pool & reset counters (preserve activeSlot, saves, loads, volume settings & pack).
+    i = 0
+    while i < 24 {
+        let _ia = state.set_i32(930000 + i, "a", 0)
+        let _ig = state.set_i32(930000 + i, "g", 0)
+        i = i + 1
+    }
+    let _c0 = state.set_i32(me, "beryllium", 150)
+    let _c1 = state.set_i32(me, "graphite", 50)
+    let _c2 = state.set_i32(me, "silicon", 30)
+    let _c3 = state.set_i32(me, "power", 0)
+    let _c4 = state.set_i32(me, "powerLinks", 0)
+    let _c5 = state.set_i32(me, "mined", 0)
+    let _c6 = state.set_i32(me, "smelted", 0)
+    let _c7 = state.set_i32(me, "routed", 0)
+    let _c8 = state.set_i32(me, "bridged", 0)
+    let _c9 = state.set_i32(me, "ducts", 0)
+    let _c10 = state.set_i32(me, "bores", 0)
+    let _c11 = state.set_i32(me, "turbines", 0)
+    let _c12 = state.set_i32(me, "walls", 0)
+    let _c13 = state.set_i32(me, "routers", 0)
+    let _c14 = state.set_i32(me, "bridges", 0)
+    let _c15 = state.set_i32(me, "nodes", 0)
+    let _c16 = state.set_i32(me, "crushers", 0)
+    let _c17 = state.set_i32(me, "furnaces", 0)
+    let _c18 = state.set_i32(me, "fabs", 0)
+    let _c19 = state.set_i32(me, "turrets", 0)
+    let _c20 = state.set_i32(me, "tanks", 0)
+    let _c21 = state.set_i32(me, "items", 0)
+    let _c22 = state.set_i32(me, "mining", 0)
+    let _c23 = state.set_i32(me, "combat_active", 0)
+    let _c24 = state.set_i32(me, "enemyCores", 2)
+    let _c25 = state.set_i32(me, "victory", 0)
+    let _c26 = state.set_i32(me, "bgm_state", 0)
+    let _c27 = state.set_i32(me, "fogRevealed", 0)
+    let _c28 = state.set_i32(me, "fog_ev_gx", -1)
+    let _c29 = state.set_i32(me, "fog_ev_gy", -1)
+    let _c30 = state.set_i32(me, "cteLive", 0)
+    let _c31 = state.set_i32(me, "cteSerial", 0)
+    let _c32 = state.set_i32(me, "cteReused", 0)
+    let _c33 = state.set_i32(me, "cteVisits", 0)
+    let _c34 = state.set_i32(me, "mlogStep", 1)
+    let _c35 = state.set_i32(me, "mlog_breachAmmo", 0)
+    let _c36 = state.set_i32(me, "mlog_defStart", 0)
+    let _c37 = state.set_i32(me, "mlog_defDone", 0)
+    let _c38 = state.set_i32(me, "mlog_openMap", 0)
+    let _c39 = state.set_i32(me, "mlog_vic_kv", 0)
+    let _c40 = state.set_i32(me, "mlogRaiders", 0)
+    let _c41 = state.set_i32(me, "tool", 0)
+    let _c42 = state.set_i32(me, "follow", 1)
+    let _c43 = state.set_i32(me, "gameState", 1)
+    let _c44 = state.set_i32(me, "modal", 0)
+    let _c45 = state.set_i32(me, "saved_valid", 0)
+    let _c46 = state.set_i32(me, "bb_timer", 0)
+    let _c47 = state.set_i32(me, "turretShots", 0)
+    let _c48 = state.set_i32(me, "turretNoAmmo", 0)
+    let _c49 = state.set_i32(me, "enemyTurretShots", 0)
+    let _c50 = state.set_i32(me, "enemyUnitsSpawned", 0)
+    let _c51 = state.set_i32(me, "malisBldgsDestroyed", 0)
+    let _c52 = state.set_i32(me, "chainDestroyed", 0)
+    let _c53 = state.set_i32(me, "repaired", 0)
+    let _c54 = state.set_i32(me, "tanksLost", 0)
+    let _c55 = state.set_i32(me, "buildBeams", 0)
+    let _c56 = state.set_i32(me, "pathDetours", 0)
+    let _c57 = state.set_i32(me, "pathWaypoints", 0)
+    let _c58 = state.set_i32(me, "pathBlocked", 0)
+    let _c59 = state.set_i32(me, "boxSelections", 0)
+    let _c60 = state.set_i32(me, "boxMovedCount", 0)
+    let _m0 = init_enemy(0, 288.0, 314.0, 287, 314, 100, 5, 2.5, 1, 1)
+    let _m1 = init_enemy(1, 294.0, 223.0, 293, 223, 100, 5, 2.5, 1, 2)
+    let _m2 = init_enemy(2, 291.5, 322.5, 0, 0, 50, 6, 1.5, 2, 1)
+    let _m3 = init_enemy(3, 294.5, 232.5, 0, 0, 50, 6, 1.5, 2, 2)
+    let _m4 = init_enemy(4, 303.5, 342.5, 303, 342, 140, 4, 1.8, 3, 1)
+    let _m5 = init_enemy(5, 288.5, 246.5, 288, 246, 140, 4, 1.8, 3, 2)
+    let _m6 = init_enemy(6, 310.5, 244.5, 310, 244, 140, 4, 1.8, 3, 2)
+    let _m7 = init_enemy(7, 271.5, 234.5, 271, 234, 140, 4, 1.8, 3, 2)
+    let _m8 = init_enemy(8, 303.5, 211.5, 303, 211, 140, 2, 1.8, 4, 2)
+    let _m9 = init_enemy(9, 307.5, 211.5, 307, 211, 140, 2, 1.8, 4, 2)
+    let _m10 = init_enemy(10, 296.5, 347.5, 296, 347, 80, 2, 1.3, 5, 1)
+    let _m11 = init_enemy(11, 298.5, 347.5, 298, 347, 80, 2, 1.3, 5, 1)
+    let _m12 = init_enemy(12, 300.5, 347.5, 300, 347, 80, 2, 1.3, 5, 1)
+    let _m13 = init_enemy(13, 302.5, 347.5, 302, 347, 80, 2, 1.3, 5, 1)
+    let _m14 = init_enemy(14, 304.5, 347.5, 304, 347, 80, 2, 1.3, 5, 1)
+    let _m15 = init_enemy(15, 306.5, 347.5, 306, 347, 80, 2, 1.3, 5, 1)
+    i = 16
+    while i < 20 {
+        let _ea = state.set_i32(998000 + i, "a", 0)
+        let _eg = state.set_i32(998000 + i, "g", 0)
+        i = i + 1
+    }
+    var zname = "onset_4096"
+    if pack == "fallback" { zname = "onset_2048" }
+    let r1 = "kv_set|beryllium|150;kv_set|graphite|50;kv_set|silicon|30;kv_set|power|0;kv_set|powerLinks|0;kv_set|mined|0;kv_set|smelted|0;kv_set|bores|0;kv_set|ducts|0;kv_set|walls|0;kv_set|routers|0;kv_set|bridges|0;kv_set|nodes|0;kv_set|crushers|0;kv_set|furnaces|0"
+    let r2 = ";kv_set|fabs|0;kv_set|turrets|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|enemyCores|2;kv_set|victory|false;ui_show|victory_bar|false;kv_set|fogRevealed|0;kv_set|cteLive|0;kv_set|cteSerial|0;kv_set|cteReused|0;kv_set|cteVisits|0;kv_set|mlogStep|1;kv_set|mlogObj|Build Turbine (+60 Pwr);kv_set|mlogFlags|none;kv_set|mlogRaiders|0;kv_set|buildBeams|0;kv_set|buildMsg|Sector Restarted"
+    let r3 = ";kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true;" + sync_game_state_ui(me) + ";try_warp_zone|" + zname
+    return append_cmd(select_tool(me, 0, pack), r1 + r2 + r3)
+}
+
 fn navigate(ctx str) Str {
     let me = node2d.self_id()
     let pack = state.get_str(me, "pack", "main")
     var wl = read_flag(ctx, "l_walls")
     var dk = read_flag(ctx, "l_dark")
     var bl = read_flag(ctx, "l_buildings")
+
+    // Stage J: System menus, pause, settings volume, multi-slot save/load & restart.
+    if ctx.contains("event=ui_action:key_esc;") {
+        let m = state.get_i32(me, "modal", 0)
+        if m == 2 || m == 3 {
+            let ret = state.get_i32(me, "ret_modal", 1)
+            if ret == 4 { return set_gs_modal(me, 0, 4) }
+            if ret == 0 { return set_gs_modal(me, 1, 0) }
+            return set_gs_modal(me, 2, 1)
+        }
+        if m == 1 || m == 4 { return set_gs_modal(me, 1, 0) }
+        return set_gs_modal(me, 2, 1)
+    }
+    if ctx.contains("event=ui_action:tog_pause;") || ctx.contains("event=ui_action:key_shop;") {
+        if state.get_i32(me, "gameState", 1) == 1 { return set_gs_modal(me, 2, 0) }
+        return set_gs_modal(me, 1, 0)
+    }
+    if ctx.contains("event=ui_action:open_pause_menu;") { return set_gs_modal(me, 2, 1) }
+    if ctx.contains("event=ui_action:resume_game;") || ctx.contains("event=ui_action:menu_play;") { return set_gs_modal(me, 1, 0) }
+    if ctx.contains("event=ui_action:quit_to_menu;") { return set_gs_modal(me, 0, 4) }
+    if ctx.contains("event=ui_action:open_settings;") || ctx.contains("event=ui_action:key_settings;") {
+        let _rt = state.set_i32(me, "ret_modal", 1)
+        return set_gs_modal(me, 2, 2)
+    }
+    if ctx.contains("event=ui_action:open_settings_from_menu;") {
+        let _rt = state.set_i32(me, "ret_modal", 4)
+        return set_gs_modal(me, 0, 2)
+    }
+    if ctx.contains("event=ui_action:open_objective;") || ctx.contains("event=ui_action:key_j;") {
+        let cur_m = state.get_i32(me, "modal", 0)
+        if cur_m == 3 {
+            let ret = state.get_i32(me, "ret_modal", 0)
+            if ret == 1 { return set_gs_modal(me, 2, 1) }
+            return set_gs_modal(me, 1, 0)
+        }
+        let _rt = state.set_i32(me, "ret_modal", cur_m)
+        return set_gs_modal(me, 2, 3)
+    }
+    if ctx.contains("event=ui_action:close_submodal;") {
+        let ret = state.get_i32(me, "ret_modal", 1)
+        if ret == 4 { return set_gs_modal(me, 0, 4) }
+        if ret == 0 { return set_gs_modal(me, 1, 0) }
+        return set_gs_modal(me, 2, 1)
+    }
+    if ctx.contains("event=ui_action:restart_sector;") { return restart_sector(me, pack) }
+    if ctx.contains("event=ui_action:vol_master_dn;") { return adjust_vol(me, "volMaster", "master", -25) }
+    if ctx.contains("event=ui_action:vol_master_up;") { return adjust_vol(me, "volMaster", "master", 25) }
+    if ctx.contains("event=ui_action:vol_music_dn;") { return adjust_vol(me, "volMusic", "bgm", -25) }
+    if ctx.contains("event=ui_action:vol_music_up;") { return adjust_vol(me, "volMusic", "bgm", 25) }
+    if ctx.contains("event=ui_action:vol_sfx_dn;") { return adjust_vol(me, "volSfx", "sfx", -25) }
+    if ctx.contains("event=ui_action:vol_sfx_up;") { return adjust_vol(me, "volSfx", "sfx", 25) }
+    if ctx.contains("event=ui_action:save_slot_1;") { return do_save_slot(me, 1) }
+    if ctx.contains("event=ui_action:save_slot_2;") { return do_save_slot(me, 2) }
+    if ctx.contains("event=ui_action:save_slot_3;") { return do_save_slot(me, 3) }
+    if ctx.contains("event=ui_action:load_slot_1;") { return do_load_slot(me, 1) }
+    if ctx.contains("event=ui_action:load_slot_2;") { return do_load_slot(me, 2) }
+    if ctx.contains("event=ui_action:load_slot_3;") { return do_load_slot(me, 3) }
 
     if ctx.contains("event=ui_action:tool_fire;") || ctx.contains("event=ui_action:key_1;") || ctx.contains("event=ui_action:key_c;") { return select_tool(me, 0, pack) }
     if ctx.contains("event=ui_action:tool_duct;") || ctx.contains("event=ui_action:key_2;") { return select_tool(me, 1, pack) }
@@ -4306,15 +4644,15 @@ fn navigate(ctx str) Str {
     if ctx.contains("event=ui_action:tool_crusher;") { return select_tool(me, 9, pack) }
     if ctx.contains("event=ui_action:tool_furnace;") { return select_tool(me, 10, pack) }
     if ctx.contains("event=ui_action:tool_mine;") || ctx.contains("event=ui_action:key_m;") { return select_tool(me, 11, pack) }
-    if ctx.contains("event=ui_action:tool_fab;") { return select_tool(me, 12, pack) }
-    if ctx.contains("event=ui_action:tool_breach;") { return select_tool(me, 13, pack) }
+    if ctx.contains("event=ui_action:tool_fab;") || ctx.contains("event=ui_action:key_h;") { return select_tool(me, 12, pack) }
+    if ctx.contains("event=ui_action:tool_breach;") || ctx.contains("event=ui_action:key_t;") { return select_tool(me, 13, pack) }
     if ctx.contains("event=ui_action:cmd_select;") || ctx.contains("event=ui_action:key_fish;") { return cmd_select_all(me, pack) }
-    if ctx.contains("event=ui_action:cmd_box;") || ctx.contains("event=ui_action:key_b;") {
+    if ctx.contains("event=ui_action:cmd_box;") || ctx.contains("event=ui_action:key_b;") || ctx.contains("event=ui_action:key_bag;") {
         let _bs = state.set_i32(me, "box_stage", 0)
         let _hb = hide_box_frame()
         return append_cmd(select_tool(me, 15, pack), "kv_set|buildMsg|Click box corner 1")
     }
-    if ctx.contains("event=ui_action:tog_minimap;") {
+    if ctx.contains("event=ui_action:tog_minimap;") || ctx.contains("event=ui_action:key_n;") {
         var nm = 1
         if state.get_i32(me, "minimap", 1) == 1 { nm = 0 }
         let _m = state.set_i32(me, "minimap", nm)
@@ -4325,13 +4663,10 @@ fn navigate(ctx str) Str {
         return append_cmd("play_sfx|sfx_ui", sync_fog(fg))
     }
     if ctx.contains("event=ui_action:save_game;") {
-        let _sv = state.set_i32(me, "saved_valid", 1)
-        let ns = state.get_i32(me, "saves", 0) + 1
-        let _ns = state.set_i32(me, "saves", ns)
-        return "kv_set|saves|" + fmt_tile(ns) + ";kv_set|buildMsg|Session Saved;play_sfx|sfx_ui;kv_save|onset_s1"
+        return do_save_slot(me, state.get_i32(me, "activeSlot", 1))
     }
     if ctx.contains("event=ui_action:load_game;") {
-        return "kv_load|onset_s1;emit_signal|OnsetPlayCtrl|post_load"
+        return do_load_slot(me, state.get_i32(me, "activeSlot", 1))
     }
     if ctx.contains("event=ui_action:cmd_assault;") { return cmd_assault_malis(me, pack) }
     if ctx.contains("event=ui_action:tool_rot;") || ctx.contains("event=ui_action:key_r;") { return rotate_dir(me, 1) }
@@ -4356,7 +4691,7 @@ fn navigate(ctx str) Str {
         let _ = state.set_i32(me, "follow", 1)
         return "kv_set|follow|true;kv_set|camMode|Follow Ship;ui_show|dot_follow|true;camera_focus|player"
     }
-    if ctx.contains("event=ui_action:go_core;") || ctx.contains("event=ui_action:key_esc;") {
+    if ctx.contains("event=ui_action:go_core;") || ctx.contains("event=ui_action:key_v;") {
         let _1 = state.set_i32(me, "follow", 1)
         let _2 = state.set_i32(me, "mining", 0)
         let _h = hide_node("ship_mine_laser")
@@ -4398,10 +4733,12 @@ fn on_sig(ctx str) Str {
         }
         let nl = state.get_i32(me, "loads", 0) + 1
         let _nl = state.set_i32(me, "loads", nl)
+        let _gs = state.set_i32(me, "gameState", 1)
+        let _md = state.set_i32(me, "modal", 0)
         let pack = state.get_str(me, "pack", "main")
         var zname = "onset_4096"
         if pack == "fallback" { zname = "onset_2048" }
-        return "kv_set|loads|" + fmt_tile(nl) + ";kv_set|buildMsg|Session Loaded;play_sfx|sfx_ui;try_warp_zone|" + zname
+        return append_cmd(sync_game_state_ui(me), "kv_set|loads|" + fmt_tile(nl) + ";kv_set|buildMsg|Session Loaded;play_sfx|sfx_ui;try_warp_zone|" + zname)
     }
     if ctx.contains("event=signal:zone_entered;") {
         let me = node2d.self_id()
