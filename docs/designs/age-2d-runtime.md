@@ -135,7 +135,7 @@ PLAN-010 把[源端资源调查](../reports/java-sprite-binding.md)与 AGE 自�
 - **音频与分层 BGM**：内置 `kira 0.9` OGG Vorbis 解码；`project.json` 支持 `sound_assets`（`key -> relative .ogg`）、`layered_bgm`（`[{ name, sound_key, initial_weight }]`）与 `sfx_pools`（无窗模式下使用确定性 mock 音频后端，实窗模式输出真实音频设备）。
 - **粒子与动态光**：`project.json` 的 `particles`（`ParticleDoc`）加载 `ParticleEmitter2d`；支持 `light_spawn` / `light_move` / `light_remove` 动态点光（注：`light_spawn` 会置位 `lighting_enabled = true`，日间地图须注意环境光）。
 - **宿主命令与导航**：`play_sfx|<id>`（真实播放并写入 `node_script_sfx_played`）、`play_sfx_at|<id>|<x>|<y>`（带 `max_distance = 14.0` 空间 2D 衰减并递增 `spatial_sfx_played`）、`set_bgm|<layer>|<fade_sec>`（更新 `bgm_layer_weights`）、`set_minimap|<bool>` 与 `nav_find_path|<sx>|<sy>|<gx>|<gy>`。
-- **`Script3` `fx2d` FFI**：`fx2d.spawn_burst(x, y, preset, count)` 直接驱动 `ParticleEmitter2d` 与 `active_particles`；`fx2d.camera_shake(amp, sec)` 与 `fx2d.flash_tint(id, hex_rgb, sec)` 可直接调用（注：`fx2d.play_sfx` 仅向 `node_script_sfx_played` 追加日志，不调用 `audio_engine.play_sfx`，真实发声应统一通过 `play_sfx` / `play_sfx_at` 命令触发）。
+- **`Script3` `fx2d` FFI**：`fx2d.spawn_burst(x, y, preset, count)` 直接驱动 `ParticleEmitter2d` 与 `active_particles`；`fx2d.camera_shake(amp, sec)` 与 `fx2d.flash_tint(id, hex_rgb, sec)` 可直接调用（注：`fx2d.play_sfx` 仅向 `node_script_sfx_played` 追加日志，不调用 `audio_engine.play_sfx`，真实发声应统一通过 `play_sfx` / `play_sfx_at` 命令触发；另 `fx2d.camera_shake` / `cam_shake` 会置位 `camera_fx_enabled = true`，导致后续 `script.rs` 强制执行 `camera2d.follow(ppos)` 覆写 `browse_camera` / `Siege Cam`，因此与自由镜头/书签跳转共存时须避免调用或待后续引擎解耦）。
 
 ## 时间、脚本和表现
 

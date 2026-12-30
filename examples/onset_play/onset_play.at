@@ -201,6 +201,104 @@ fn br_ba_name(s int) str { if s == 0 { return "br_ba_0" }; return "br_ba_1" }
 fn br_tu_name(s int) str { if s == 0 { return "br_tu_0" }; return "br_tu_1" }
 fn br_ht_name(s int) str { if s == 0 { return "br_ht_0" }; return "br_ht_1" }
 fn proj_name(p int) str { if p == 0 { return "pr_0" }; if p == 1 { return "pr_1" }; if p == 2 { return "pr_2" }; return "pr_3" }
+fn fx_ring_name(i int) str { if i == 0 { return "fx_ring_0" }; if i == 1 { return "fx_ring_1" }; if i == 2 { return "fx_ring_2" }; return "fx_ring_3" }
+
+fn dig1(d int) str {
+    if d == 0 { return "0" }
+    if d == 1 { return "1" }
+    if d == 2 { return "2" }
+    if d == 3 { return "3" }
+    if d == 4 { return "4" }
+    if d == 5 { return "5" }
+    if d == 6 { return "6" }
+    if d == 7 { return "7" }
+    if d == 8 { return "8" }
+    return "9"
+}
+
+fn fmt_tile(v int) Str {
+    var n = v
+    if n < 0 { n = 0 }
+    if n > 999 { n = 999 }
+    let h = n / 100
+    let t = (n / 10) % 10
+    let o = n % 10
+    if h > 0 { return dig1(h) + dig1(t) + dig1(o) }
+    if t > 0 { return dig1(t) + dig1(o) }
+    return dig1(o)
+}
+
+fn fx_ring_cmd(i int, pack str, x Str, y Str, sz str, mod_hex str) Str {
+    let n = fx_ring_name(i)
+    let a = "node_spawn|" + n + "|" + reg_select(pack) + "|" + x + "|" + y + "|" + sz + "|" + sz + "|14"
+    return a + ";node_set_modulate|" + n + "|" + mod_hex + ";set_visible|" + n + "|true"
+}
+
+fn spawn_fx_ring(me int, wx f32, wy f32, kind int, pack str) Str {
+    let slot = state.get_i32(me, "fx_idx", 0)
+    let _ni = state.set_i32(me, "fx_idx", (slot + 1) % 4)
+    let id = 999000 + slot
+    let tx = f32_to_i32(me, wx)
+    let ty = f32_to_i32(me, wy)
+    let _1 = state.set_i32(id, "a", 1)
+    let _2 = state.set_i32(id, "x", tx)
+    let _3 = state.set_i32(id, "y", ty)
+    let _4 = state.set_i32(id, "age", 0)
+    let _5 = state.set_i32(id, "kind", kind)
+    let _6 = state.set_i32(id, "g", state.get_i32(me, "zone_gen", 1))
+    let _fa = state.set_i32(me, "fx_active", 1)
+    var s0 = "0.9"
+    if kind == 2 { s0 = "1.4" }
+    if kind == 3 { s0 = "2.2" }
+    return fx_ring_cmd(slot, pack, fmt_tile(tx), fmt_tile(ty), s0, "#FFF6CCEE")
+}
+
+fn step_fx_rings(me int) Str {
+    var out = ""
+    var alive = 0
+    let pack = state.get_str(me, "pack", "main")
+    var i = 0
+    while i < 4 {
+        let id = 999000 + i
+        if state.get_i32(id, "a", 0) == 1 {
+            let age = state.get_i32(id, "age", 0) + 1
+            let kind = state.get_i32(id, "kind", 1)
+            let tx = state.get_i32(id, "x", 0)
+            let ty = state.get_i32(id, "y", 0)
+            var max_age = 3
+            if kind == 2 { max_age = 4 }
+            if kind == 3 { max_age = 6 }
+            if age >= max_age {
+                let _a = state.set_i32(id, "a", 0)
+                let _h = hide_node(fx_ring_name(i))
+            } else {
+                alive = alive + 1
+                let _ag = state.set_i32(id, "age", age)
+                if age == 1 {
+                    var sz1 = "1.6"
+                    if kind == 2 { sz1 = "2.8" }
+                    if kind == 3 { sz1 = "4.4" }
+                    out = append_cmd(out, fx_ring_cmd(i, pack, fmt_tile(tx), fmt_tile(ty), sz1, "#FF9933CC"))
+                } else if age == 2 && kind >= 2 {
+                    var sz2 = "3.6"
+                    if kind == 3 { sz2 = "6.2" }
+                    out = append_cmd(out, fx_ring_cmd(i, pack, fmt_tile(tx), fmt_tile(ty), sz2, "#FF551177"))
+                } else if age == 4 && kind == 3 {
+                    out = append_cmd(out, fx_ring_cmd(i, pack, fmt_tile(tx), fmt_tile(ty), "7.4", "#FF330044"))
+                }
+            }
+        }
+        i = i + 1
+    }
+    if alive == 0 { let _fa = state.set_i32(me, "fx_active", 0) }
+    return out
+}
+
+fn ensure_combat_bgm(me int) Str {
+    if state.get_i32(me, "bgm_state", 0) == 1 || state.get_i32(me, "victory", 0) == 1 { return "" }
+    let _b = state.set_i32(me, "bgm_state", 1)
+    return "set_bgm|combat|0.0;kv_set|bgm|combat"
+}
 
 fn def_hu_name(e int) str {
     if e == 2 { return "md_hu_2" }
@@ -2549,7 +2647,8 @@ fn do_fire(me int, use_cursor bool) Str {
     cull_bolt(bolt_name_b(slot), px, py)
     launch_bolt(bolt_name_a(slot), px - rx * 0.48 + fx * 0.58, py - ry * 0.48 + fy * 0.58, ang, vx, vy)
     launch_bolt(bolt_name_b(slot), px + rx * 0.48 + fx * 0.58, py + ry * 0.48 + fy * 0.58, ang, vx, vy)
-    var out = "cam_shake|0.05;kv_add|shots|1;kv_set|status|Firing"
+    let _fb = fx2d.spawn_burst(px + fx * 0.6, py + fy * 0.6, "fx_spark", 6)
+    var out = "play_sfx|sfx_shoot_evoke;kv_add|shots|1;kv_set|status|Firing"
     // Evoke plasma salvo damages nearest alive Malis target within range 14.0.
     let ehit = find_nearest_enemy(px, py, 14.0)
     if ehit >= 0 { out = append_cmd(out, damage_enemy(me, ehit, 20, state.get_str(me, "pack", "main"), state.get_i32(me, "zone_gen", 1))) }
@@ -2597,30 +2696,43 @@ fn damage_enemy(me int, e int, dmg int, pack str, gen int) Str {
     if nhp < 0 { nhp = 0 }
     let delta = nhp - old_hp
     let _hp = state.set_i32(eid, "hp", nhp)
-    var out = ""
+    let ex = state.get_f32(eid, "x", 0.0)
+    let ey = state.get_f32(eid, "y", 0.0)
+    let _hs = fx2d.spawn_burst(ex, ey, "fx_spark", 10)
+    var out = append_cmd("play_sfx|sfx_hit_plasma", spawn_fx_ring(me, ex, ey, 1, pack))
+    out = append_cmd(out, ensure_combat_bgm(me))
     if e == 0 {
-        if nhp == 0 { out = "kv_set|malis1Hp|0" } else { out = kv_sub("malis1Hp", delta) }
+        if nhp == 0 { out = append_cmd(out, "kv_set|malis1Hp|0") } else { out = append_cmd(out, kv_sub("malis1Hp", delta)) }
     } else if e == 1 {
-        if nhp == 0 { out = "kv_set|malis2Hp|0" } else { out = kv_sub("malis2Hp", delta) }
+        if nhp == 0 { out = append_cmd(out, "kv_set|malis2Hp|0") } else { out = append_cmd(out, kv_sub("malis2Hp", delta)) }
     } else if e == 2 {
-        if nhp == 0 { out = "kv_set|enemyDef1Hp|0" } else { out = "kv_set|enemyDef1Hp|alive" }
+        if nhp == 0 { out = append_cmd(out, "kv_set|enemyDef1Hp|0") } else { out = append_cmd(out, "kv_set|enemyDef1Hp|alive") }
     } else {
-        if nhp == 0 { out = "kv_set|enemyDef2Hp|0" } else { out = "kv_set|enemyDef2Hp|alive" }
+        if nhp == 0 { out = append_cmd(out, "kv_set|enemyDef2Hp|0") } else { out = append_cmd(out, "kv_set|enemyDef2Hp|alive") }
     }
     if nhp <= 0 {
         let _a = state.set_i32(eid, "a", 0)
         if e >= 2 {
             let _h1 = hide_node(def_hu_name(e))
             let _h2 = hide_node(def_wp_name(e))
+            let _b1 = fx2d.spawn_burst(ex, ey, "fx_explode", 20)
+            let _b2 = fx2d.spawn_burst(ex, ey, "fx_dust", 14)
+            out = append_cmd(out, "play_sfx|sfx_unit_explode")
+            out = append_cmd(out, spawn_fx_ring(me, ex, ey, 2, pack))
         } else {
             let rem = state.get_i32(me, "enemyCores", 2) - 1
             let _ec = state.set_i32(me, "enemyCores", rem)
             let _g = state.set_i32(eid, "g", gen)
             let _nr = state.set_i32(me, "need_restore", 1)
+            let _b1 = fx2d.spawn_burst(ex, ey, "fx_explode", 36)
+            let _b2 = fx2d.spawn_burst(ex, ey, "fx_dust", 24)
+            out = append_cmd(out, "play_sfx|sfx_core_explode;play_sfx|sfx_block_explode")
+            out = append_cmd(out, spawn_fx_ring(me, ex, ey, 3, pack))
             out = append_cmd(out, spawn_one_crater(e, pack))
             if rem <= 0 {
                 let _v = state.set_i32(me, "victory", 1)
-                out = append_cmd(out, "kv_set|enemyCores|0;kv_set|victory|true;kv_set|status|VICTORY;kv_set|buildMsg|The Onset Captured!;ui_show|victory_bar|true")
+                let _bs = state.set_i32(me, "bgm_state", 2)
+                out = append_cmd(out, "play_sfx|sfx_victory;set_bgm|ambient|0.0;kv_set|bgm|victory;kv_set|enemyCores|0;kv_set|victory|true;kv_set|status|VICTORY;kv_set|buildMsg|The Onset Captured!;ui_show|victory_bar|true")
             } else {
                 out = append_cmd(out, "kv_set|enemyCores|1;kv_set|buildMsg|Malis Core Destroyed!")
             }
@@ -2718,7 +2830,10 @@ fn step_combat(me int) Str {
                             let _8 = state.set_i32(uid, "ord", 0)
                             let _9 = state.set_i32(uid, "cd", 0)
                             let _n = state.set_i32(me, "tanks", n + 1)
-                            out = append_cmd(out, "kv_add|beryllium|-10;kv_add|silicon|-10;kv_add|tanks|1;kv_set|buildMsg|Stell Built!")
+                            let _fb = fx2d.spawn_burst(sx, sy, "fx_explode", 10)
+                            let ftx = state.get_i32(fid, "x", 277)
+                            let fty = state.get_i32(fid, "y", 404)
+                            out = append_cmd(out, "play_sfx_at|sfx_unit_create|" + fmt_tile(ftx) + "|" + fmt_tile(fty) + ";kv_add|beryllium|-10;kv_add|silicon|-10;kv_add|tanks|1;kv_set|buildMsg|Stell Built!")
                             if state.get_i32(uid, "g", 0) != gen {
                                 let _g = state.set_i32(uid, "g", gen)
                                 let _nr = state.set_i32(me, "need_restore", 1)
@@ -2776,6 +2891,8 @@ fn step_combat(me int) Str {
                 let cd = state.get_i32(uid, "cd", 0)
                 if cd <= 0 {
                     let _c = state.set_i32(uid, "cd", 1)
+                    let _fb = fx2d.spawn_burst(tx, ty, "fx_spark", 6)
+                    out = append_cmd(out, "play_sfx|sfx_shoot_stell")
                     out = append_cmd(out, fire_proj(me, tx, ty, ex, ey, 0, pack, gen))
                     out = append_cmd(out, damage_enemy(me, ehit, 25, pack, gen))
                 } else {
@@ -2804,7 +2921,8 @@ fn step_combat(me int) Str {
                 let _a = state.set_f32(bid, "ang", vec2.angle(ex - bx, ey - by) + 1.5707963)
                 let _h = state.set_i32(bid, "ht", 1)
                 let _be = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 1) - 1)
-                out = append_cmd(out, "kv_add|beryllium|-1;kv_add|turretShots|1")
+                let _fb = fx2d.spawn_burst(bx, by, "fx_spark", 10)
+                out = append_cmd(out, "play_sfx|sfx_shoot_breach;kv_add|beryllium|-1;kv_add|turretShots|1")
                 out = append_cmd(out, fire_proj(me, bx, by, ex, ey, 0, pack, gen))
                 out = append_cmd(out, damage_enemy(me, ehit, 35, pack, gen))
             }
@@ -2941,8 +3059,9 @@ fn cmd_assault_malis(me int, pack str) Str {
     let _co = state.set_i32(me, "cmdOrders", state.get_i32(me, "cmdOrders", 0) + 1)
     let _fl = state.set_i32(me, "follow", 0)
     let cam = "kv_set|follow|false;kv_set|camMode|Siege Cam;ui_show|dot_follow|false;kv_add|cmdOrders|1;kv_set|status|Assaulting"
-    if def_idx == 2 { return append_cmd(out, cam + ";camera_focus|288|319") }
-    return append_cmd(out, cam + ";camera_focus|294|229")
+    let bfx = ensure_combat_bgm(me)
+    if def_idx == 2 { return append_cmd(out, append_cmd(bfx, cam + ";camera_focus|288|319")) }
+    return append_cmd(out, append_cmd(bfx, cam + ";camera_focus|294|229"))
 }
 
 // --- Entrypoints (single pub fn dispatch) ---
@@ -2974,6 +3093,9 @@ fn ready(ctx str) Str {
     let _e11 = state.set_i32(me, "furnaceBlocked", 0)
     let _e12 = state.set_i32(me, "enemyCores", 2)
     let _e13 = state.set_i32(me, "victory", 0)
+    let _e14 = state.set_i32(me, "bgm_state", 0)
+    let _e15 = state.set_i32(me, "fx_active", 0)
+    let _e16 = state.set_i32(me, "fx_idx", 0)
     // Initialize Malis Base 1/2 cores & defenders (real onset.msav coordinates).
     let _m0 = init_enemy(0, 288.0, 314.0, 100)
     let _m1 = init_enemy(1, 294.0, 223.0, 100)
@@ -2987,7 +3109,7 @@ fn ready(ctx str) Str {
     let k3 = ";kv_set|beryllium|150;kv_set|graphite|50;kv_set|silicon|30;kv_set|power|0;kv_set|powerLinks|0;kv_set|mined|0;kv_set|smelted|0"
     let k4 = ";kv_set|bores|0;kv_set|ducts|0;kv_set|walls|0;kv_set|routers|0;kv_set|bridges|0;kv_set|nodes|0;kv_set|crushers|0;kv_set|furnaces|0"
     let k5 = ";kv_set|routed|0;kv_set|bridged|0;kv_set|borePowered|0;kv_set|furnacePowered|0;kv_set|furnaceBlocked|0;kv_set|toolName|Fly / Fire;kv_set|dirName|East;kv_set|buildMsg|Ready"
-    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false"
+    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;set_bgm|ambient|0.0;play_sfx|sfx_land"
     let sl = ship + ";" + lay
     let kk1 = k1 + k2
     let kk2 = k3 + k4
@@ -3084,7 +3206,26 @@ fn update(ctx str) Str {
     if state.get_i32(me, "fabs", 0) > 0 || state.get_i32(me, "tanks", 0) > 0 || state.get_i32(me, "turrets", 0) > 0 || state.get_i32(me, "combat_active", 0) == 1 {
         out = append_cmd(out, step_combat(me))
     }
+    if state.get_i32(me, "fx_active", 0) == 1 {
+        out = append_cmd(out, step_fx_rings(me))
+    }
     return out
+}
+
+fn wrap_place_fx(me int, tx int, ty int, res Str) Str {
+    if res.contains("Placed") {
+        let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_dust", 10)
+        return append_cmd("play_sfx_at|sfx_place|" + fmt_tile(tx) + "|" + fmt_tile(ty), res)
+    }
+    if res.contains("Removed") {
+        let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_dust", 12)
+        return append_cmd("play_sfx_at|sfx_break|" + fmt_tile(tx) + "|" + fmt_tile(ty), res)
+    }
+    if res.contains("Mining") {
+        let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_spark", 8)
+        return append_cmd("play_sfx|sfx_mine", res)
+    }
+    return res
 }
 
 fn fire_at(ctx str) Str {
@@ -3097,19 +3238,19 @@ fn fire_at(ctx str) Str {
     let ty = f32_to_i32(me, node2d.get_y(cur))
     let d = state.get_i32(me, "dir", 0)
     let _ug = state.set_i32(me, "ug_t", -1)
-    if tool == 1 { return try_place_duct(me, tx, ty, d) }
-    if tool == 2 { return try_place_bore(me, tx, ty, d) }
-    if tool == 3 { return try_place_turb(me, tx, ty) }
-    if tool == 4 { return try_place_wall(me, tx, ty) }
-    if tool == 5 { return try_deconstruct(me, tx, ty) }
-    if tool == 6 { return try_place_router(me, tx, ty) }
-    if tool == 7 { return try_place_bridge(me, tx, ty, d) }
-    if tool == 8 { return try_place_node(me, tx, ty) }
-    if tool == 9 { return try_place_crusher(me, tx, ty, d) }
-    if tool == 10 { return try_place_furn(me, tx, ty) }
-    if tool == 11 { return try_lock_mine(me, tx, ty) }
-    if tool == 12 { return try_place_fab(me, tx, ty) }
-    if tool == 13 { return try_place_breach(me, tx, ty) }
+    if tool == 1 { return wrap_place_fx(me, tx, ty, try_place_duct(me, tx, ty, d)) }
+    if tool == 2 { return wrap_place_fx(me, tx, ty, try_place_bore(me, tx, ty, d)) }
+    if tool == 3 { return wrap_place_fx(me, tx, ty, try_place_turb(me, tx, ty)) }
+    if tool == 4 { return wrap_place_fx(me, tx, ty, try_place_wall(me, tx, ty)) }
+    if tool == 5 { return wrap_place_fx(me, tx, ty, try_deconstruct(me, tx, ty)) }
+    if tool == 6 { return wrap_place_fx(me, tx, ty, try_place_router(me, tx, ty)) }
+    if tool == 7 { return wrap_place_fx(me, tx, ty, try_place_bridge(me, tx, ty, d)) }
+    if tool == 8 { return wrap_place_fx(me, tx, ty, try_place_node(me, tx, ty)) }
+    if tool == 9 { return wrap_place_fx(me, tx, ty, try_place_crusher(me, tx, ty, d)) }
+    if tool == 10 { return wrap_place_fx(me, tx, ty, try_place_furn(me, tx, ty)) }
+    if tool == 11 { return wrap_place_fx(me, tx, ty, try_lock_mine(me, tx, ty)) }
+    if tool == 12 { return wrap_place_fx(me, tx, ty, try_place_fab(me, tx, ty)) }
+    if tool == 13 { return wrap_place_fx(me, tx, ty, try_place_breach(me, tx, ty)) }
     return cmd_move_selected(me, node2d.get_x(cur), node2d.get_y(cur))
 }
 
@@ -3118,19 +3259,19 @@ fn select_tool(me int, tool int, pack str) Str {
     let _ut = state.set_i32(me, "ug_t", -1)
     if tool == 0 {
         let _hg = hide_all_ghosts()
-        return sync_tool_dots(0)
+        return append_cmd("play_sfx|sfx_ui", sync_tool_dots(0))
     }
     let gc = ensure_ghost_cmds(me, tool, pack)
     let _ug = update_ghost(me, tool, state.get_i32(me, "dir", 0))
-    return append_cmd(gc, sync_tool_dots(tool))
+    return append_cmd("play_sfx|sfx_ui", append_cmd(gc, sync_tool_dots(tool)))
 }
 
-fn rotate_dir(me int, delta int) str {
+fn rotate_dir(me int, delta int) Str {
     let nd = (state.get_i32(me, "dir", 0) + delta) % 4
     let _ = state.set_i32(me, "dir", nd)
     let t = state.get_i32(me, "tool", 0)
     if t > 0 { let _ug = update_ghost(me, t, nd) }
-    return dir_kv(nd)
+    return append_cmd("play_sfx|sfx_rotate", dir_kv(nd))
 }
 
 fn navigate(ctx str) Str {
@@ -3163,7 +3304,7 @@ fn navigate(ctx str) Str {
         if cur > 0 {
             let tx = f32_to_i32(me, node2d.get_x(cur))
             let ty = f32_to_i32(me, node2d.get_y(cur))
-            if is_occupied(tx, ty) { return try_deconstruct(me, tx, ty) }
+            if is_occupied(tx, ty) { return wrap_place_fx(me, tx, ty, try_deconstruct(me, tx, ty)) }
         }
         let _ = state.set_i32(me, "mining", 0)
         let _h = hide_node("ship_mine_laser")
@@ -3217,6 +3358,13 @@ fn on_sig(ctx str) Str {
         let gen = state.get_i32(me, "zone_gen", 1) + 1
         let _g = state.set_i32(me, "zone_gen", gen)
         let _nr = state.set_i32(me, "need_restore", 1)
+        let _fa = state.set_i32(me, "fx_active", 0)
+        var ri = 0
+        while ri < 4 {
+            let _ra = state.set_i32(999000 + ri, "a", 0)
+            let _rg = state.set_i32(999000 + ri, "g", 0)
+            ri = ri + 1
+        }
         let wl = read_flag(ctx, "l_walls")
         let dk = read_flag(ctx, "l_dark")
         let bl = read_flag(ctx, "l_buildings")
@@ -3225,7 +3373,12 @@ fn on_sig(ctx str) Str {
         let lay = sync_layers(wl, dk, bl)
         let se = append_cmd(ship, act)
         let sel = append_cmd(se, lay)
-        return sel + ";kv_set|packLabel|" + pack_label(pack)
+        var bname = "ambient"
+        if state.get_i32(me, "bgm_state", 0) == 1 { bname = "combat" }
+        var bkv = "ambient"
+        if state.get_i32(me, "bgm_state", 0) == 1 { bkv = "combat" }
+        if state.get_i32(me, "bgm_state", 0) == 2 { bkv = "victory" }
+        return sel + ";set_bgm|" + bname + "|0.0;kv_set|bgm|" + bkv + ";kv_set|packLabel|" + pack_label(pack)
     }
     return ""
 }

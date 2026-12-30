@@ -1,6 +1,6 @@
-# The Onset · Stage B+C+D+E：完整第一关可玩复刻（飞船、建造、物流电网、炼硅、RTS 战斗与通关）
+# The Onset · Stage B+C+D+E+F：第一关可玩垂直切片（飞船、建造、物流电网、炼硅、RTS 战斗、通关与原版音频/特效）
 
-基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B 玩家核心飞船 **`evoke`**、Stage C 基础建造经济、Stage D 物流电网炼硅生产链与 Stage E 单位制造/RTS 指挥/炮塔攻防/摧毁双核心胜利通关（零改动 `auto-ui` / `auto-lang`，直接复用 PLAN-024 播放器，主备 `4096 / 2048` 共绑定 **43 个原版 AATLS 区域**）。
+基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B 玩家核心飞船 **`evoke`**、Stage C 基础建造经济、Stage D 物流电网炼硅生产链、Stage E 单位制造/RTS 指挥/炮塔攻防/摧毁双核心胜利通关，以及 **Stage F** 原版 `.ogg` 分层 BGM/SFX、`Fx` 粒子爆发与膨胀冲击波环（零改动 `auto-ui` / `auto-lang`；主备 `4096 / 2048` 共绑定 **43 个原版 AATLS 区域** + **17 个原版 `.ogg` 音频资产**）。
 
 ## Stage B · 飞船与操控
 
@@ -32,17 +32,29 @@
 - **`Breach (25)`**：3×3 `breach` 重炮塔（`reinforced-block-3` 底座 + `breach` + `breach-heat` 发热），自动索敌射击 `shell` 弹丸（无目标不误射）；`evoke` 等离子炮亦可造成真实伤害，Malis 守卫发射红色 `missile` 反击。
 - **第一关胜利**：两座 Malis 核心（各 `100 HP`）被摧毁后生成 `rubble-4-0` + `scorch-1-0` 弹坑废墟并弹出 **`VICTORY — THE ONSET CAPTURED!`** 胜利横幅（`victory=true`, `enemyCores=0`）。
 
+## Stage F · 原版 GPL-3.0 音频、分层 BGM 与 Fx 粒子/爆炸特效
+
+- **17 个原版 `.ogg` 音频资产**（来自 `E:/autustry-010-check/Mindustry/core/assets/`，SHA-256 登记于 `assets/ATTRIBUTION.md`）：
+  - 音乐与分层 BGM：`game1.ogg`（`ambient` 层）、`boss1.ogg`（`combat` 层，开战/进攻自动切换）、`land.ogg`（开局着陆音效）。
+  - 交互与战斗音效：`blockPlace1` / `blockBreak1`（空间 2D 衰减 `play_sfx_at`）、`blockRotate`、`unitCreate`、`shootMissilePlasmaShort`、`shootStell`、`shootBreach`、`explosionPlasmaSmall`、`unitExplode1`、`blockExplode1`、`explosionCore`、`loopMineBeam`、`uiButton`、`uiUnlock`（通关胜利）。
+- **视觉特效**：3 个零速率突发粒子发射器（`fx_dust` / `fx_spark` / `fx_explode`，复用 `circle` 原版贴图）与 4 槽位膨胀冲击波环（`fx_ring_0..3`）；底部状态栏实时显示 `BGM: {kv.bgm}`。（注：预建播放器中 `fx2d.camera_shake` / `cam_shake` 会置位 `camera_fx_enabled = true` 并触发 `camera2d.follow(ppos)` 覆写 `browse_camera`，故 Stage F 不启用震屏以保持 Siege Cam 与自由侦察稳定。）
+- **性能基线**：复用基于 `auto-ui` `f88589b27` / `auto-lang` `7e18869d7f` 零源码改动独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备）。
+
 ## 回归
 
 ```powershell
-$player = 'D:/autostack/plan-artifacts/plan-024/autustry-unit-control/bin/age-2d-window.exe'
-$out = 'D:/autostack/plan-artifacts/plan-027/autustry-combat-victory/projects'
-# Stage E（6 项）
+$player = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe'
+$out = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/projects'
+# Stage F（6 项）
+foreach ($case in 'audio_assets_and_manifest_parity','ambient_bgm_and_build_sfx_fx','evoke_fire_and_mine_beam_fx','fabricate_stell_and_turret_fire_fx','malis_core_explosion_and_victory_audio','fallback_2048_audio_fx_parity') {
+    python -B tests/inspection/test_onset_audio_fx.py --root $out --player $player --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+# Stage E（6 项）、Stage D（6 项）、Stage C（6 项）与 Stage B（6 项）
 foreach ($case in 'manifest','fabricate_stell_tank','rts_command_and_move','breach_turret_and_damage','destroy_malis_cores_victory','pack_2048_combat') {
     python -B tests/inspection/test_onset_combat.py --root $out --player $player --case $case
     if ($LASTEXITCODE) { throw $case }
 }
-# Stage D（6 项）、Stage C（6 项）与 Stage B（6 项）
 foreach ($case in 'manifest','power_grid_and_beam_node','router_and_bridge_logistics','smelt_silicon_chain','evoke_mine_and_controls','pack_2048_logistics') {
     python -B tests/inspection/test_onset_logistics.py --root $out --player $player --case $case
     if ($LASTEXITCODE) { throw $case }

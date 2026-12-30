@@ -47,6 +47,27 @@ UNIT_REGIONS = [
     "shell", "missile", "rubble-4-0", "scorch-1-0", "block-select", "circle",
 ]
 
+# 17 Mindustry 40da0047 GPL-3.0 audio assets (3 music + 14 SFX).
+SOUND_ASSETS = {
+    "bgm_ambient": "music/game1.ogg",
+    "bgm_combat": "music/boss1.ogg",
+    "sfx_land": "music/land.ogg",
+    "sfx_place": "sounds/blockPlace1.ogg",
+    "sfx_break": "sounds/blockBreak1.ogg",
+    "sfx_rotate": "sounds/blockRotate.ogg",
+    "sfx_unit_create": "sounds/unitCreate.ogg",
+    "sfx_shoot_evoke": "sounds/shootMissilePlasmaShort.ogg",
+    "sfx_shoot_stell": "sounds/shootStell.ogg",
+    "sfx_shoot_breach": "sounds/shootBreach.ogg",
+    "sfx_core_explode": "sounds/explosionCore.ogg",
+    "sfx_unit_explode": "sounds/unitExplode1.ogg",
+    "sfx_block_explode": "sounds/blockExplode1.ogg",
+    "sfx_hit_plasma": "sounds/explosionPlasmaSmall.ogg",
+    "sfx_mine": "sounds/loopMineBeam.ogg",
+    "sfx_ui": "sounds/uiButton.ogg",
+    "sfx_victory": "sounds/uiUnlock.ogg",
+}
+
 # Starting player core basin in AGE coordinates (x_lo, x_hi, y_lo, y_hi inclusive).
 # Covers Core (275..278,402..405), East vent (289,395) + Be ore, South vent (272,425) + graphitic-wall.
 BASIN_BOUNDS = (245, 305, 385, 430)
@@ -126,7 +147,7 @@ def interface():
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE E[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE F[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -163,7 +184,7 @@ def interface():
         ]),
         panel("status", (200, 628, 980, 80), CARD, [
             text("st_top", 14, 8, 952,
-                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  Stell: {kv.tanks}  /  Malis: {kv.enemyCores}/2", .62),
+                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  Stell: {kv.tanks}  /  Malis: {kv.enemyCores}/2  /  BGM: {kv.bgm}", .60),
             text("st_hint", 14, 42, 952,
                  "[color=#93aec5]WASD: Fly  /  LMB: Fire/Build/Move  /  RMB: Decon/Cancel  /  1-9: Tools  /  M: Mine  /  G: Select Stell  /  Q/E/R: Rot  /  F: Follow  /  Esc: Core[/color]", .52),
         ]),
@@ -375,6 +396,33 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     build_tilemap(project, "map_4096.tilemap.json", ts4096, data, ids4096)
     build_tilemap(project, "map_2048.tilemap.json", ts2048, data, ids2048)
 
+    sound_map: dict[str, str] = {}
+    audio_sha: dict[str, str] = {}
+    for skey, rel in SOUND_ASSETS.items():
+        src_aud = assets_root / rel
+        if not src_aud.exists():
+            raise FileNotFoundError(f"missing audio asset {src_aud}")
+        dst_aud = project / "audio" / rel
+        dst_aud.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src_aud, dst_aud)
+        sound_map[skey] = f"audio/{rel}"
+        audio_sha[skey] = sha256(dst_aud.read_bytes()).hexdigest()
+
+    player_core = next(c for c in data.cores if c["team"] == 1)
+    eye = [float(player_core["age"][0]), float(player_core["age"][1])]
+    circ_reg = main_regs["circle"]
+    particles_doc = [
+        dict(id="fx_dust", preset="soil_burst", atlas=circ_reg["atlas"],
+             rect=circ_reg["rect"], origin=eye,
+             box_extents=[0.35, 0.35], rate=0.0, seed=2801),
+        dict(id="fx_spark", preset="water_splash", atlas=circ_reg["atlas"],
+             rect=circ_reg["rect"], origin=eye,
+             box_extents=[0.25, 0.25], rate=0.0, seed=2802),
+        dict(id="fx_explode", preset="fireflies", atlas=circ_reg["atlas"],
+             rect=circ_reg["rect"], origin=eye,
+             box_extents=[1.3, 1.3], rate=0.0, seed=2803),
+    ]
+
     tile_kind_fn, basin_meta = _build_map_tile_kind(msav)
 
     helpers = [
@@ -423,14 +471,12 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     script_text = (HERE / "onset_play.at").read_text(encoding="utf8") + "\n" + "\n".join(helpers)
     (project / "onset_play.at").write_bytes(script_text.encode("utf8"))
 
-    player_core = next(c for c in data.cores if c["team"] == 1)
-    eye = [float(player_core["age"][0]), float(player_core["age"][1])]
     initial_zone = "onset_4096" if limit >= 4096 else "onset_2048"
     initial_map = "map_4096.tilemap.json" if limit >= 4096 else "map_2048.tilemap.json"
 
     write(project / "project.json", dict(
         schema="age.game2d/2",
-        title="Autustry · The Onset Playable (Stage B+C+D+E · Complete Stage 1)",
+        title="Autustry · The Onset Playable (Stage B+C+D+E+F · Audio & FX)",
         viewport=[1280, 720],
         base_viewport=[1280, 720],
         stretch_mode="canvas_items",
@@ -454,6 +500,12 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         camera=dict(left=eye[0] - 17.5, top=eye[1] - 9.84375, width=35.0, height=19.6875, clear_color=BG),
         player=dict(spawn=eye, atlas="blank", rect=[0, 0, 1, 1],
                     size=[1.0, 1.0], radius=0.4, speed=9.0, jump_impulse=0.0),
+        sound_assets=sound_map,
+        layered_bgm=[
+            dict(name="ambient", sound_key="bgm_ambient", initial_weight=1.0),
+            dict(name="combat", sound_key="bgm_combat", initial_weight=0.0),
+        ],
+        particles=particles_doc,
         ui_tree=interface(),
         sandbox_scripts=True,
         auto_scripts=dict(node_scripts=[dict(
@@ -470,7 +522,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="E",
+        stage="F",
         source_sha256=data.source_sha256,
         injected_limit=limit,
         initial_zone=initial_zone,
@@ -478,6 +530,10 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         spawn=eye,
         cores=data.cores,
         unit_regions=dict(main=main_regs, fallback=fb_regs),
+        sound_assets=sound_map,
+        sound_sha256=audio_sha,
+        layered_bgm=["ambient", "combat"],
+        particles=[p["id"] for p in particles_doc],
         pack_meta=dict(main=meta4, fallback=meta2),
         **basin_meta,
     )
