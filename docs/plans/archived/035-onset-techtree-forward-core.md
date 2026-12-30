@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-035
-status: reviewed
+status: archived
 feature_name: onset-techtree-forward-core
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-034]
 affects: [autustry]
@@ -41,7 +41,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：`E:/autustry-010-check/Mindustry/core/src/mindustry/content/ErekirTechTree.java`、`SectorPresets.java`、[上层设计 · Stage M–O 规划](../designs/autustry-game.md#stage-mo-战役推进与引擎体验升级规划)、[总路线](../roadmaps/autustry.md)。
+- **来源与设计**：`E:/autustry-010-check/Mindustry/core/src/mindustry/content/ErekirTechTree.java`、`SectorPresets.java`、[上层设计 · Stage M–O 规划](../../designs/autustry-game.md#stage-mo-战役推进与引擎体验升级规划)、[总路线](../../roadmaps/autustry.md)。
 - **主线基线**：`D:/autostack/autustry` `main`（已推送 `origin/main` `276721c`）。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-035/autustry`（分支 `plan-035-onset-techtree-forward-core`）开发实施；不改动 `auto-ui` / `auto-lang` / Mindustry 源仓、不修改 `plan-019..034` 产物、不推送 Stage M、不写 `specs.json`。
 
@@ -84,7 +84,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-04 work · 依赖 T-03 · 全阶段 72/72 日常回归（Stage M–B 均 `<= 10.000s`）。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/035-onset-techtree-forward-core.md`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/035-onset-techtree-forward-core.md`、归档并受护清理（不推送 Stage M）。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/035-onset-techtree-forward-core.md`、归档并受护清理（不推送 Stage M）。
 
 ## 9. 复审记录
 
@@ -92,4 +92,6 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 2026-12-30 · stage: work · PLAN-035 r1 · commit: `345c2cb` (`345c2cb1642ccd66fd1ad6309b5fa4adbb02a5da`) · outcome: `execution_done` · next: `T-06` 独立终审。`72/72` 串行日常回归全部通过（`0.073s`–`7.324s`，全部 `<= 10.000s`）；补充 `10.000s` 守卫后复跑 `test_onset_techtree_core.py` `6/6 PASS`（`0.096s`–`4.842s`）；`py_compile 13/13 OK`、`git diff --check` 洁净、`saves/` 无残留；`6/6` 高清截图已生成于 `D:/autostack/plan-artifacts/plan-035/autustry-techtree-core/shots/`。
 
-2026-12-30 · stage: review · PLAN-035 r1 · scope: `final` · reviewed_commit: `345c2cb` (`345c2cb1642ccd66fd1ad6309b5fa4adbb02a5da`) · outcome: `pass` · next: `T-07` merge。独立终审报告见 [035-onset-techtree-forward-core.md](../reviews/035-onset-techtree-forward-core.md)。AC-01–AC-05 全通过；串行复跑 `72/72 PASS`（首轮 66/72，6 项因宿主机并发 `cargo`/`rustc`/`python` CPU 争抢超时，单项各重试 1 次 6/6 PASS；最终 reported `0.075s`–`8.649s`，全部 `<= 10.000s`）；`6/6` 高清截图目视无重叠/无截断；`py_compile 13/13 OK`、`git diff --check` exit `0`、`specs.json` 为 `0`、`saves/` 无残留；记录 3 项非阻塞注记 `N-01`–`N-03`。
+2026-12-30 · stage: review · PLAN-035 r1 · scope: `final` · reviewed_commit: `345c2cb` (`345c2cb1642ccd66fd1ad6309b5fa4adbb02a5da`) · outcome: `pass` · next: `T-07` merge。独立终审报告见 [035-onset-techtree-forward-core.md](../../reviews/035-onset-techtree-forward-core.md)。AC-01–AC-05 全通过；串行复跑 `72/72 PASS`（首轮 66/72，6 项因宿主机并发 `cargo`/`rustc`/`python` CPU 争抢超时，单项各重试 1 次 6/6 PASS；最终 reported `0.075s`–`8.649s`，全部 `<= 10.000s`）；`6/6` 高清截图目视无重叠/无截断；`py_compile 13/13 OK`、`git diff --check` exit `0`、`specs.json` 为 `0`、`saves/` 无残留；记录 3 项非阻塞注记 `N-01`–`N-03`。
+
+2026-12-30 · stage: merge · PLAN-035 r1 · delivery_commit: `c28ffae` (`345c2cb` 变基 `range-diff` 等价快进合入本地 `main`，未推送) · outcome: `archived` · report: [035-onset-techtree-forward-core.md](../../reports/035-onset-techtree-forward-core.md)。合入后冒烟 `18/18 PASS`（`0.065s`–`5.592s`）；已登记 `autustry-035` 至留存策略并执行工作树/分支受护清理。

@@ -251,7 +251,7 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 基于 Mindustry `40da0047a1` 的 `ErekirTechTree.java` 与 `SectorPresets.java`，在第一关 `onset` 已完整可玩的基础上继续推进战役闭环：
 
-1. **Stage M（PLAN-035 · Erekir 科技树、前线核心建造与 Sector 88 `aegis` 解锁）**：交付交互式 12 节点科技树弹窗（含前置依赖 DAG、真实资源研发扣费、可选 `Tech Lock` 强制研究门槛）、对齐 `onset.msav` 4 处真实 `4×4` `core-zone` 的前线 `core-bastion` 建造（含空地/敌核存活负例守卫）及 `SectorComplete(onset) + Research(duct-router) + Research(duct-bridge)` → **`Sector 88: Aegis` 解锁**。
+1. **Stage M（[PLAN-035 已交付](../reports/035-onset-techtree-forward-core.md) · Erekir 科技树、前线核心建造与 Sector 88 `aegis` 解锁）**：交付交互式 12 节点科技树弹窗（含前置依赖 DAG、真实资源研发扣费、可选 `Tech Lock` 强制研究门槛）、对齐 `onset.msav` 4 处真实 `4×4` `core-zone`（`64` 格）的前线 `core-bastion` 建造（含空地/敌核存活负例守卫）及 `SectorComplete(onset) + Research(duct-router) + Research(duct-bridge)` → **`Sector 88: Aegis` 解锁**。同时收口 Stage L `N-02`/`N-03`（`start_intro` 隐藏 `cost_card`/`tech_modal`、`restart_sector` 重绘 `mapArea`）。**至此 Stage M 已本地交付（`c28ffae`，未推送）。**
 2. **Stage N（PLAN-036 · 规划中 · Sector 2 `aegis.msav` 可玩接入）**：导入 `aegis.msav`，接入液体导管、`vent-condenser`、`impact-drill`、钨矿采集与跨扇区发射切换。
 3. **Stage O（PLAN-037 · 候选 · AGE 2D 底层 UX 专项增强）**：评估并单列引擎层增强（左键持续拖拽框选/铺管、`Space` 暂停键拆分、`Minimap2dConfig` `512×512` 边界扫描、`camera_shake` 与 `browse_camera` 共存），附完整 WindRest Haven 兼容性回归。
 
