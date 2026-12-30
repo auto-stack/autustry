@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-029
-status: executing
+status: archived
 feature_name: onset-weapons-buildings-ai
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-028]
 affects: [autustry]
@@ -19,9 +19,9 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按 [Stage F–I 演进设计](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage F · PLAN-028** 之上启动 **Stage G（PLAN-029）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-028 独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备），将 `examples/onset_play/` 战斗与敌方建筑系统升级为对照 Mindustry Java `40da0047` 的真实机制：
+按 [Stage F–I 演进设计](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage F · PLAN-028** 之上启动 **Stage G（PLAN-029）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-028 独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备），将 `examples/onset_play/` 战斗与敌方建筑系统升级为对照 Mindustry Java `40da0047` 的真实机制：
 - **源码级伤害/护甲/穿透公式**：按 `Damage.java:663`、`Vars.java:133` 与 `BulletType.java` 实现 `apply_armor`（`minArmorDamage = 0.1`）、`scale_bldg_dmg`（`breach` 铍弹 `0.3`）、`pierceCap = 2` 穿透。
-- **真实飞行实弹与子步碰撞**：取消开火瞬间扣血，扩展弹丸池至 `12` 槽位（`pr_0..pr_11`），每 tick `2` 子步推进与圆形命中检测，命中后按 `pierce` 继续飞行或销毁。
+- **真实飞行实弹与子步碰撞**：取消开火瞬间扣血，扩展弹丸池至 `12` 槽位（`pr_0..pr_11`），每 tick `4` 子步推进与圆形命中检测，命中后按 `pierce` 继续飞行或销毁。
 - **真实 `onset.msav` 预设敌方建筑与 AI 实体化**：导出全部 `743` 预设建筑统计（Team 1: `6` / Team 3: `737`）与 `bldg_base`/`bldg_top`/`bldg_team` 图层索引，实体化 16 座 Malis 战术建筑（`2` 核心、`4` `breach` 炮塔、`2` `tank-fabricator`、`6` `beryllium-wall-large`）+ 动态增援 `stell` 槽位；被摧毁建筑通过 `set_tile` 真实从瓦片层擦除（`4096 ↔ 2048` 切包保持擦除状态）并覆盖弹坑，核心被摧毁触发同基地连锁爆破。
 - **友军 HP/死亡、炮塔弹药与 `evoke` 修复光束**：友军 `stell` 遵循 `850 HP` / `armor = 6` 与阵亡爆炸；友军 `breach` 跟踪 `ammo`（`ammoPerShot = 2`，缺弹拒射负例 `turretNoAmmo=1`）；`evoke` 对 `10` 格内受损友军执行 `RepairBeamWeapon` 修复。
 
@@ -34,7 +34,7 @@ touched_goals: []
 - **复用底层（零改动 `auto-ui` / `auto-lang`）**：复用 `D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe`（SHA-256 `920F9FF20B2C1FE128D6D9D0033BEDBAF4BE28E92C00BF377ACBCFF322392FD3`，`512 MiB` 栈）。
 - **`examples/onset_play/build.py`**：导出 `stage = "G"`、743 预设建筑统计（`preset_buildings`）及生成 Auto 辅助 `layer_bldg_base` / `layer_bldg_top` / `layer_bldg_team` / `preset_bldg_count`；`BUILD · STAGE F` → `BUILD · STAGE G`，四边 HUD 坐标不变。
 - **`examples/onset_play/onset_play.at`**：
-  - 弹丸池 `996000+p`（`0..12`），`2` 子步/tick 碰撞检测，零瞬时扣血。
+  - 弹丸池 `996000+p`（`0..12`），`4` 子步/tick 碰撞检测，零瞬时扣血。
   - 敌方实体与建筑池 `998000+e`（`0..19`）：2 核心、2 初始守卫、4 预设 `breach`、2 预设 `tank-fabricator`、6 预设 `beryllium-wall-large`、4 动态敌方 `stell` 槽位。
   - `set_tile` 擦除被摧毁建筑所属格，在 `zone_entered` 重发已摧毁建筑的 `set_tile ... 0` 确保切包不复活。
 
@@ -44,7 +44,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：[上层设计 · Stage F–I 演进](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../roadmaps/autustry.md)、Mindustry `40da0047` `Damage.java` / `Vars.java` / `BulletType.java` / `Blocks.java` / `UnitTypes.java` / `CoreBlock.java`。
+- **来源与设计**：[上层设计 · Stage F–I 演进](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../../roadmaps/autustry.md)、Mindustry `40da0047` `Damage.java` / `Vars.java` / `BulletType.java` / `Blocks.java` / `UnitTypes.java` / `CoreBlock.java`。
 - **主线基线**：`D:/autostack/autustry` `main` `9de289c877aa51e60792b75d7504967ececaa12b`（PLAN-028 已合入归档清理）。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-029/autustry`（分支 `plan-029-onset-weapons-buildings-ai`）开发实施；不改动 `auto-ui` / `auto-lang`、不修改既有 `plan-019..028` 产物、不推送远端、不写 `specs.json`。
 
@@ -87,8 +87,8 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-03 work · 依赖 T-02 · 重建 `projects/{main,compact}`、生成 `Open-Onset-WeaponsAI.cmd`、新增并跑通 `tests/inspection/test_onset_weapons_ai.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-03 · 全阶段 36/36 日常回归（Stage G/F/E/D/C/B 均 `<= 10.000s`）。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/029-onset-weapons-buildings-ai.md` 并置 `reviewed`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/029-onset-weapons-buildings-ai.md`、归档并执行受护清理（未推送远端）。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/029-onset-weapons-buildings-ai.md` 并置 `reviewed`。AC-05。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/029-onset-weapons-buildings-ai.md`、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
@@ -105,6 +105,14 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
   - Stage C `test_onset_build.py`：**6/6 PASS**（`0.102s`–`1.936s`）
   - Stage B `test_onset_play.py`：**6/6 PASS**（`0.108s`–`2.867s`）
 - **截图与卫生**：`01_pierce_wall_breach.png`..`06_weapons_ai_2048.png` 6/6 高清目视核验通过；`py_compile` 7/7 OK、Markdown 相对链接 `757/757`（0 失效）、`git diff --check` rc=0、`specs.json == 0`。
+
+2026-12-30 · stage: review · PLAN-029 r1 · outcome: pass · next: merge (T-07)。
+- **终审身份**：`reviewed_commit: 392d4e748445af407f02c1e784099a84ea8e8b69`；独立终审报告 `docs/reviews/029-onset-weapons-buildings-ai.md`（提交 `91be77760fce93293a608c651d96dabab3bff6b4`）。
+- **结论**：`verdict: pass`，0 阻断缺陷；独立复跑 **36/36 PASS**（`0.083s`–`4.071s`），6/6 高清截图通过（主备 `4096 / 2048` 均真实擦除摧毁建筑），`py_compile` 7/7 与 Markdown 链接 `889/889` 全过。
+
+2026-12-30 · stage: merge (archived & cleaned) · PLAN-029 r1 · outcome: archived · next: Stage H planning。
+- **合入身份**：变基至 `main`（`25f4a86`）并 `--ff-only` 快进合入至 `0388a94`（`range-diff`: `392d4e7 = 1430a90`, `91be777 = 0388a94`）；未推送远端。
+- **报告与归档**：发布 [交付报告](../../reports/029-onset-weapons-buildings-ai.md)，更新 [上层设计](../../designs/autustry-game.md) 与 [总路线](../../roadmaps/autustry.md)，移入 `docs/plans/archived/029-onset-weapons-buildings-ai.md`，清理工作树/分支并登记 `autustry-029` 至 `policy.json`。
 
 ## 10. 待澄清事项
 

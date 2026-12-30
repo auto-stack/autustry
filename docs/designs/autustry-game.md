@@ -231,7 +231,7 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 每阶段采用独立 Plan、独立工作树、自动化回归与独立复审推进：
 
 1. **Stage F（[PLAN-028 已交付](../reports/028-onset-audio-fx.md) · 音频与爆炸特效）**：原样导入 17 个 Mindustry `40da0047` GPL-3.0 `.ogg` 音频文件（3 首音乐 + 14 个 SFX），复用 AGE 2D 既有 `kira` 音频、`layered_bgm`（`ambient`/`combat`）、`play_sfx`/`play_sfx_at`、`ParticleEmitter2d`（`fx2d.spawn_burst`）与 4 槽位膨胀冲击波环（`fx_ring_0..3`），并基于未改动 `auto-ui` `f88589b27` 独立构建 `--release` 播放器（震屏因 `camera_fx_enabled` 覆写 `browse_camera` 暂缓启用）。
-2. **Stage G（候选 · 源码级武器与 743 建筑实体化）**：按 `Weapon.java` / `BulletType.java` / `ItemTurret.java` 实现真飞行实弹碰撞、炮塔供弹与单位 HP/护甲/击毁/重生，将 `onset.msav` 中真实预设敌方建筑（炮塔、工厂、墙体、电网）实例化为可摧毁、可还击、可产兵的运行时建筑，并实现核心摧毁连锁爆炸。
+2. **Stage G（[PLAN-029 已交付](../reports/029-onset-weapons-buildings-ai.md) · 源码级武器与 743 建筑实体化）**：按 `Damage.java` / `Vars.java` / `BulletType.java` 实现 `apply_armor`（`minArmorDamage = 0.1`）、`scale_bldg_dmg`（`breach = 0.3`）、`pierceCap = 2`、12 槽位飞行实弹 4 子步碰撞；导出 `743` 预设建筑清单并实体化 `16` 座 Malis 战术建筑（`2` 核心、`2` 守卫、`4` `breach`、`2` `tank-fabricator`、`6` `beryllium-wall-large`）+ `4` 动态敌方 `stell` 槽位；注册透明 `"__empty"` 瓦片经 `set_tile` 真实擦除摧毁建筑（`4096 ↔ 2048` 切包保持擦除），核心摧毁触发连锁爆破，接入友军 `stell` `850 HP`、`breach` 弹药缓冲与 `evoke` `RepairBeamWeapon` 修复。
 3. **Stage H（候选 · 战争迷雾、小地图与真寻路 RTS）**：接入实时战争迷雾（`FogRenderer` 视野揭雾）、实时小地图（`MinimapRenderer` / AGE `set_minimap`）、真寻路避障（`Pathfinder` / AGE `nav_find_path`）与拖拽拉框 RTS 指挥。
 4. **Stage I（候选 · CTE 迁回、MLog 剧情与存档）**：将 `onset_play` 逻辑迁移回 PLAN-016–018 CTE 实体/组件架构，补齐 `world-processor`（MLog）第一关剧情/任务提示、`evoke` 建造光束与 G7/E5 存档读档。
 
