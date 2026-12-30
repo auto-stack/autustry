@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-030
-status: execution_done
+status: archived
 feature_name: onset-fog-minimap-pathfinder
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-029]
 affects: [autustry]
@@ -19,7 +19,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按 [Stage F–I 演进设计](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage G · PLAN-029** 之上启动 **Stage H（PLAN-030）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-028 独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备），补齐第一关战场感知与 RTS 指挥四项核心机制：
+按 [Stage F–I 演进设计](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage G · PLAN-029** 之上启动 **Stage H（PLAN-030）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-028 独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备），补齐第一关战场感知与 RTS 指挥四项核心机制：
 - **战争迷雾（`FogRenderer` 对齐）**：新增 `4×4` 格分辨率 `fog` `TileLayerV2` 图层（`pass: "canopy"`, `order: 95`）与 `"__fog_unseen"` 遮罩瓦片（`fog_shroud.png`, `RGBA(8, 10, 16, 226)`），初始预揭开玩家核心盆地（`(277, 404)` 半径 `24`），随 `evoke`、`stell` 移动与新建建筑经 `set_tile`（`__empty`）动态揭雾，提供 `Fog` 开关与 `4096 ↔ 2048` 切包揭雾重放。
 - **实时小地图（`MinimapRenderer` 对齐）**：启用 AGE 既有 `Minimap2dConfig`（`anchor_px: [196, 112, 148, 148]`, `enabled: true`, `show_nodes: true`）并叠加半透明 `onset.msav` 烘焙地形层 `mm_overlay`（`minimap_onset.png` `128×128`，墙体透明露出实时视野框与单位标记），提供 `Map` 开关同步控制 `set_minimap` 与 `mm_overlay`。
 - **网格寻路避障（`Pathfinder` 对齐 + 修复 PLAN-029 `N-02`）**：从 `onset.msav` 导出全峡谷通行图 `is_nav_passable`（`x=238..340, y=170..432`，按南/中/北三段拆分）叠加动态 `is_occupied` / `is_core_tile`，实现视线快路径与受界 `32×32` 世代标记 Grid BFS（`bfs_find_path`），简化拐点并绘制青色路径点 `path_dot_0..7`；不可达目标返回 `pathBlocked` 拒移负例；同时修复 PLAN-029 review `N-02`（敌方 `stell` 先算 `norm_x`/`norm_y` 再更新 `ex`/`ey`）。
@@ -49,7 +49,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：[上层设计 · Stage F–I 演进](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../roadmaps/autustry.md)、[AGE 2D 能力盘点](../designs/age-2d-runtime.md#既有音频粒子与导航能力盘点)。
+- **来源与设计**：[上层设计 · Stage F–I 演进](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../../roadmaps/autustry.md)、[AGE 2D 能力盘点](../../designs/age-2d-runtime.md#既有音频粒子与导航能力盘点)。
 - **主线基线**：`D:/autostack/autustry` `main` `3d68ae5fe07f92bcf19da3f790a4adf755a7da56`（PLAN-029 已合入归档清理）。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-030/autustry`（分支 `plan-030-onset-fog-minimap-pathfinder`）开发实施；不改动 `auto-ui` / `auto-lang`、不修改既有 `plan-019..029` 产物、不推送远端、不写 `specs.json`。
 
@@ -92,8 +92,8 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-FogRTS.cmd`、新增并跑通 `tests/inspection/test_onset_fog_rts.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-03 · 全阶段 42/42 日常回归（Stage H/G/F/E/D/C/B 均 `<= 10.000s`）。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/030-onset-fog-minimap-pathfinder.md` 并置 `reviewed`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/030-onset-fog-minimap-pathfinder.md`、归档并执行受护清理（未推送远端）。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/030-onset-fog-minimap-pathfinder.md` 并置 `reviewed`。AC-05。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/030-onset-fog-minimap-pathfinder.md`、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
@@ -111,6 +111,14 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
   - Stage C `test_onset_build.py`：**6/6 PASS**（`0.103s`–`1.997s`）
   - Stage B `test_onset_play.py`：**6/6 PASS**（`0.098s`–`2.082s`）
 - **截图与卫生**：`01_fog_shroud_malis1.png`..`06_fog_minimap_2048.png` 6/6 高清目视核验通过（`04` 清晰展示青色 BFS 绕墙路径点，`05` 清晰展示绿框仅选中 `stell 0`）；`py_compile` 8/8 OK、`git diff --check` rc=0、`specs.json == False`。
+
+2026-12-30 · stage: review · PLAN-030 r1 · outcome: pass · next: merge (T-07)。
+- **终审身份**：`reviewed_commit: 55d8db38f84100cb2492a3f4133198a929584e6c`；独立终审报告 `docs/reviews/030-onset-fog-minimap-pathfinder.md`（提交 `3ddff066876177461960766abd5fe27bd04b3aca`）。
+- **结论**：`verdict: pass`，0 阻断缺陷；独立复跑 **42/42 PASS**（`0.080s`–`6.301s`），6/6 高清截图通过，`py_compile` 8/8 与 Markdown 链接 `770/770` 全过；非阻断备忘 `N-01`（`auto-ui` `find_occupied_bounds` 边界）、`N-02`/`N-03`（UI 与注释微调）。
+
+2026-12-30 · stage: merge (archived & cleaned) · PLAN-030 r1 · outcome: archived · next: Stage I (PLAN-031)。
+- **合入身份**：变基至 `main`（`266696a`）并 `--ff-only` 快进合入至 `962bfe2`（`range-diff`: `55d8db3 = df44968`, `3ddff06 = 962bfe2`）；合入后冒烟 18/18 PASS（`0.077s`–`7.070s`）；未推送远端。
+- **报告与归档**：发布 [交付报告](../../reports/030-onset-fog-minimap-pathfinder.md)，更新 [上层设计](../../designs/autustry-game.md)、[引擎设计](../../designs/age-2d-runtime.md)、[总路线](../../roadmaps/autustry.md) 与 [上层路线](../../roadmaps/autustry-game.md)，移入 `docs/plans/archived/030-onset-fog-minimap-pathfinder.md`，清理工作树/分支并登记 `autustry-030` 至 `policy.json`。
 
 ## 10. 待澄清事项
 

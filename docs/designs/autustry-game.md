@@ -209,6 +209,8 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 **SD-01 · PLAN-027 Stage E · 单位制造、RTS 指挥、炮塔攻防与第一关通关胜利。** 在零改动 `auto-ui` / `auto-lang` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md) 至 **43 个原版 AATLS 区域**（新增 `tank-fabricator`/`tank-fabricator-top`、`stell`/`stell-cell`/`stell-treads`/`stell-weapon`、`breach`/`breach-heat`/`reinforced-block-3`、`shell`/`missile`、`rubble-4-0`/`scorch-1-0`、`block-select`/`circle`），保留 Stage B/C/D 全部四边 HUD 坐标不变并在顶部追加 `combat_bar` `(240, 54, 800, 50)` 与下居中 `victory_bar` `(320, 480, 640, 88)`。`onset_play.at` 新增 3×3 `tank-fabricator`（`30 Be`，`pt=6` 接入既有电网，未通电拒造 `fabBlocked=1`；通电后消耗 `10 Be + 10 Si` 生产复合贴图友军 `stell` 坦克）、RTS 选队与移动/进攻指挥（`Select Stell [G]`、`circle` 选框光环、`Assault Malis` 集结进攻）、3×3 `breach` 重炮塔（`25 Be`，自动索敌发射 `shell` 弹丸与 `breach-heat` 炮管发热，无目标不误射）、玩家 `evoke` 等离子伤害与 Malis 守卫红色 `missile` 反击，以及两座敌方 Malis 核心（`(288,314)` 与 `(294,223)`）摧毁弹坑废墟与 **`VICTORY — THE ONSET CAPTURED!`** 胜利判定；全部新增战斗实体与胜利横幅均支持 `4096 ↔ 2048` 切包完整重建。
 
+**SD-01 · PLAN-030 Stage H · 战争迷雾、实时小地图、网格寻路避障与拉框 RTS 指挥。** 在零改动 `auto-ui` / `auto-lang` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md) 新增 `4×4` `fog` `TileLayerV2`（`pass: "canopy"`, `order: 95`）与 `"__fog_unseen"` 遮罩瓦片（开局预揭开核心盆地半径 `24`，随 `evoke` / `stell` / 新建建筑通过 `set_tile` 动态揭雾，支持 `Fog` 开关与切包揭雾重放）、AGE `Minimap2dConfig` + 半透明烘焙 `minimap_onset.png` 实时小地图（支持 `Map` 开关）、由 `onset.msav` 导出的全峡谷通行图与受界 `32×32` Grid BFS 绕障寻路（青色拐点、不可达负例 `pathBlocked`，并关闭 PLAN-029 `N-02`）及 `Box Sel [B]` 两角拉框子集多选与定向移动。
+
 ## Stage B–E 垂直切片偏离登记与 Stage F–I 演进设计
 
 ### 源码保真基线与当前偏离清单
@@ -232,7 +234,7 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 1. **Stage F（[PLAN-028 已交付](../reports/028-onset-audio-fx.md) · 音频与爆炸特效）**：原样导入 17 个 Mindustry `40da0047` GPL-3.0 `.ogg` 音频文件（3 首音乐 + 14 个 SFX），复用 AGE 2D 既有 `kira` 音频、`layered_bgm`（`ambient`/`combat`）、`play_sfx`/`play_sfx_at`、`ParticleEmitter2d`（`fx2d.spawn_burst`）与 4 槽位膨胀冲击波环（`fx_ring_0..3`），并基于未改动 `auto-ui` `f88589b27` 独立构建 `--release` 播放器（震屏因 `camera_fx_enabled` 覆写 `browse_camera` 暂缓启用）。
 2. **Stage G（[PLAN-029 已交付](../reports/029-onset-weapons-buildings-ai.md) · 源码级武器与 743 建筑实体化）**：按 `Damage.java` / `Vars.java` / `BulletType.java` 实现 `apply_armor`（`minArmorDamage = 0.1`）、`scale_bldg_dmg`（`breach = 0.3`）、`pierceCap = 2`、12 槽位飞行实弹 4 子步碰撞；导出 `743` 预设建筑清单并实体化 `16` 座 Malis 战术建筑（`2` 核心、`2` 守卫、`4` `breach`、`2` `tank-fabricator`、`6` `beryllium-wall-large`）+ `4` 动态敌方 `stell` 槽位；注册透明 `"__empty"` 瓦片经 `set_tile` 真实擦除摧毁建筑（`4096 ↔ 2048` 切包保持擦除），核心摧毁触发连锁爆破，接入友军 `stell` `850 HP`、`breach` 弹药缓冲与 `evoke` `RepairBeamWeapon` 修复。
-3. **Stage H（候选 · 战争迷雾、小地图与真寻路 RTS）**：接入实时战争迷雾（`FogRenderer` 视野揭雾）、实时小地图（`MinimapRenderer` / AGE `set_minimap`）、真寻路避障（`Pathfinder` / AGE `nav_find_path`）与拖拽拉框 RTS 指挥。
+3. **Stage H（[PLAN-030 已交付](../reports/030-onset-fog-minimap-pathfinder.md) · 战争迷雾、小地图与真寻路 RTS）**：交付 `4×4` `fog` 图层动态视野揭雾与切包重放、AGE `Minimap2dConfig` + 烘焙 `minimap_onset.png` 实时小地图、全峡谷通行图 + 受界 `32×32` Grid BFS 绕障寻路（修复 PLAN-029 `N-02`）与两角拉框 RTS 子集多选。
 4. **Stage I（候选 · CTE 迁回、MLog 剧情与存档）**：将 `onset_play` 逻辑迁移回 PLAN-016–018 CTE 实体/组件架构，补齐 `world-processor`（MLog）第一关剧情/任务提示、`evoke` 建造光束与 G7/E5 存档读档。
 
 ## 最早能看见和验证什么

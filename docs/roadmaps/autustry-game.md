@@ -14,7 +14,7 @@
 | G3 · 首个可浏览世界 | [两张自有地图](../../tests/client/README.md)均可进入，平移缩放、选择对象、查看信息并返回 | G2、E3、E4 的基础部分 | 同一地图连续进入两次，地形与对象位置一致，旧选择和命令不残留。可选图损坏时停在菜单的详情页说明原因，可退回并另选 |
 | G4 · 建造和拆除 | 选择工具、预览、确认、撤销未提交操作和拆除（Stage C [PLAN-025](../reports/025-onset-build-economy.md) 已交付第一关垂直切片；源码级保真与 CTE 迁回排入 [Stage F–I](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)） | G3、E2 的命令和状态交换、E3 的输入隔离 | 正常放置、重叠、资源不足、同格竞争、拖动取消。核对规则结果、地块、库存和提示 |
 | G5 · 第一条生产线 | 采集、运输和库存形成持续循环（Stage D [PLAN-026](../reports/026-onset-logistics-power.md) 已交付第一关垂直切片；完整保真由 Stage G/I 收口） | G4、已确定的时间模型 | 小地图记录每一步的产出、在途量和库存。满仓停止接收、拆开后无重复、恢复后继续。暂停和重放结果可解释 |
-| G6 · 单位与局部战斗 | 选择单位、下达移动或交互指令、观察目标改变和结算（Stage E [PLAN-027](../reports/027-onset-combat-victory.md) 已交付第一关垂直切片；音画特效、源码级实弹/743 建筑实体化及迷雾/真寻路排入 Stage F–H） | G3、E2、E4 和已确定的会话规则 | 相同输入得到同一结果。含不可达、目标消失、暂停和恢复。视野外仍按约定推进 |
+| G6 · 单位与局部战斗 | 选择单位、下达移动或交互指令、观察目标改变和结算（Stage E [PLAN-027](../reports/027-onset-combat-victory.md)、Stage F [PLAN-028](../reports/028-onset-audio-fx.md)、Stage G [PLAN-029](../reports/029-onset-weapons-buildings-ai.md)、Stage H [PLAN-030](../reports/030-onset-fog-minimap-pathfinder.md) 已交付音画/实弹/743 建筑 AI/迷雾/小地图/寻路/拉框） | G3、E2、E4 和已确定的会话规则 | 相同输入得到同一结果。含不可达、目标消失、暂停和恢复。视野外仍按约定推进 |
 | G7 · 持久化与完整一局 | 新建、保存、退出、读回、结束并返回菜单（MLog 引导、建造光束与 MSAV 存档/读档排入 Stage I） | G5、G6、E5 | 新旧会话分离，读回后库存、设施和目标一致。缺失内容、版本不兼容或存档损坏时保留当前局 |
 
 ## G1 的最小交付
