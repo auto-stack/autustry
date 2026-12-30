@@ -209,6 +209,32 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 **SD-01 · PLAN-027 Stage E · 单位制造、RTS 指挥、炮塔攻防与第一关通关胜利。** 在零改动 `auto-ui` / `auto-lang` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md) 至 **43 个原版 AATLS 区域**（新增 `tank-fabricator`/`tank-fabricator-top`、`stell`/`stell-cell`/`stell-treads`/`stell-weapon`、`breach`/`breach-heat`/`reinforced-block-3`、`shell`/`missile`、`rubble-4-0`/`scorch-1-0`、`block-select`/`circle`），保留 Stage B/C/D 全部四边 HUD 坐标不变并在顶部追加 `combat_bar` `(240, 54, 800, 50)` 与下居中 `victory_bar` `(320, 480, 640, 88)`。`onset_play.at` 新增 3×3 `tank-fabricator`（`30 Be`，`pt=6` 接入既有电网，未通电拒造 `fabBlocked=1`；通电后消耗 `10 Be + 10 Si` 生产复合贴图友军 `stell` 坦克）、RTS 选队与移动/进攻指挥（`Select Stell [G]`、`circle` 选框光环、`Assault Malis` 集结进攻）、3×3 `breach` 重炮塔（`25 Be`，自动索敌发射 `shell` 弹丸与 `breach-heat` 炮管发热，无目标不误射）、玩家 `evoke` 等离子伤害与 Malis 守卫红色 `missile` 反击，以及两座敌方 Malis 核心（`(288,314)` 与 `(294,223)`）摧毁弹坑废墟与 **`VICTORY — THE ONSET CAPTURED!`** 胜利判定；全部新增战斗实体与胜利横幅均支持 `4096 ↔ 2048` 切包完整重建。
 
+## Stage B–E 垂直切片偏离登记与 Stage F–I 演进设计
+
+### 源码保真基线与当前偏离清单
+
+**已按源码保真的部分（PLAN-011–023）**：CTE 实体生成与分组调度（独立 AV 验证）、MSAV v11 全量解析（含 743 个建筑中心 `rot/team`）、AATLS 4096/2048 主备图集绑定、`RandomXS128` 变体选择，以及 512×512 完整静态分层地形/阴影/暗化。
+
+**Stage B–E（PLAN-024–027）相对 Mindustry Java `40da0047` 的偏离清单**（当前 `examples/onset_play/` 定位为第一关可玩垂直切片，而非源码等价复刻）：
+
+| 维度 | 当前 Stage B–E 原型表现 | Mindustry Java `40da0047` 实际行为 |
+| --- | --- | --- |
+| 架构 | 集中式脚本 `examples/onset_play/onset_play.at`，使用整数 ID `state.*` 桶管理建筑/单位 | 模块化实体与组件体系（后续迁回 PLAN-016–018 CTE 架构） |
+| 音画反馈 | 尚无背景音乐、音效、粒子爆炸、冲击波环与震屏反馈 | `Musics.java` 分层/场景音乐、`Sounds.java` 交互与战斗音效、`Fx.java` 粒子/爆炸/光效 |
+| 武器与单位 | 原型中赋予 `evoke` 双联等离子炮；`breach` 无弹药消耗；`stell` 与战斗结算为简化数值 | `UnitTypes.evoke` 为非战斗建造/采矿/修复核心机（`RepairBeamWeapon`、`targetable = false`）；`breach` 为消耗铍/钨/碳化物弹药的 `ItemTurret`（`ammoPerShot = 2`、穿透 `pierceCap`）；`stell` 为 `health = 850`、`armor = 6`、`reload = 50` ticks、`BasicBulletType(4, 40)` |
+| 预设建筑与 AI | `onset.msav` 中 743 座预设建筑目前仅作为静态瓦片绘制；运行时仅简化 2 座 Malis 核心与 2 个守卫节点，敌方不会自动造兵或反拆 | 4 座 Malis `breach` 炮塔、2 座敌方 `tank-fabricator`、敌方墙体与供电网络均为可摧毁、可还击、可产兵的真实运行时建筑 |
+| 战场与交互 | 缺少动态迷雾、实时小地图、网格寻路避障与拉框 RTS 多选 | `FogRenderer` 实时视野揭雾、`MinimapRenderer` 实时小地图、`Pathfinder` 寻路避障、拖拽拉框选队 |
+| 剧情与持久化 | 缺少关卡引导脚本、建造光束与局内存档/读档 | 内置 `world-processor`（MLog）新手引导与目标提示、`evoke` 核心建造光束与 MSAV 存档/读档（G7/E5） |
+
+### Stage F–I 演进拆分
+
+每阶段采用独立 Plan、独立工作树、自动化回归与独立复审推进：
+
+1. **Stage F（PLAN-028 · 音频与爆炸特效）**：导入 Mindustry `40da0047` GPL-3.0 原始 `.ogg` 音乐/音效（`Musics.java` / `Sounds.java`），复用 AGE 2D 既有 `kira` 音频、`layered_bgm`、`play_sfx`/`play_sfx_at`、`ParticleEmitter2d`（`fx2d.spawn_burst`）、爆炸冲击波环精灵与 `fx2d.camera_shake`，交付完整音画与爆炸特效闭环。
+2. **Stage G（候选 · 源码级武器与 743 建筑实体化）**：按 `Weapon.java` / `BulletType.java` / `ItemTurret.java` 实现真飞行实弹碰撞、炮塔供弹与单位 HP/护甲/击毁/重生，将 `onset.msav` 中真实预设敌方建筑（炮塔、工厂、墙体、电网）实例化为可摧毁、可还击、可产兵的运行时建筑，并实现核心摧毁连锁爆炸。
+3. **Stage H（候选 · 战争迷雾、小地图与真寻路 RTS）**：接入实时战争迷雾（`FogRenderer` 视野揭雾）、实时小地图（`MinimapRenderer` / AGE `set_minimap`）、真寻路避障（`Pathfinder` / AGE `nav_find_path`）与拖拽拉框 RTS 指挥。
+4. **Stage I（候选 · CTE 迁回、MLog 剧情与存档）**：将 `onset_play` 逻辑迁移回 PLAN-016–018 CTE 实体/组件架构，补齐 `world-processor`（MLog）第一关剧情/任务提示、`evoke` 建造光束与 G7/E5 存档读档。
+
 ## 最早能看见和验证什么
 
 - **可交互客户端**需要内容目录、真实业务菜单、设置往返和没有世界副作用的空闲状态。

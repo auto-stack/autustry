@@ -128,6 +128,15 @@ PLAN-010 把[源端资源调查](../reports/java-sprite-binding.md)与 AGE 自�
 - `Window2dSession` 新增 `pointer_world: Option<[f32; 2]>`（初始 `None`），在 `ui_pointer_move` 与 `browse_pointer(Move)` 中通过 `update_pointer_world_from_px` 映射至当前世界坐标；`window2d/script_cmd.rs` 的 `build_script3_shared` 仅在 `pointer_world` 为 `Some` 且场景无同名节点时注入只读虚拟 `"Cursor"` 节点（`node2d.find("Cursor")`）。
 - `window2d/script_cmd.rs` 新增 `HostScriptCmd::CameraFocusPlayer`（协议 `camera_focus|player`），直接调用 `focus_browse_camera(ppos)`，使无浮点转串的 `typed_ffi` 脚本也能平滑锁定玩家坐标。
 
+### 既有音频、粒子与导航能力盘点（供 Stage F–H 复用）
+
+以下能力已存在于 PLAN-024 预建 `age-2d-window.exe` 中，Stage F 无需改动 Rust 底层即可直接复用：
+
+- **音频与分层 BGM**：内置 `kira 0.9` OGG Vorbis 解码；`project.json` 支持 `sound_assets`（`key -> relative .ogg`）、`layered_bgm`（`[{ name, sound_key, initial_weight }]`）与 `sfx_pools`（无窗模式下使用确定性 mock 音频后端，实窗模式输出真实音频设备）。
+- **粒子与动态光**：`project.json` 的 `particles`（`ParticleDoc`）加载 `ParticleEmitter2d`；支持 `light_spawn` / `light_move` / `light_remove` 动态点光（注：`light_spawn` 会置位 `lighting_enabled = true`，日间地图须注意环境光）。
+- **宿主命令与导航**：`play_sfx|<id>`（真实播放并写入 `node_script_sfx_played`）、`play_sfx_at|<id>|<x>|<y>`（带 `max_distance = 14.0` 空间 2D 衰减并递增 `spatial_sfx_played`）、`set_bgm|<layer>|<fade_sec>`（更新 `bgm_layer_weights`）、`set_minimap|<bool>` 与 `nav_find_path|<sx>|<sy>|<gx>|<gy>`。
+- **`Script3` `fx2d` FFI**：`fx2d.spawn_burst(x, y, preset, count)` 直接驱动 `ParticleEmitter2d` 与 `active_particles`；`fx2d.camera_shake(amp, sec)` 与 `fx2d.flash_tint(id, hex_rgb, sec)` 可直接调用（注：`fx2d.play_sfx` 仅向 `node_script_sfx_played` 追加日志，不调用 `audio_engine.play_sfx`，真实发声应统一通过 `play_sfx` / `play_sfx_at` 命令触发）。
+
 ## 时间、脚本和表现
 
 | 问题 | 已知行为 | 下一步需量化的差异 |
