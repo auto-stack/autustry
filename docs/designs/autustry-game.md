@@ -239,6 +239,14 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 3. **Stage H（[PLAN-030 已交付](../reports/030-onset-fog-minimap-pathfinder.md) · 战争迷雾、小地图与真寻路 RTS）**：交付 `4×4` `fog` 图层动态视野揭雾与切包重放、AGE `Minimap2dConfig` + 烘焙 `minimap_onset.png` 实时小地图、全峡谷通行图 + 受界 `32×32` Grid BFS 绕障寻路（修复 PLAN-029 `N-02`）与两角拉框 RTS 子集多选。
 4. **Stage I（[PLAN-031 已交付](../reports/031-onset-cte-mlog-save.md) · CTE 注册/调度、MLog 剧情与存读档）**：在 `onset_play.at` 引入对齐 PLAN-017/018 的票号实体注册表与四组调度器（多文件编译期生成仍留驻独立 `ac-av` 管线），接入提取自 `onset.msav` 的 4 段原版 MLog 目标/标志引擎（含突袭兵）、`evoke` 建造光束与 G7/E5 跨进程存读档。**至此 Stage F–I 全部本地交付。**
 
+### Stage J–L 原版 UX 与系统层演进规划
+
+基于 [Mindustry `40da0047a1` 第一关完整 UX/系统层源码分析](../reports/java-onset-ux-systems.md)，在 Stage B–I 可玩基线之上进一步补齐原版产品级体验：
+
+1. **Stage J（PLAN-032 · 系统菜单、真暂停与完整快捷键）**：对齐 `GameState.java`、`MenuFragment.java`、`PausedDialog.java`、`SettingsMenuDialog.java` 与 `Binding.java`，交付 `menu`/`playing`/`paused` 真暂停状态机、桌面主菜单覆层、暂停菜单、多槽位存读档（Slot 1–3）、真实 `audio_bus_vol` 音量与画质设置、原版 `Sector Objective` 面板与完整键位映射。
+2. **Stage K（PLAN-033 · 原版风格建造 HUD、建筑检查/配置面板与血条）**：对齐 `PlacementFragment.java`、`HudFragment.java`、`Block.buildConfiguration`、`Turret.java`、`UnitFactory.java`、`DuctBridge.java`，交付图标化分类建造栏、悬停造价卡、点击建筑检查/配置面板、射程圈与单位/建筑血条。
+3. **Stage L（PLAN-034 · 开场空投演出、启示 Guide 与光效/环境音）**：对齐 `CoreBlock.java`、`bundle.properties`（24 条 `onset.*` 引导）、`LExecutor.SetRuleI`（分阶段 `mapArea`）、`Fx.java` 与 `SoundLoop.java`。
+
 ## 最早能看见和验证什么
 
 - **可交互客户端**需要内容目录、真实业务菜单、设置往返和没有世界副作用的空闲状态。
