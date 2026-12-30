@@ -5,8 +5,8 @@ feature_name: onset-audio-fx
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
-plan_revision: 1
-current_step: 1
+plan_revision: 2
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-027]
 affects: [autustry]
@@ -31,7 +31,8 @@ touched_goals: []
 
 ## 2. 架构方案
 
-- **复用底层（零改动 `auto-ui` / `auto-lang`）**：直接复用 `D:/autostack/plan-artifacts/plan-024/autustry-unit-control/bin/age-2d-window.exe`（SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`）。
+- **复用底层（零改动 `auto-ui` / `auto-lang`）**：基于 PLAN-024 确切未改动提交 `auto-ui` `f88589b27a85505290061980ccda3441a3965536` + `auto-lang` `7e18869d7f` 在隔离工作树独立构建 `--release` `age-2d-window.exe`（`512 MiB` 栈储备），安装至 `D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe`（SHA-256 `920F9FF20B2C1FE128D6D9D0033BEDBAF4BE28E92C00BF377ACBCFF322392FD3`）。实测较 debug 播放器在加载 17 个原版 `.ogg` 时提速约 6 倍（`14.92s -> 2.46s–3.37s`）。
+- **震屏避让说明**：实测发现预建播放器中 `fx2d.camera_shake` / `cam_shake` 会置位 `camera_fx_enabled = true`，触发 `script.rs` 强制 `camera2d.follow(ppos)` 覆写 `browse_camera` / `Siege Cam`。为保持零 Rust 改动与自由/围城镜头稳定，Stage F r2 改用 `fx2d.spawn_burst` 粒子爆发 + 4 槽位膨胀冲击波环（`fx_ring_0..3`），暂不调用 `camera_shake`。
 - **资产与归属**：`assets/music/{game1,boss1,land}.ogg` + `assets/sounds/*.ogg`（14 文件），登记于 `assets/ATTRIBUTION.md`。
 - **上层 `examples/onset_play/build.py`**：
   - 定义 17 项 `SOUND_ASSETS` 映射并拷入 `<out>/audio/{music,sounds}/`。
@@ -88,17 +89,29 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 
 工作树：`D:/autostack/.wt/autustry-028/autustry`（分支 `plan-028-onset-audio-fx`）。
 产物根：`D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/`。
 
-- [ ] T-01 work · 依赖无 · 导入 17 个 Mindustry GPL-3.0 `.ogg` 文件至 `assets/{music,sounds}/`，更新 `assets/ATTRIBUTION.md` SHA-256 表。AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/build.py`（打包 `audio/`、`sound_assets`、`layered_bgm`、3 个 `particles`、`BGM: {kv.bgm}`），完成音频挂载后立即实测既有测试启动耗时。V01、AC-01。
-- [ ] T-03 work · 依赖 T-02 · 扩展 `examples/onset_play/onset_play.at`（精简增量，接入 BGM/SFX/空间音效、`fx2d.spawn_burst`、`fx2d.camera_shake`、4 槽位 `fx_ring_0..3` 冲击波环及切包恢复）。AC-02。
-- [ ] T-04 work · 依赖 T-03 · 新增并跑通 `tests/inspection/test_onset_audio_fx.py` 6/6，导出并高清目视核验 6 张截图，更新 `examples/onset_play/README.md`。V02、V03、AC-02、AC-03。
-- [ ] T-05 work · 依赖 T-04 · 全阶段回归（Stage F/E/D/C/B 全部 `<= 10.000s`）与卫生检查，工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 导入 17 个 Mindustry GPL-3.0 `.ogg` 文件至 `assets/{music,sounds}/`，更新 `assets/ATTRIBUTION.md` SHA-256 表。AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/build.py`（打包 `audio/`、`sound_assets`、`layered_bgm`、3 个 `particles`、`BGM: {kv.bgm}`），完成音频挂载后立即实测既有测试启动耗时。V01、AC-01。
+- [x] T-03 work · 依赖 T-02 · 扩展 `examples/onset_play/onset_play.at`（精简增量，接入 BGM/SFX/空间音效、`fx2d.spawn_burst`、4 槽位 `fx_ring_0..3` 冲击波环及切包恢复；因 `camera_fx_enabled` 会覆写 `browse_camera`，按 r2 避让 `camera_shake`）。AC-02。
+- [x] T-04 work · 依赖 T-03 · 新增并跑通 `tests/inspection/test_onset_audio_fx.py` 6/6，导出并高清目视核验 6 张截图，更新 `examples/onset_play/README.md`。V02、V03、AC-02、AC-03。
+- [x] T-05 work · 依赖 T-04 · 全阶段回归（Stage F/E/D/C/B 全部 `<= 10.000s`）与卫生检查，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/028-onset-audio-fx.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/028-onset-audio-fx.md`、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-028 r1 · outcome: pass · next: work。已同步 Stage B–E 偏离登记与 Stage F–I 路线（`f430e54`），正式启动 Stage F（音频、分层 BGM 与 Fx 爆炸/粒子特效），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-30 · stage: work · PLAN-028 r2 · outcome: execution_done · next: review (T-06)。
+- **工作树与提交**：`D:/autostack/.wt/autustry-028/autustry`（分支 `plan-028-onset-audio-fx`），实现提交 `25c7f46022f308a7d1ffa1aadbc7cc07f3523a03`（26 文件，`+607 / -50`，含 17 个原版 GPL-3.0 `.ogg` 音频资产与 `tests/inspection/test_onset_audio_fx.py`）。
+- **底层零源码改动 `--release` 播放器**：基于 `auto-ui` `f88589b27a85505290061980ccda3441a3965536` + `auto-lang` `7e18869d7f` 独立构建，安装至 `D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe`（`47,625,728` 字节，PE `SizeOfStackReserve = 536870912` / `512 MiB`，SHA-256 `920F9FF20B2C1FE128D6D9D0033BEDBAF4BE28E92C00BF377ACBCFF322392FD3`）；临时工作树与 `target-rel` 已清理。
+- **关键实测发现与处理**：(1) debug `kira` 解码 17 个原版 `.ogg` 达 `14.924s`，切换 `--release` 后降至 `2.43s–3.56s`；(2) `fx2d.camera_shake` / `cam_shake` 会置位 `camera_fx_enabled = true` 触发 `script.rs` 强制 `camera2d.follow(ppos)` 覆写 `browse_camera`，已移除震屏调用并记录至 `docs/designs/age-2d-runtime.md`，保留粒子爆发与 4 槽位膨胀冲击波环（`fx_ring_0..3`）；(3) 修复 `assets/ATTRIBUTION.md` 音频表格反引号格式。
+- **全阶段 30/30 日常回归（无 `--shots`，严格 `<= 10.000s`，总耗时 `66s`）**：
+  - Stage F `test_onset_audio_fx.py`：**6/6 PASS**（`0.130s`–`3.363s`）
+  - Stage E `test_onset_combat.py`：**6/6 PASS**（`0.293s`–`3.556s`）
+  - Stage D `test_onset_logistics.py`：**6/6 PASS**（`0.232s`–`2.750s`）
+  - Stage C `test_onset_build.py`：**6/6 PASS**（`0.116s`–`1.893s`）
+  - Stage B `test_onset_play.py`：**6/6 PASS**（`0.101s`–`2.664s`）
+- **截图与卫生**：`01_build_dust_fx.png`..`06_audio_fx_2048.png` 6/6 高清目视核验通过（`Siege Cam` 准确锁定 Malis Base 1/2，爆炸冲击波环、粒子火花、弹坑与 `BGM: ambient/combat/victory` 清晰无遮挡），提供 `Open-Onset-AudioFX.cmd`；`py_compile` 6/6 rc=0、Markdown 相对链接 `744/744`（0 失效）、`git diff --check` rc=0、`specs.json == 0`。
 
 ## 10. 待澄清事项
 
