@@ -51,3 +51,15 @@
 | `sounds/loopMineBeam.ogg` | 35831 | `16a01c44150024b801d0ac5c8b57104872dac8811493abceb777ef9f3914ce21` |
 | `sounds/uiButton.ogg` | 4735 | `f0ab7d4f81e7b23fcccd33b6c55a635e8919f84e4927bdcce027611ce2422c1c` |
 | `sounds/uiUnlock.ogg` | 7880 | `eb7f0cebb7ee0b6622be58883f76cba13c84456e426a643856faa838ba79139e` |
+
+## 补充音频素材（PLAN-034 · Stage L）
+
+以下 5 个 `.ogg` 文件（核心着陆与循环环境音）同样原样自上述 Mindustry `40da0047a1b78bd11d384ca5ea82e5722b84e0b5` `core/assets/sounds/` 导入，遵循 `GPL-3.0-only` 授权。
+
+| 相对路径（`assets/` 下） | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `sounds/coreLand.ogg` | 126211 | `f52cf6fb601bc11281221e1ddbdbab874d9fcb8278eee90967a86c783f7d065b` |
+| `sounds/loopDrill.ogg` | 53377 | `eb96521ee822eafc4d5f6a2b1606b828dab119d8ee8e60c4d4a9261af7f745a6` |
+| `sounds/loopSmelter.ogg` | 29846 | `6e4566543cf0bd8df79c1e0b836a6e14f534fb5ddadcd3adab1009986a4c36cb` |
+| `sounds/loopHum.ogg` | 49959 | `a8a11e2d4ae37924ac248fa8e8eddddf9caf1681afcc2c999e0569d85c66dc4b` |
+| `sounds/loopSteam.ogg` | 58651 | `05dcb9f35cddc6449cb22fbbbc90b84a9214d863164c589879f5b15786bab6cf` |

@@ -46,6 +46,8 @@ UNIT_REGIONS = [
     "stell", "stell-cell", "stell-treads", "stell-weapon",
     "breach", "breach-heat", "reinforced-block-3",
     "shell", "missile", "rubble-4-0", "scorch-1-0", "block-select", "circle", "white",
+    "core-bastion", "core-bastion-team-sharded", "core-bastion-thruster1", "core-bastion-thruster2",
+    "launchpod", "laser-white",
 ]
 
 HUD_ICON_SPECS = [
@@ -110,6 +112,11 @@ SOUND_ASSETS = {
     "sfx_mine": "sounds/loopMineBeam.ogg",
     "sfx_ui": "sounds/uiButton.ogg",
     "sfx_victory": "sounds/uiUnlock.ogg",
+    "sfx_core_land": "sounds/coreLand.ogg",
+    "sfx_loop_drill": "sounds/loopDrill.ogg",
+    "sfx_loop_smelter": "sounds/loopSmelter.ogg",
+    "sfx_loop_hum": "sounds/loopHum.ogg",
+    "sfx_loop_steam": "sounds/loopSteam.ogg",
 }
 
 # Starting player core basin in AGE coordinates (x_lo, x_hi, y_lo, y_hi inclusive).
@@ -195,7 +202,7 @@ def interface():
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE K[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE L[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -327,7 +334,8 @@ def interface():
                 dict(button("mm_l2", (24, 242, 252, 34), "Load Slot 2", "load_slot_2"), font_scale=.60, min_size=[252, 34]),
                 dict(button("mm_l3", (24, 284, 252, 34), "Load Slot 3", "load_slot_3"), font_scale=.60, min_size=[252, 34]),
                 dict(button("mm_set", (24, 336, 252, 38), "Settings [O]", "open_settings_from_menu"), font_scale=.64, min_size=[252, 38]),
-                text("mm_msg", 24, 392, 252, "[color=#6ef0a4]{kv.buildMsg}[/color]", .54),
+                dict(button("mm_intro", (24, 382, 252, 28), "Replay Intro", "intro_play"), font_scale=.56, min_size=[252, 28]),
+                text("mm_msg", 24, 416, 252, "[color=#6ef0a4]{kv.buildMsg}[/color]", .50),
             ]),
             panel("mm_card", (420, 140, 780, 440), [.016, .026, .044, .98], [
                 panel("mmc_acc", (0, 0, 780, 4), GOOD),
@@ -346,20 +354,21 @@ def interface():
                 ]),
             ]),
         ], visible=False),
-        # Stage K: Bottom-left Build HUD dock (open space under left rail, left of status bar).
+        # Stage K/L: Bottom-left Build HUD dock (open space under left rail, left of status bar).
         panel("hud_dock", (12, 628, 176, 80), CARD, [
             panel("hd_acc", (0, 0, 4, 80), GOOD),
             dict(button("b_hud", (12, 10, 152, 30), "Build HUD [Z]", "tog_palette"), font_scale=.62, min_size=[152, 30]),
-            text("hd_sub", 12, 48, 152, "[color=#93aec5]Click Bldg: Config[/color]", .50, True),
+            dict(button("b_guide", (12, 46, 84, 24), "Guide [L]", "tog_guide"), font_scale=.52, min_size=[84, 24]),
+            dict(button("b_intro", (102, 46, 62, 24), "Intro", "intro_play"), font_scale=.52, min_size=[62, 24]),
         ]),
-        # Stage K: Selected-block Cost & Stats Card (bottom-right clear of core & existing bars).
-        panel("cost_card", (806, 504, 266, 114), [.014, .024, .040, .96], [
+        # Stage K/L: Selected-block Cost & Stats Card (bottom-right clear of core & existing bars).
+        panel("cost_card", (806, 486, 266, 132), [.014, .024, .040, .96], [
             panel("cc_acc", (0, 0, 266, 3), ACCENT),
-            text("cc_hdr", 12, 10, 242, "[color=#ffbd68]{kv.costTitle}[/color]", .66),
-            text("cc_sz", 12, 34, 242, "[color=#93aec5]{kv.costMeta}[/color]", .52),
-            text("cc_cost", 12, 56, 242, "{kv.costItems}", .54),
-            text("cc_stat", 12, 78, 242, "[color=#e5e9f0]{kv.costStat}[/color]", .50),
-            text("cc_ok", 12, 94, 242, "{kv.costOk}", .48),
+            text("cc_hdr", 12, 10, 242, "[color=#ffbd68]{kv.costTitle}[/color]", .64),
+            text("cc_sz", 12, 34, 242, "[color=#93aec5]{kv.costMeta}[/color]", .50),
+            text("cc_cost", 12, 56, 242, "{kv.costItems}", .52),
+            text("cc_stat", 12, 78, 242, "[color=#e5e9f0]{kv.costStat}[/color]", .48),
+            text("cc_ok", 12, 102, 242, "{kv.costOk}", .48),
         ], visible=False),
         # Stage K: Building Inspect / Configuration Popup (Block.buildConfiguration).
         panel("inspect_panel", (356, 466, 442, 152), [.014, .024, .040, .97], [
@@ -407,6 +416,36 @@ def interface():
                 for cid, _cname, items in CAT_TABS
             ],
             text("cp_foot", 20, 298, 672, "[color=#93aec5]Pick a category and block -> live Cost Card & Ghost placement. Stage B-J right rail stays active.[/color]", .50),
+        ], visible=False),
+        # Stage L: Core Orbital Drop Intro Skip Bar (hidden unless intro_playing == 1).
+        panel("intro_skip_bar", (440, 520, 400, 54), [.012, .020, .036, .95], [
+            panel("isb_acc", (0, 0, 400, 3), ACCENT),
+            text("isb_txt", 16, 15, 256, "[color=#ffbd68]ORBITAL DROP · CORE BASTION[/color]", .58),
+            dict(button("isb_skip", (280, 12, 106, 30), "Skip Intro", "intro_skip"), font_scale=.56, min_size=[106, 30]),
+        ], visible=False),
+        # Stage L: Live Contextual Guide Toast (auto-shown on milestone advance).
+        panel("guide_toast", (356, 110, 568, 44), [.012, .022, .038, .94], [
+            panel("gt_acc", (0, 0, 4, 44), GOOD),
+            text("gt_txt", 14, 12, 430, "[color=#6ef0a4]Guide {kv.guideIdx}/24 ({kv.guideKey}):[/color] {kv.guideShort}", .48),
+            dict(button("gt_open", (452, 9, 72, 26), "Open [L]", "tog_guide"), font_scale=.50, min_size=[72, 26]),
+            dict(button("gt_cls", (530, 9, 28, 26), "X", "guide_toast_close"), font_scale=.52, min_size=[28, 26]),
+        ], visible=False),
+        # Stage L: Verbatim 24-entry Onset Field Guide Modal (bundle.properties:2439-2462).
+        panel("guide_modal", (356, 128, 668, 376), [.012, .020, .036, .97], [
+            panel("gm_acc", (0, 0, 668, 4), GOOD),
+            text("gm_hdr", 22, 14, 624, "[color=#6ef0a4]ONSET FIELD GUIDE · {kv.guideIdx}/24  ({kv.guideKey})[/color]", .70),
+            panel("gm_sep", (22, 48, 624, 1), LINE),
+            text("gm_b1", 22, 66, 624, "{kv.guideL1}", .56),
+            text("gm_b2", 22, 102, 624, "{kv.guideL2}", .56),
+            text("gm_b3", 22, 138, 624, "{kv.guideL3}", .56),
+            text("gm_b4", 22, 174, 624, "{kv.guideL4}", .56),
+            panel("gm_sep2", (22, 240, 624, 1), LINE),
+            text("gm_map", 22, 256, 624, "[color=#ffbd68]Sector Map Area Stage {kv.mapAreaStage}/3[/color]  ·  Bounds: {kv.mapAreaRect}", .52),
+            text("gm_note", 22, 284, 624, "[color=#93aec5]Verbatim Mindustry 40da0047a1 bundle.properties:2439-2462 (Erekir Sector 10).[/color]", .48),
+            dict(button("gm_prev", (22, 324, 104, 32), "< Prev", "guide_prev"), font_scale=.58, min_size=[104, 32]),
+            dict(button("gm_next", (136, 324, 104, 32), "Next >", "guide_next"), font_scale=.58, min_size=[104, 32]),
+            dict(button("gm_auto", (250, 324, 132, 32), "Current Step", "guide_auto"), font_scale=.56, min_size=[132, 32]),
+            dict(button("gm_cls", (526, 324, 120, 32), "Close [L]", "guide_close"), font_scale=.58, min_size=[120, 32]),
         ], visible=False),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -963,6 +1002,12 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         _rect_fn("reg_scorch", main_regs["scorch-1-0"], fb_regs["scorch-1-0"]),
         _rect_fn("reg_select", main_regs["circle"], fb_regs["circle"]),
         _rect_fn("reg_white", main_regs["white"], fb_regs["white"]),
+        _rect_fn("reg_core_base", main_regs["core-bastion"], fb_regs["core-bastion"]),
+        _rect_fn("reg_core_team", main_regs["core-bastion-team-sharded"], fb_regs["core-bastion-team-sharded"]),
+        _rect_fn("reg_thr1", main_regs["core-bastion-thruster1"], fb_regs["core-bastion-thruster1"]),
+        _rect_fn("reg_thr2", main_regs["core-bastion-thruster2"], fb_regs["core-bastion-thruster2"]),
+        _rect_fn("reg_pod", main_regs["launchpod"], fb_regs["launchpod"]),
+        _rect_fn("reg_laser_w", main_regs["laser-white"], fb_regs["laser-white"]),
         tile_kind_fn,
         nav_passable_fn,
     ]
@@ -1030,9 +1075,13 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="K",
+        stage="L",
         java_source_ref="40da0047a1",
         save_slots=3,
+        onset_guide_entries=24,
+        map_area_stages=3,
+        intro_assets=["core-bastion", "core-bastion-team-sharded", "core-bastion-thruster1", "core-bastion-thruster2", "launchpod", "coreLand.ogg"],
+        ambient_sounds=["loopDrill.ogg", "loopSmelter.ogg", "loopHum.ogg", "loopSteam.ogg"],
         categories=["distrib", "prod", "power", "defense", "craft", "units", "turret"],
         inspectable_blocks=[
             "breach", "tank-fabricator", "silicon-arc-furnace", "turbine-condenser",
@@ -1041,9 +1090,9 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         hp_bars_max=14,
         range_ring_enabled=True,
         icons_hud=dict(atlas="icons_hud", count=len(HUD_ICON_SPECS), sha256=icons_doc["sha256"]),
-        dialogs=["pause_modal", "settings_modal", "objective_modal", "menu_modal", "cat_palette_modal", "inspect_panel"],
+        dialogs=["pause_modal", "settings_modal", "objective_modal", "menu_modal", "cat_palette_modal", "inspect_panel", "guide_modal"],
         hotkeys=[
-            "WASD", "1-9", "Q", "E", "R", "M", "G", "B", "Z",
+            "WASD", "1-9", "Q", "E", "R", "M", "G", "B", "Z", "L",
             "H", "T", "V", "N", "P", "O", "J", "F", "X", "C", "U", "F5", "F9", "Esc",
         ],
         source_sha256=data.source_sha256,

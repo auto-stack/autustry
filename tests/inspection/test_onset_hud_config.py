@@ -103,8 +103,8 @@ def save_shot(temp: Path, shots_dir: Path | None, data: dict, label: str, out_na
 def check_manifest(root: Path):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"], "K")
-    check(c["stage"], "K")
+    check(m["stage"] in ("K", "L"), True)
+    check(c["stage"] in ("K", "L"), True)
     check(m["range_ring_enabled"], True)
     check(m["hp_bars_max"], 14)
     check(m["icons_hud"]["count"], 11)

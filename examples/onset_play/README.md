@@ -1,6 +1,6 @@
-# The Onset · Stage B–K：第一关完整可玩版本（含分类建造 HUD、检查配置、射程圈与血条）
+# The Onset · Stage B–L：第一关完整体验收官（含空投演出、24 条原版启示引导、地图解锁与环境音）
 
-基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–J 全部能力与 **Stage K** 分类图标建造面板、实时造价卡、建筑检查/配置面板、炮塔射程圈与动态单位/建筑血条（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
+基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–K 全部能力与 **Stage L** 核心轨道空投演出、24 条原版 `onset.*` 引导、三段 `mapArea` 解锁、武器枪口焰与循环环境音（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
 
 ## Stage B · 飞船与操控
 
@@ -78,11 +78,24 @@
 - **动态单位与建筑血条**：基于原版 AATLS `white` 区域渲染世界空间血条（友军 `stell` 选中/移动/受损时显示绿色血条，Malis 目标受损时显示品红血条，阵亡自动隐藏）。
 - **Stage J `N-01`/`N-02`/`N-03` 收口**：更新暂停横幅文案为 `[P] RESUME · [ESC] MENU`、打开 `settings_modal`/`objective_modal` 时自动隐藏小地图（保持既有按钮坐标不变），移除未读 `pending_load_slot`。
 
+## Stage L · 核心空投演出、24 条原版启示引导、分阶段 `mapArea` 解锁与光效/环境音
+
+- **核心轨道空投着陆演出（`CoreBlock.java`）**：绑入原版 `core-bastion-thruster1/2`、`launchpod` 与 `coreLand.ogg`；点击左下 `Intro` 或主菜单 `Replay Intro` 播放核心降落/推进器尾焰/着陆尘爆/冲击波环，支持 **`Skip Intro`** 或 `Esc` 一键跳过（默认冷启动直接可玩以保持 Stage B–K 回归高速）。
+- **全部 24 条原版 `onset.*` 启示引导（`bundle.properties:2439-2462`）**：`Guide [L]`（`key_descend`）打开可翻页引导弹窗（`1/24`–`24/24`，支持 `< Prev` / `Next >` / `Current Step`），里程碑达成时自动弹出紧凑顶部提示条 `guide_toast`。
+- **分阶段 `mapArea` 边界遮罩与解锁**：严格对齐 `onset.msav` 两段真实 `setrule mapArea`（Stage 1 `y=340` → `defDone` `y=300` → `openMap` `y=151`），在北侧峡谷绘制琥珀色边界幕帘 `map_area_bar`。
+- **武器枪口焰与循环环境音**：新增 3 槽枪口焰 `fx_muz_0..2` 与 4 个原版循环环境音（`loopDrill.ogg`、`loopSmelter.ogg`、`loopHum.ogg`、`loopSteam.ogg`，节流触发并记录 `ambientLoopTicks`）。
+- **诚实边界**：当前预建 AGE 2D 下持续左键拖拽框选暂以 **`Box Sel [B]` 两角框选** 实现；`Space` 与 `E` 共用 `interact`，真暂停使用 `P` / `Esc`。
+
 ## 回归
 
 ```powershell
 $player = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe'
-$out = 'D:/autostack/plan-artifacts/plan-033/autustry-hud-config/projects'
+$out = 'D:/autostack/plan-artifacts/plan-034/autustry-intro-guide/projects'
+# Stage L（6 项）
+foreach ($case in 'intro_guide_manifest','core_orbital_drop_intro_and_skip','verbatim_24_onset_guide_browse_and_auto_advance','staged_map_area_unlock_sequence','muzzle_fx_and_ambient_sound_loop','fallback_2048_intro_guide_parity') {
+    python -B tests/inspection/test_onset_intro_guide.py --root $out --player $player --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
 # Stage K（6 项）
 foreach ($case in 'hud_config_manifest','category_palette_and_cost_card','inspect_breach_range_ring_and_ammo','inspect_fab_and_bridge_rotate_config','unit_and_malis_hp_bars_dynamic','fallback_2048_hud_config_parity') {
     python -B tests/inspection/test_onset_hud_config.py --root $out --player $player --case $case

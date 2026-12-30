@@ -99,8 +99,8 @@ def save_shot(temp: Path, shots_dir: Path | None, data: dict, label: str, out_na
 def check_manifest(root: Path):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"] in ("H", "I", "J", "K"), True)
-    check(c["stage"] in ("H", "I", "J", "K"), True)
+    check(m["stage"] in ("H", "I", "J", "K", "L"), True)
+    check(c["stage"] in ("H", "I", "J", "K", "L"), True)
     check(m["fog"]["layer_index"], c["fog"]["layer_index"])
     check(m["fog"]["tile_id"], c["fog"]["tile_id"])
     check(m["fog"]["shrouded"] > 3000, True)
