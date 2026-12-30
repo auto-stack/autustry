@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-032
-status: executing
+status: execution_done
 feature_name: onset-menu-pause-hotkeys
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 0
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-031]
 affects: [autustry]
@@ -81,17 +81,18 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 工作树：`D:/autostack/.wt/autustry-032/autustry`（分支 `plan-032-onset-menu-pause-hotkeys`）。
 产物根：`D:/autostack/plan-artifacts/plan-032/autustry-menu-pause/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（`Pause`/`Menu`、`paused_banner`、4 个模态对话框、显式 `min_size`、`stage="J"`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`GameState` 三态机、真暂停早退、`audio_bus_vol`、3 槽存读档、`restart_sector`、完整快捷键）。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-Menu.cmd`、新增并跑通 `tests/inspection/test_onset_menu_pause.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-03 · 全阶段 54/54 日常回归（Stage J–B 均 `<= 10.000s`）。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（`Pause`/`Menu`、`paused_banner`、4 个模态对话框、显式 `min_size`、`stage="J"`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（`GameState` 三态机、真暂停早退、`audio_bus_vol`、3 槽存读档、`restart_sector`、完整快捷键）。AC-02。
+- [x] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-Menu.cmd`、新增并跑通 `tests/inspection/test_onset_menu_pause.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-03 · 全阶段 54/54 日常回归（Stage J–B 均 `<= 10.000s`）。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/032-onset-menu-pause-hotkeys.md`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/032-onset-menu-pause-hotkeys.md`、归档并受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-032 r1 · outcome: pass · next: work。Java `40da0047a1` UX/系统层源码分析已完成（`fc7ea0b`），正式启动 Stage J（系统菜单、真暂停、3 槽存读档、设置面板与完整快捷键）。语义基线为本计划首次提交的 §1 至 §8。
+2026-12-30 · stage: work · PLAN-032 r1 · outcome: execution_done · next: review。已交付 Stage J 全部功能并在截图核验中修复 `menu_modal` 打开时底层 HUD 穿透问题（`sync_game_state_ui` 在 `gameState == 0` 时隐藏 HUD 与小地图）；`py_compile` 10/10、`git diff --check` 零告警、54/54 日常回归全通过（首轮 52/54，2 项 Stage B 瞬时 I/O 超时复跑 3.682s/3.498s，`turbine_power_on_vent` 复跑 2.488s），6 张高清 PNG 全部晚于最终构建且复核无重叠，`saves/` 无残留。
 
 ## 10. 待澄清事项
 
