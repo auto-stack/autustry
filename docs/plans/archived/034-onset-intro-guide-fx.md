@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-034
-status: execution_done
+status: archived
 feature_name: onset-intro-guide-fx
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-033]
 affects: [autustry]
@@ -19,7 +19,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按 [Mindustry `40da0047a1` 第一关 UX/系统层源码分析](../reports/java-onset-ux-systems.md#三stage-lplan-034-开场空投演出启示-guide-与光效环境音)，在已合入归档的 **Stage K · PLAN-033** 之上推进 **Stage L（PLAN-034）**：**零改动 `auto-ui` / `auto-lang`**，复用 PLAN-028 `--release` `age-2d-window.exe`（`512 MiB` 栈），完成第一关完整体验收官：
+按 [Mindustry `40da0047a1` 第一关 UX/系统层源码分析](../../reports/java-onset-ux-systems.md#三stage-lplan-034-开场空投演出启示-guide-与光效环境音)，在已合入归档的 **Stage K · PLAN-033** 之上推进 **Stage L（PLAN-034）**：**零改动 `auto-ui` / `auto-lang`**，复用 PLAN-028 `--release` `age-2d-window.exe`（`512 MiB` 栈），完成第一关完整体验收官：
 - **核心轨道空投着陆演出（`CoreBlock.java`）**：绑入原版 `core-bastion-thruster1/2`、`launchpod` 与 `sounds/block/coreLand.ogg`；提供 `Replay Intro` 按钮（位于主菜单与暂停菜单，及 `intro_play` 动作；默认冷启动直接可玩以保持 Stage B–K 全部 60 项回归高速零回归）。播放期间展示降落舱影、`core-bastion` 下坠、双推进器尾焰、着陆尘爆 + 冲击波环 + `coreLand.ogg` / `music/land.ogg`，支持 **`Skip Intro`** 一键跳过并无缝交还 `evoke` 操控。
 - **全部 24 条原版 `onset.*` 启示引导（`bundle.properties:2439-2462`）**：将 Mindustry 原版 `onset.mine` 至 `onset.commandmode.mobile` 全部 24 条文本（`[accent]`/`[]` 转换为 AGE `[color=#ffbd68]...[/color]`）内置于可翻页 **`guide_modal`（`Guide [L]`，绑定常开路由 `key_descend`）**，支持 `Prev`/`Next` 浏览 `1/24`–`24/24`；同时在建造/战斗里程碑推进时自动切换紧凑顶部提示条 **`guide_toast`**（可随时关闭）。
 - **分阶段 `mapArea` 边界遮罩与解锁（`LExecutor.SetRuleI`）**：严格对照 `onset.msav` 中两段真实 zlib MLog 坐标：
@@ -47,7 +47,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：[Java UX/系统层源码分析](../reports/java-onset-ux-systems.md)、[上层设计](../designs/autustry-game.md#stage-jl-原版-ux-与系统层演进规划)、[总路线](../roadmaps/autustry.md)。
+- **来源与设计**：[Java UX/系统层源码分析](../../reports/java-onset-ux-systems.md)、[上层设计](../../designs/autustry-game.md#stage-jl-原版-ux-与系统层演进规划)、[总路线](../../roadmaps/autustry.md)。
 - **主线基线**：`D:/autostack/autustry` `main` `734f48a9534c6b955f5b64d12505930b41bebae1`。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-034/autustry`（分支 `plan-034-onset-intro-guide-fx`）开发实施；不改动 `auto-ui` / `auto-lang` / Mindustry 源仓、不修改 `plan-019..033` 产物、不推送远端、不写 `specs.json`。
 
@@ -89,10 +89,12 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-03 work · 依赖 T-02 · 构建 `main`/`compact`、生成 `Open-Onset-Complete.cmd`、新增并跑通 `tests/inspection/test_onset_intro_guide.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-03 · 全阶段 66/66 日常回归（Stage L–B 均 `<= 10.000s`）。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/034-onset-intro-guide-fx.md`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/034-onset-intro-guide-fx.md`、归档并受护清理（未推送远端）。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/034-onset-intro-guide-fx.md`。AC-05。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/034-onset-intro-guide-fx.md`、归档并受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-034 r1 · outcome: pass · next: work。Stage K（PLAN-033）已本地归档（`734f48a`），正式启动 Stage L（核心空投着陆演出、24 条原版启示引导、分阶段 `mapArea` 解锁与光效/环境音）。
 2026-12-30 · stage: work · PLAN-034 r1 · outcome: execution_done · next: review。已交付 Stage L 全部功能并修复 `03_guide_toast_auto_advance.png` 中 `cost_card` 末两行轻微重叠（`h=132`、`cc_ok y=102`）及 `test_onset_audio_fx.py` 音频清单计数（`>= 17`，共 22 条 SHA-256 全验）；`py_compile` 12/12、`git diff --check` 零告警、**66/66** 日常回归全通过（`0.066s`–`6.684s`，Stage L `0.068s`–`6.633s`），6 张高清 PNG 晚于最终构建且无重叠，`saves/` 无残留。
+2026-12-30 · stage: review · PLAN-034 r1 · outcome: pass · reviewed_commit: `d08b95f`（review commit `20c96c4`）· 独立终审首轮 **66/66** 全通过（`0.066s`–`6.873s`），6 张 PNG 复核通过。详见 [审查记录](../../reviews/034-onset-intro-guide-fx.md)。
+2026-12-30 · stage: merge · PLAN-034 r1 · outcome: archived · delivery: `14cb3e1` / `f68eb4f`（`range-diff` 等价）· 交付报告见 [034-onset-intro-guide-fx.md](../../reports/034-onset-intro-guide-fx.md)。至此 Stage J–L 全部本地交付，未推送远端。
