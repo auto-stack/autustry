@@ -211,6 +211,8 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 **SD-01 · PLAN-030 Stage H · 战争迷雾、实时小地图、网格寻路避障与拉框 RTS 指挥。** 在零改动 `auto-ui` / `auto-lang` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md) 新增 `4×4` `fog` `TileLayerV2`（`pass: "canopy"`, `order: 95`）与 `"__fog_unseen"` 遮罩瓦片（开局预揭开核心盆地半径 `24`，随 `evoke` / `stell` / 新建建筑通过 `set_tile` 动态揭雾，支持 `Fog` 开关与切包揭雾重放）、AGE `Minimap2dConfig` + 半透明烘焙 `minimap_onset.png` 实时小地图（支持 `Map` 开关）、由 `onset.msav` 导出的全峡谷通行图与受界 `32×32` Grid BFS 绕障寻路（青色拐点、不可达负例 `pathBlocked`，并关闭 PLAN-029 `N-02`）及 `Box Sel [B]` 两角拉框子集多选与定向移动。
 
+**SD-01 · PLAN-031 Stage I · CTE 实体注册/分组调度、原版 MLog 目标、`evoke` 建造光束与 G7/E5 会话存读档。** 在零改动 `auto-ui` / `auto-lang` 的前提下，扩展 [onset_play 验证工程](../../examples/onset_play/README.md) 引入对齐 PLAN-017/018 的单调票号实体注册表与四组调度器（`economy` / `combat` / `mlog_world` / `fx`，覆盖 11 类玩家建筑与 `stell`，槽位回收 `cteReused`、过期票号守卫；多文件编译期生成仍保持在独立 `ac-av` 管线）、提取 `onset.msav` 内 4 段真实 zlib 压缩 MLog 脚本（`breachAmmo` / `defStart` / `defDone` / `openMap`）驱动 5 步关卡目标与 `defStart` 突袭兵、金色 Sharded `evoke_build_beam` 建造光束，以及基于 AGE `kv_save` / `kv_load` + `emit_signal:post_load` 的 G7/E5 跨进程落盘存读档（含 `No Save Found` 负例保护）；同时通过显式 `min_size` 修复 `UiTree2d` 默认 `120×42` 导致的按钮重叠（关闭 PLAN-030 `N-02` / `N-03`）。
+
 ## Stage B–E 垂直切片偏离登记与 Stage F–I 演进设计
 
 ### 源码保真基线与当前偏离清单
@@ -235,7 +237,7 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 1. **Stage F（[PLAN-028 已交付](../reports/028-onset-audio-fx.md) · 音频与爆炸特效）**：原样导入 17 个 Mindustry `40da0047` GPL-3.0 `.ogg` 音频文件（3 首音乐 + 14 个 SFX），复用 AGE 2D 既有 `kira` 音频、`layered_bgm`（`ambient`/`combat`）、`play_sfx`/`play_sfx_at`、`ParticleEmitter2d`（`fx2d.spawn_burst`）与 4 槽位膨胀冲击波环（`fx_ring_0..3`），并基于未改动 `auto-ui` `f88589b27` 独立构建 `--release` 播放器（震屏因 `camera_fx_enabled` 覆写 `browse_camera` 暂缓启用）。
 2. **Stage G（[PLAN-029 已交付](../reports/029-onset-weapons-buildings-ai.md) · 源码级武器与 743 建筑实体化）**：按 `Damage.java` / `Vars.java` / `BulletType.java` 实现 `apply_armor`（`minArmorDamage = 0.1`）、`scale_bldg_dmg`（`breach = 0.3`）、`pierceCap = 2`、12 槽位飞行实弹 4 子步碰撞；导出 `743` 预设建筑清单并实体化 `16` 座 Malis 战术建筑（`2` 核心、`2` 守卫、`4` `breach`、`2` `tank-fabricator`、`6` `beryllium-wall-large`）+ `4` 动态敌方 `stell` 槽位；注册透明 `"__empty"` 瓦片经 `set_tile` 真实擦除摧毁建筑（`4096 ↔ 2048` 切包保持擦除），核心摧毁触发连锁爆破，接入友军 `stell` `850 HP`、`breach` 弹药缓冲与 `evoke` `RepairBeamWeapon` 修复。
 3. **Stage H（[PLAN-030 已交付](../reports/030-onset-fog-minimap-pathfinder.md) · 战争迷雾、小地图与真寻路 RTS）**：交付 `4×4` `fog` 图层动态视野揭雾与切包重放、AGE `Minimap2dConfig` + 烘焙 `minimap_onset.png` 实时小地图、全峡谷通行图 + 受界 `32×32` Grid BFS 绕障寻路（修复 PLAN-029 `N-02`）与两角拉框 RTS 子集多选。
-4. **Stage I（候选 · CTE 迁回、MLog 剧情与存档）**：将 `onset_play` 逻辑迁移回 PLAN-016–018 CTE 实体/组件架构，补齐 `world-processor`（MLog）第一关剧情/任务提示、`evoke` 建造光束与 G7/E5 存档读档。
+4. **Stage I（[PLAN-031 已交付](../reports/031-onset-cte-mlog-save.md) · CTE 注册/调度、MLog 剧情与存读档）**：在 `onset_play.at` 引入对齐 PLAN-017/018 的票号实体注册表与四组调度器（多文件编译期生成仍留驻独立 `ac-av` 管线），接入提取自 `onset.msav` 的 4 段原版 MLog 目标/标志引擎（含突袭兵）、`evoke` 建造光束与 G7/E5 跨进程存读档。**至此 Stage F–I 全部本地交付。**
 
 ## 最早能看见和验证什么
 
