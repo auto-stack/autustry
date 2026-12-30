@@ -123,8 +123,8 @@ def check_manifest(root: Path):
 
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"] in ("F", "G", "H", "I", "J"), True)
-    check(c["stage"] in ("F", "G", "H", "I", "J"), True)
+    check(m["stage"] in ("F", "G", "H", "I", "J", "K"), True)
+    check(c["stage"] in ("F", "G", "H", "I", "J", "K"), True)
     for folder in ("main", "compact"):
         proj = root / folder / "project"
         pj = read(proj / "project.json")

@@ -3380,6 +3380,7 @@ fn damage_enemy(me int, e int, raw_dmg int, bldg_pct int, pack str, gen int) Str
     if e == 2 && nhp > 0 { out = append_cmd(out, "kv_set|enemyDef1Hp|alive") }
     if e == 3 && nhp > 0 { out = append_cmd(out, "kv_set|enemyDef2Hp|alive") }
     if nhp <= 0 { out = append_cmd(out, destroy_single_enemy(me, e, pack, gen, 0)) }
+    out = append_cmd(out, sync_hp_bars(me, pack))
     return out
 }
 
@@ -3403,6 +3404,8 @@ fn damage_friendly_unit(me int, u int, raw_dmg int, pack str) Str {
         let _h2 = hide_node(st_hu_name(u))
         let _h3 = hide_node(st_wp_name(u))
         let _h4 = hide_node(st_sl_name(u))
+        let _h5 = hide_node(hp_bg_name(u))
+        let _h6 = hide_node(hp_fg_name(u))
         let nt = state.get_i32(me, "tanks", 1) - 1
         let _nt = state.set_i32(me, "tanks", nt)
         let tl = state.get_i32(me, "tanksLost", 0) + 1
@@ -3411,6 +3414,7 @@ fn damage_friendly_unit(me int, u int, raw_dmg int, pack str) Str {
         out = append_cmd(out, append_cmd("play_sfx|sfx_unit_explode;kv_set|tanks|" + fmt_tile(nt) + ";kv_set|tanksLost|" + fmt_tile(tl), cte_kv_sync(me)))
         out = append_cmd(out, spawn_fx_ring(me, ux, uy, 2, pack))
     }
+    out = append_cmd(out, sync_hp_bars(me, pack))
     return out
 }
 
@@ -3540,6 +3544,10 @@ fn step_combat(me int) Str {
     while s < 2 {
         let fid = 990000 + s
         if state.get_i32(fid, "a", 0) == 1 {
+            if state.get_i32(fid, "paused", 0) == 1 {
+                s = s + 1
+                continue
+            }
             if state.get_i32(fid, "pw", 0) == 0 {
                 if state.get_i32(me, "fabBlocked", 0) == 0 {
                     let _b = state.set_i32(me, "fabBlocked", 1)
@@ -3993,6 +4001,14 @@ fn ready(ctx str) Str {
     let _7 = state.set_f32(me, "last_y", 404.0)
     let _8 = state.set_str(me, "pack", pack)
     let _g = state.set_i32(me, "zone_gen", 1)
+    let _k0 = state.set_i32(me, "pal_open", 0)
+    let _k1 = state.set_i32(me, "pal_cat", 0)
+    let _k2 = state.set_i32(me, "insp_open", 0)
+    let _k3 = state.set_i32(me, "insp_kind", 0)
+    let _k4 = state.set_i32(me, "insp_slot", -1)
+    let _k5 = state.set_i32(me, "insp_tx", 0)
+    let _k6 = state.set_i32(me, "insp_ty", 0)
+    let _k7 = state.set_i32(me, "hpBarsShown", 0)
 
     let _e0 = state.set_i32(me, "beryllium", 150)
     let _e1 = state.set_i32(me, "graphite", 50)
@@ -4070,7 +4086,7 @@ fn ready(ctx str) Str {
     let k3 = ";kv_set|beryllium|150;kv_set|graphite|50;kv_set|silicon|30;kv_set|power|0;kv_set|powerLinks|0;kv_set|mined|0;kv_set|smelted|0"
     let k4 = ";kv_set|bores|0;kv_set|ducts|0;kv_set|walls|0;kv_set|routers|0;kv_set|bridges|0;kv_set|nodes|0;kv_set|crushers|0;kv_set|furnaces|0"
     let k5 = ";kv_set|routed|0;kv_set|bridged|0;kv_set|borePowered|0;kv_set|furnacePowered|0;kv_set|furnaceBlocked|0;kv_set|toolName|Fly / Fire;kv_set|dirName|East;kv_set|buildMsg|Ready"
-    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;kv_set|projHits|0;kv_set|pierceHits|0;kv_set|malisBldgsDestroyed|0;kv_set|chainDestroyed|0;kv_set|enemyTurretShots|0;kv_set|enemyUnitsSpawned|0;kv_set|turretNoAmmo|0;kv_set|stell0Hp|850;kv_set|tanksLost|0;kv_set|repaired|0;kv_set|minimap|true;kv_set|l_fog|true;kv_set|fogRevealed|0;kv_set|pathDetours|0;kv_set|pathWaypoints|0;kv_set|pathBlocked|0;kv_set|boxSelections|0;kv_set|boxMovedCount|0;kv_set|cteLive|0;kv_set|cteSerial|0;kv_set|cteReused|0;kv_set|cteVisits|0;kv_set|mlogStep|1;kv_set|mlogObj|Build Turbine (+60 Pwr);kv_set|mlogFlags|none;kv_set|mlogRaiders|0;kv_set|buildBeams|0;kv_set|saves|0;kv_set|loads|0;kv_set|loadBlocked|0;kv_set|gameState|playing;kv_set|paused|false;kv_set|modal|none;kv_set|activeSlot|1;kv_set|volMaster|100;kv_set|volMusic|100;kv_set|volSfx|100;set_minimap|true;ui_show|mm_overlay|true;ui_show|dot_mm|true;set_bgm|ambient|0.0;play_sfx|sfx_land"
+    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;kv_set|projHits|0;kv_set|pierceHits|0;kv_set|malisBldgsDestroyed|0;kv_set|chainDestroyed|0;kv_set|enemyTurretShots|0;kv_set|enemyUnitsSpawned|0;kv_set|turretNoAmmo|0;kv_set|stell0Hp|850;kv_set|tanksLost|0;kv_set|repaired|0;kv_set|minimap|true;kv_set|l_fog|true;kv_set|fogRevealed|0;kv_set|pathDetours|0;kv_set|pathWaypoints|0;kv_set|pathBlocked|0;kv_set|boxSelections|0;kv_set|boxMovedCount|0;kv_set|cteLive|0;kv_set|cteSerial|0;kv_set|cteReused|0;kv_set|cteVisits|0;kv_set|mlogStep|1;kv_set|mlogObj|Build Turbine (+60 Pwr);kv_set|mlogFlags|none;kv_set|mlogRaiders|0;kv_set|buildBeams|0;kv_set|saves|0;kv_set|loads|0;kv_set|loadBlocked|0;kv_set|gameState|playing;kv_set|paused|false;kv_set|modal|none;kv_set|activeSlot|1;kv_set|volMaster|100;kv_set|volMusic|100;kv_set|volSfx|100;kv_set|palCatName|Distrib;kv_set|palOpen|false;kv_set|inspOpen|false;kv_set|inspType|none;kv_set|inspTitle|Inspect;kv_set|inspStat1|-;kv_set|inspStat2|-;kv_set|inspStat3|-;kv_set|inspTogLbl|N/A;kv_set|fabPaused|0;kv_set|costTitle|-;kv_set|costMeta|-;kv_set|costItems|-;kv_set|costStat|-;kv_set|costOk|-;kv_set|hpBarsShown|0;kv_set|rangeRing|false;set_minimap|true;ui_show|mm_overlay|true;ui_show|dot_mm|true;set_bgm|ambient|0.0;play_sfx|sfx_land"
     let sl = ship + ";" + lay
     let kk1 = k1 + k2
     let kk2 = k3 + k4
@@ -4177,34 +4193,46 @@ fn update(ctx str) Str {
         }
     }
     out = append_cmd(out, cte_sched_tick(me, px, py))
+    out = append_cmd(out, sync_hp_bars(me, state.get_str(me, "pack", "main")))
     return out
 }
 
 fn wrap_place_fx(me int, tx int, ty int, res Str) Str {
     let pack = state.get_str(me, "pack", "main")
+    let cc = sync_cost_card(me, state.get_i32(me, "tool", 0))
     if res.contains("Placed") {
         let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_dust", 10)
         let fog_c = reveal_fog_circle(me, i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, 16.0)
         let bm = spawn_build_beam(me, tx, ty, pack)
-        return append_cmd(append_cmd(fog_c, bm), append_cmd("play_sfx_at|sfx_place|" + fmt_tile(tx) + "|" + fmt_tile(ty), res))
+        return append_cmd(append_cmd(fog_c, bm), append_cmd("play_sfx_at|sfx_place|" + fmt_tile(tx) + "|" + fmt_tile(ty), append_cmd(res, cc)))
     }
     if res.contains("Removed") {
         let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_dust", 12)
         let bm = spawn_build_beam(me, tx, ty, pack)
-        return append_cmd(bm, append_cmd("play_sfx_at|sfx_break|" + fmt_tile(tx) + "|" + fmt_tile(ty), res))
+        return append_cmd(bm, append_cmd("play_sfx_at|sfx_break|" + fmt_tile(tx) + "|" + fmt_tile(ty), append_cmd(res, cc)))
     }
     if res.contains("Mining") {
         let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_spark", 8)
         return append_cmd("play_sfx|sfx_mine", res)
     }
-    return res
+    return append_cmd(res, cc)
 }
 
 fn fire_at(ctx str) Str {
     let me = node2d.self_id()
     if state.get_i32(me, "gameState", 1) != 1 { return "" }
+    if state.get_i32(me, "pal_open", 0) == 1 { return "" }
     let tool = state.get_i32(me, "tool", 0)
-    if tool == 0 { return do_fire(me, true) }
+    if tool == 0 {
+        let cur0 = node2d.find("Cursor")
+        if cur0 > 0 {
+            let itx = f32_to_i32(me, node2d.get_x(cur0))
+            let ity = f32_to_i32(me, node2d.get_y(cur0))
+            let insp = try_inspect_bldg(me, itx, ity, state.get_str(me, "pack", "main"))
+            if insp != "" { return insp }
+        }
+        return do_fire(me, true)
+    }
     let cur = node2d.find("Cursor")
     if cur <= 0 { return "kv_set|buildMsg|Move cursor" }
     let tx = f32_to_i32(me, node2d.get_x(cur))
@@ -4280,13 +4308,17 @@ fn fire_at(ctx str) Str {
 fn select_tool(me int, tool int, pack str) Str {
     let _t = state.set_i32(me, "tool", tool)
     let _ut = state.set_i32(me, "ug_t", -1)
+    let cc = sync_cost_card(me, tool)
+    let close_p = close_palette_if_open(me)
+    let close_i = close_inspect_if_open(me)
+    let tail = append_cmd(cc, append_cmd(close_p, close_i))
     if tool == 0 {
         let _hg = hide_all_ghosts()
-        return append_cmd("play_sfx|sfx_ui", sync_tool_dots(0))
+        return append_cmd("play_sfx|sfx_ui", append_cmd(sync_tool_dots(0), tail))
     }
     let gc = ensure_ghost_cmds(me, tool, pack)
     let _ug = update_ghost(me, tool, state.get_i32(me, "dir", 0))
-    return append_cmd("play_sfx|sfx_ui", append_cmd(gc, sync_tool_dots(tool)))
+    return append_cmd("play_sfx|sfx_ui", append_cmd(gc, append_cmd(sync_tool_dots(tool), tail)))
 }
 
 fn rotate_dir(me int, delta int) Str {
@@ -4295,6 +4327,451 @@ fn rotate_dir(me int, delta int) Str {
     let t = state.get_i32(me, "tool", 0)
     if t > 0 { let _ug = update_ghost(me, t, nd) }
     return append_cmd("play_sfx|sfx_rotate", dir_kv(nd))
+}
+
+// --- Stage K: Categorized Build Palette, Cost Card, Building Inspect/Config, Range Ring & HP Bars ---
+
+fn is_build_tool(t int) bool {
+    if t >= 1 && t <= 4 { return true }
+    if t >= 6 && t <= 10 { return true }
+    if t == 12 || t == 13 { return true }
+    return false
+}
+
+fn tool_cost_be(t int) int {
+    if t == 1 { return 1 }
+    if t == 2 { return 40 }
+    if t == 3 { return 60 }
+    if t == 4 { return 6 }
+    if t == 6 { return 3 }
+    if t == 7 { return 5 }
+    if t == 8 { return 8 }
+    if t == 9 { return 10 }
+    if t == 10 { return 20 }
+    if t == 12 { return 30 }
+    if t == 13 { return 25 }
+    return 0
+}
+
+fn tool_meta(t int) str {
+    if t == 1 { return "1x1 · Distribution" }
+    if t == 2 { return "2x2 · Production" }
+    if t == 3 { return "3x3 · Power" }
+    if t == 4 { return "1x1 · Defense" }
+    if t == 6 { return "1x1 · Distribution" }
+    if t == 7 { return "1x1 · Distribution" }
+    if t == 8 { return "1x1 · Power" }
+    if t == 9 { return "2x2 · Production" }
+    if t == 10 { return "3x3 · Crafting" }
+    if t == 12 { return "3x3 · Units" }
+    if t == 13 { return "3x3 · Turret" }
+    return "-"
+}
+
+fn tool_cost_text(t int) str {
+    if t == 1 { return "Cost: Be 1" }
+    if t == 2 { return "Cost: Be 40" }
+    if t == 3 { return "Cost: Be 60" }
+    if t == 4 { return "Cost: Be 6" }
+    if t == 6 { return "Cost: Be 3" }
+    if t == 7 { return "Cost: Be 5" }
+    if t == 8 { return "Cost: Be 8" }
+    if t == 9 { return "Cost: Be 10" }
+    if t == 10 { return "Cost: Be 20" }
+    if t == 12 { return "Cost: Be 30" }
+    if t == 13 { return "Cost: Be 25" }
+    return "-"
+}
+
+fn tool_stat_text(t int) str {
+    if t == 1 { return "Moves mined/crafted items" }
+    if t == 2 { return "Mines wall ores (2x w/ power)" }
+    if t == 3 { return "+60 Pwr on 3x3 vent" }
+    if t == 4 { return "Reinforced defense wall" }
+    if t == 6 { return "Round-robin 3-way split" }
+    if t == 7 { return "Overpass span 2-4 tiles" }
+    if t == 8 { return "10-tile orthogonal power beam" }
+    if t == 9 { return "Crushes sand from walls" }
+    if t == 10 { return "1 Gr + 1 Sa -> 1 Si (powered)" }
+    if t == 12 { return "10 Be + 10 Si -> Stell tank" }
+    if t == 13 { return "85 dmg · 15t · 2 Be/shot" }
+    return "-"
+}
+
+fn sync_cost_card(me int, tool int) Str {
+    if !is_build_tool(tool) {
+        return "ui_show|cost_card|false;kv_set|costOk|-"
+    }
+    let be = state.get_i32(me, "beryllium", 0)
+    let need = tool_cost_be(tool)
+    var ok_txt = "[color=#6ef0a4]Affordable (" + fmt_tile(be) + " Be)[/color]"
+    if be < need { ok_txt = "[color=#ff6b7a]Need " + fmt_tile(need) + " Be (have " + fmt_tile(be) + ")[/color]" }
+    var vis = "true"
+    if state.get_i32(me, "gameState", 1) == 0 || state.get_i32(me, "modal", 0) != 0 { vis = "false" }
+    let a = "ui_show|cost_card|" + vis + ";kv_set|costTitle|" + tool_label(tool)
+    let b = ";kv_set|costMeta|" + tool_meta(tool) + ";kv_set|costItems|" + tool_cost_text(tool)
+    let c = ";kv_set|costStat|" + tool_stat_text(tool) + ";kv_set|costOk|" + ok_txt
+    return a + b + c
+}
+
+fn pal_cat_name(c int) str {
+    if c == 1 { return "Prod" }
+    if c == 2 { return "Power" }
+    if c == 3 { return "Defense" }
+    if c == 4 { return "Craft" }
+    if c == 5 { return "Units" }
+    if c == 6 { return "Turret" }
+    return "Distrib"
+}
+
+fn sync_palette_ui(me int) Str {
+    let open = state.get_i32(me, "pal_open", 0)
+    let cat = state.get_i32(me, "pal_cat", 0)
+    var pf = "false"
+    if open == 1 { pf = "true" }
+    let a = "ui_show|cat_palette_modal|" + pf + ";kv_set|palOpen|" + pf + ";kv_set|palCatName|" + pal_cat_name(cat)
+    let b = ";ui_show|cp_cat_0|" + dot_flag(cat, 0) + ";ui_show|cp_cat_1|" + dot_flag(cat, 1) + ";ui_show|cp_cat_2|" + dot_flag(cat, 2)
+    let c = ";ui_show|cp_cat_3|" + dot_flag(cat, 3) + ";ui_show|cp_cat_4|" + dot_flag(cat, 4) + ";ui_show|cp_cat_5|" + dot_flag(cat, 5)
+    let d = ";ui_show|cp_cat_6|" + dot_flag(cat, 6)
+    return a + b + c + d
+}
+
+fn close_palette_if_open(me int) Str {
+    if state.get_i32(me, "pal_open", 0) == 0 { return "" }
+    let _p = state.set_i32(me, "pal_open", 0)
+    return sync_palette_ui(me)
+}
+
+fn close_inspect_if_open(me int) Str {
+    if state.get_i32(me, "insp_open", 0) == 0 { return "" }
+    let _i = state.set_i32(me, "insp_open", 0)
+    let _k = state.set_i32(me, "insp_kind", 0)
+    let _s = state.set_i32(me, "insp_slot", -1)
+    let _hr = hide_node("turret_range_ring")
+    return "ui_show|inspect_panel|false;kv_set|inspOpen|false;kv_set|inspType|none;kv_set|rangeRing|false"
+}
+
+fn dir_name(d int) str {
+    if d == 1 { return "North" }
+    if d == 2 { return "West" }
+    if d == 3 { return "South" }
+    return "East"
+}
+
+fn spawn_range_ring(cx f32, cy f32, pack str) Str {
+    let sx = fmt_tile(f32_to_i32(node2d.self_id(), cx))
+    let sy = fmt_tile(f32_to_i32(node2d.self_id(), cy))
+    let a = "node_spawn|turret_range_ring|" + reg_select(pack) + "|" + sx + "|" + sy + "|30.0|30.0|4"
+    return a + ";node_set_modulate|turret_range_ring|#FFBD6834;set_visible|turret_range_ring|true"
+}
+
+fn refresh_inspect_panel(me int, pack str) Str {
+    let k = state.get_i32(me, "insp_kind", 0)
+    let s = state.get_i32(me, "insp_slot", -1)
+    if k == 0 || s < 0 { return close_inspect_if_open(me) }
+    var typ = "none"
+    var title = "Inspect"
+    var s1 = "-"
+    var s2 = "-"
+    var s3 = "Click Decon to refund full cost"
+    var tog_lbl = "N/A"
+    var ring_cmd = "kv_set|rangeRing|false"
+    if k == 1 {
+        let id = 994000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        let be = state.get_i32(me, "beryllium", 0)
+        typ = "breach"
+        title = "INSPECT · BREACH (3x3)"
+        var st = "Ready"
+        if be < 2 { st = "No Ammo (Need 2 Be)" }
+        s1 = "Status: " + st + "  /  Range: 15.0 tiles"
+        s2 = "Ammo: Be (" + fmt_tile(be) + " in core, 2/shot)"
+        s3 = "Damage: 85 (0.3x bldg, pierce 2)"
+        let bx = state.get_f32(id, "fx", 277.0)
+        let by = state.get_f32(id, "fy", 404.0)
+        ring_cmd = append_cmd(spawn_range_ring(bx, by, pack), "kv_set|rangeRing|true")
+    } else if k == 2 {
+        let id = 990000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        let pw = state.get_i32(id, "pw", 0)
+        let ps = state.get_i32(id, "paused", 0)
+        let prog = state.get_i32(id, "p", 0) * 50
+        typ = "tank-fabricator"
+        title = "INSPECT · TANK FAB (3x3)"
+        var pst = "Unpowered"
+        if pw == 1 { pst = "Powered" }
+        if ps == 1 { pst = pst + " (PAUSED)" }
+        s1 = "Power: " + pst + "  /  Progress: " + fmt_tile(prog) + "%"
+        s2 = "Recipe: 10 Be + 10 Si -> Stell (850 HP)"
+        s3 = "Use Pause/Resume to toggle production"
+        if ps == 1 { tog_lbl = "Resume Fab" } else { tog_lbl = "Pause Fab" }
+        let _hr = hide_node("turret_range_ring")
+    } else if k == 3 {
+        let id = 980000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        let pw = state.get_i32(id, "pw", 0)
+        let ig = state.get_i32(id, "in_gr", 0)
+        let isa = state.get_i32(id, "in_sa", 0)
+        typ = "silicon-arc-furnace"
+        title = "INSPECT · ARC FURNACE (3x3)"
+        var pst = "Unpowered"
+        if pw == 1 { pst = "Powered" }
+        s1 = "Power: " + pst + "  /  Smelted: " + fmt_tile(state.get_i32(me, "smelted", 0))
+        s2 = "Buffer: Gr " + fmt_tile(ig) + "  /  Sand " + fmt_tile(isa)
+        s3 = "Recipe: 1 Gr + 1 Sand -> 1 Silicon"
+        let _hr = hide_node("turret_range_ring")
+    } else if k == 4 {
+        let id = 910000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        typ = "turbine-condenser"
+        title = "INSPECT · TURBINE (3x3)"
+        s1 = "Output: +60 Pwr (on 3x3 vent)"
+        s2 = "Power Links: " + fmt_tile(state.get_i32(me, "powerLinks", 0))
+        s3 = "Connect Beam Nodes to power machines"
+        let _hr = hide_node("turret_range_ring")
+    } else if k == 5 {
+        let id = 965000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        let d = state.get_i32(id, "d", 0)
+        let ln = state.get_i32(id, "len", 0)
+        typ = "duct-bridge"
+        title = "INSPECT · DUCT BRIDGE (1x1)"
+        s1 = "Dir: " + dir_name(d) + "  /  Span: " + fmt_tile(ln) + " tiles"
+        s2 = "Bridged total: " + fmt_tile(state.get_i32(me, "bridged", 0))
+        s3 = "Click Rotate to re-aim and auto-link"
+        let _hr = hide_node("turret_range_ring")
+    } else if k == 6 {
+        let id = 960000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        typ = "duct-router"
+        title = "INSPECT · DUCT ROUTER (1x1)"
+        s1 = "Next Out RR: " + fmt_tile(state.get_i32(id, "rr", 0))
+        s2 = "Routed total: " + fmt_tile(state.get_i32(me, "routed", 0))
+        s3 = "Distributes items across adjacent ducts"
+        let _hr = hide_node("turret_range_ring")
+    } else if k == 7 {
+        let id = 900000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        let d = state.get_i32(id, "d", 0)
+        let pw = state.get_i32(id, "pw", 0)
+        typ = "plasma-bore"
+        title = "INSPECT · PLASMA BORE (2x2)"
+        var pst = "1x (No Power)"
+        if pw == 1 { pst = "2x (Powered)" }
+        s1 = "Dir: " + dir_name(d) + "  /  Rate: " + pst
+        s2 = "Total Mined: " + fmt_tile(state.get_i32(me, "mined", 0))
+        s3 = "Click Rotate to target another wall face"
+        let _hr = hide_node("turret_range_ring")
+    } else if k == 8 {
+        let id = 975000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        let d = state.get_i32(id, "d", 0)
+        typ = "cliff-crusher"
+        title = "INSPECT · CLIFF CRUSHER (2x2)"
+        s1 = "Dir: " + dir_name(d) + "  /  Output: Sand"
+        s2 = "Powered: " + fmt_tile(state.get_i32(id, "pw", 0))
+        s3 = "Feeds Sand into Silicon Arc Furnace"
+        let _hr = hide_node("turret_range_ring")
+    } else if k == 9 {
+        let id = 970000 + s
+        if state.get_i32(id, "a", 0) == 0 { return close_inspect_if_open(me) }
+        typ = "beam-node"
+        title = "INSPECT · BEAM NODE (1x1)"
+        s1 = "Powered: " + fmt_tile(state.get_i32(id, "pw", 0))
+        s2 = "Grid Links: " + fmt_tile(state.get_i32(me, "powerLinks", 0))
+        s3 = "Links orthogonal machines up to 10 tiles"
+        let _hr = hide_node("turret_range_ring")
+    }
+    let a = "ui_show|inspect_panel|true;kv_set|inspOpen|true;kv_set|inspType|" + typ
+    let b = ";kv_set|inspTitle|" + title + ";kv_set|inspStat1|" + s1 + ";kv_set|inspStat2|" + s2
+    let c = ";kv_set|inspStat3|" + s3 + ";kv_set|inspTogLbl|" + tog_lbl
+    return append_cmd(append_cmd(a + b + c, ring_cmd), "play_sfx|sfx_ui")
+}
+
+fn try_inspect_bldg(me int, tx int, ty int, pack str) Str {
+    var k = 0
+    var s = -1
+    let brs = find_breach_at(tx, ty)
+    if brs >= 0 { k = 1; s = brs }
+    if s < 0 { let fbs = find_fab_at(tx, ty); if fbs >= 0 { k = 2; s = fbs } }
+    if s < 0 { let fns = find_furn_at(tx, ty); if fns >= 0 { k = 3; s = fns } }
+    if s < 0 { let tbs = find_turb_at(tx, ty); if tbs >= 0 { k = 4; s = tbs } }
+    if s < 0 { let bds = find_bridge_at(tx, ty); if bds >= 0 { k = 5; s = bds } }
+    if s < 0 { let rts = find_router_at(tx, ty); if rts >= 0 { k = 6; s = rts } }
+    if s < 0 { let br2 = find_bore_at(tx, ty); if br2 >= 0 { k = 7; s = br2 } }
+    if s < 0 { let crs = find_crusher_at(tx, ty); if crs >= 0 { k = 8; s = crs } }
+    if s < 0 { let nds = find_node_at(tx, ty); if nds >= 0 { k = 9; s = nds } }
+    if s < 0 { return "" }
+    let _o = state.set_i32(me, "insp_open", 1)
+    let _k = state.set_i32(me, "insp_kind", k)
+    let _s = state.set_i32(me, "insp_slot", s)
+    let _x = state.set_i32(me, "insp_tx", tx)
+    let _y = state.set_i32(me, "insp_ty", ty)
+    return refresh_inspect_panel(me, pack)
+}
+
+fn insp_rotate_action(me int, pack str) Str {
+    let k = state.get_i32(me, "insp_kind", 0)
+    let s = state.get_i32(me, "insp_slot", -1)
+    if s < 0 { return "" }
+    var extra = ""
+    if k == 5 {
+        let id = 965000 + s
+        let nd = (state.get_i32(id, "d", 0) + 1) % 4
+        let _d = state.set_i32(id, "d", nd)
+        extra = recompute_bridges(me)
+        let _sv = show_bridge_visual(me, s)
+    } else if k == 6 {
+        let id = 960000 + s
+        let nrr = (state.get_i32(id, "rr", 0) + 1) % 4
+        let _r = state.set_i32(id, "rr", nrr)
+    } else if k == 7 {
+        let id = 900000 + s
+        let nd = (state.get_i32(id, "d", 0) + 1) % 4
+        let _d = state.set_i32(id, "d", nd)
+        let _sv = show_bore_visual(me, s)
+    } else if k == 8 {
+        let id = 975000 + s
+        let nd = (state.get_i32(id, "d", 0) + 1) % 4
+        let _d = state.set_i32(id, "d", nd)
+        let _sv = show_crusher_visual(me, s)
+    }
+    return append_cmd(append_cmd("play_sfx|sfx_rotate", extra), refresh_inspect_panel(me, pack))
+}
+
+fn insp_toggle_action(me int, pack str) Str {
+    let k = state.get_i32(me, "insp_kind", 0)
+    let s = state.get_i32(me, "insp_slot", -1)
+    if k != 2 || s < 0 { return "" }
+    let id = 990000 + s
+    var np = 1
+    if state.get_i32(id, "paused", 0) == 1 { np = 0 }
+    let _p = state.set_i32(id, "paused", np)
+    return append_cmd("kv_set|fabPaused|" + fmt_tile(np), refresh_inspect_panel(me, pack))
+}
+
+fn hp_bg_name(i int) str {
+    if i == 0 { return "hp_bg_0" }
+    if i == 1 { return "hp_bg_1" }
+    if i == 2 { return "hp_bg_2" }
+    if i == 3 { return "hp_bg_3" }
+    if i == 4 { return "hp_bg_4" }
+    if i == 5 { return "hp_bg_5" }
+    if i == 6 { return "hp_bg_6" }
+    if i == 7 { return "hp_bg_7" }
+    if i == 8 { return "hp_bg_8" }
+    if i == 9 { return "hp_bg_9" }
+    if i == 10 { return "hp_bg_10" }
+    if i == 11 { return "hp_bg_11" }
+    if i == 12 { return "hp_bg_12" }
+    return "hp_bg_13"
+}
+
+fn hp_fg_name(i int) str {
+    if i == 0 { return "hp_fg_0" }
+    if i == 1 { return "hp_fg_1" }
+    if i == 2 { return "hp_fg_2" }
+    if i == 3 { return "hp_fg_3" }
+    if i == 4 { return "hp_fg_4" }
+    if i == 5 { return "hp_fg_5" }
+    if i == 6 { return "hp_fg_6" }
+    if i == 7 { return "hp_fg_7" }
+    if i == 8 { return "hp_fg_8" }
+    if i == 9 { return "hp_fg_9" }
+    if i == 10 { return "hp_fg_10" }
+    if i == 11 { return "hp_fg_11" }
+    if i == 12 { return "hp_fg_12" }
+    return "hp_fg_13"
+}
+
+fn enemy_max_hp(e int) int {
+    if e < 2 { return 100 }
+    if e < 4 { return 50 }
+    return 140
+}
+
+fn hp_width_str(hp int, max_hp int) str {
+    if max_hp <= 0 || hp <= 0 { return "0.12" }
+    let pct = (hp * 100) / max_hp
+    if pct >= 95 { return "2.64" }
+    if pct >= 85 { return "2.34" }
+    if pct >= 75 { return "2.06" }
+    if pct >= 65 { return "1.78" }
+    if pct >= 55 { return "1.52" }
+    if pct >= 45 { return "1.24" }
+    if pct >= 35 { return "0.96" }
+    if pct >= 25 { return "0.68" }
+    if pct >= 15 { return "0.42" }
+    return "0.20"
+}
+
+fn hp_bar_cmd(idx int, wx f32, wy f32, hp int, max_hp int, fg_hex str, pack str) Str {
+    let sx = fmt_tile(f32_to_i32(node2d.self_id(), wx))
+    let sy = fmt_tile(f32_to_i32(node2d.self_id(), wy))
+    let bgn = hp_bg_name(idx)
+    let fgn = hp_fg_name(idx)
+    let fw = hp_width_str(hp, max_hp)
+    let bg = "node_spawn|" + bgn + "|" + reg_white(pack) + "|" + sx + "|" + sy + "|2.80|0.34|22;node_set_modulate|" + bgn + "|#120810EE;set_visible|" + bgn + "|true"
+    let fg = ";node_spawn|" + fgn + "|" + reg_white(pack) + "|" + sx + "|" + sy + "|" + fw + "|0.24|23;node_set_modulate|" + fgn + "|" + fg_hex + ";set_visible|" + fgn + "|true"
+    return bg + fg
+}
+
+fn hide_all_hp_bars() int {
+    var i = 0
+    while i < 14 {
+        let _1 = hide_node(hp_bg_name(i))
+        let _2 = hide_node(hp_fg_name(i))
+        i = i + 1
+    }
+    return 0
+}
+
+fn sync_hp_bars(me int, pack str) Str {
+    var out = ""
+    var shown = 0
+    // Slots 0..3: friendly stell tanks (show when selected, moving, or damaged).
+    var u = 0
+    while u < 4 {
+        let uid = 992000 + u
+        let alive = state.get_i32(uid, "a", 0)
+        let hp = state.get_i32(uid, "hp", 850)
+        let vis = alive == 1 && (hp < 850 || state.get_i32(uid, "sel", 0) == 1 || state.get_i32(uid, "ord", 0) == 1)
+        if vis {
+            let ux = state.get_f32(uid, "x", 0.0)
+            let uy = state.get_f32(uid, "y", 0.0) - 1.35
+            out = append_cmd(out, hp_bar_cmd(u, ux, uy, hp, 850, "#6EF0A4EE", pack))
+            shown = shown + 1
+        } else {
+            let _1 = hide_node(hp_bg_name(u))
+            let _2 = hide_node(hp_fg_name(u))
+        }
+        u = u + 1
+    }
+    // Slots 4..13: Malis tactical structures/cores (e=0..9, show when alive & damaged).
+    var e = 0
+    while e < 10 {
+        let eid = 998000 + e
+        let alive = state.get_i32(eid, "a", 0)
+        let hp = state.get_i32(eid, "hp", 0)
+        let mhp = enemy_max_hp(e)
+        if alive == 1 && hp < mhp {
+            let ex = state.get_f32(eid, "x", 0.0)
+            var yoff = 2.05
+            if e < 2 { yoff = 2.85 }
+            let ey = state.get_f32(eid, "y", 0.0) - yoff
+            out = append_cmd(out, hp_bar_cmd(4 + e, ex, ey, hp, mhp, "#FF5599EE", pack))
+            shown = shown + 1
+        } else {
+            let _1 = hide_node(hp_bg_name(4 + e))
+            let _2 = hide_node(hp_fg_name(4 + e))
+        }
+        e = e + 1
+    }
+    if shown != state.get_i32(me, "hpBarsShown", 0) {
+        let _s = state.set_i32(me, "hpBarsShown", shown)
+        out = append_cmd(out, "kv_set|hpBarsShown|" + fmt_tile(shown))
+    }
+    return out
 }
 
 // --- Stage J: GameState (menu/playing/paused), Multi-Slot Save/Load, Settings Audio & Restart ---
@@ -4323,19 +4800,28 @@ fn sync_game_state_ui(me int) Str {
     var show_hud = "true"
     var show_mm = "false"
     var show_vic = "false"
+    var show_cost = "false"
+    var show_pal = "false"
+    var show_insp = "false"
     if gs == 0 {
         show_hud = "false"
     } else {
-        if state.get_i32(me, "minimap", 1) == 1 { show_mm = "true" }
+        if m != 2 && m != 3 && state.get_i32(me, "minimap", 1) == 1 { show_mm = "true" }
         if state.get_i32(me, "victory", 0) == 1 { show_vic = "true" }
+        if m == 0 {
+            if is_build_tool(state.get_i32(me, "tool", 0)) { show_cost = "true" }
+            if state.get_i32(me, "pal_open", 0) == 1 { show_pal = "true" }
+            if state.get_i32(me, "insp_open", 0) == 1 { show_insp = "true" }
+        }
     }
     let a = "ui_show|pause_modal|" + dot_flag(m, 1) + ";ui_show|settings_modal|" + dot_flag(m, 2)
     let b = ";ui_show|objective_modal|" + dot_flag(m, 3) + ";ui_show|menu_modal|" + dot_flag(m, 4)
     let c = ";ui_show|paused_banner|" + pb + ";ui_show|rail|" + show_hud + ";ui_show|res_bar|" + show_hud
-    let d = ";ui_show|combat_bar|" + show_hud + ";ui_show|build_bar|" + show_hud + ";ui_show|status|" + show_hud
+    let d = ";ui_show|combat_bar|" + show_hud + ";ui_show|build_bar|" + show_hud + ";ui_show|status|" + show_hud + ";ui_show|hud_dock|" + show_hud
     let e = ";ui_show|mm_overlay|" + show_mm + ";set_minimap|" + show_mm + ";ui_show|victory_bar|" + show_vic
+    let k = ";ui_show|cost_card|" + show_cost + ";ui_show|cat_palette_modal|" + show_pal + ";ui_show|inspect_panel|" + show_insp
     let f = ";kv_set|gameState|" + state_label(gs) + ";kv_set|paused|" + pflag + ";kv_set|modal|" + modal_label(m)
-    return a + b + c + d + e + f
+    return a + b + c + d + e + k + f
 }
 
 fn set_gs_modal(me int, gs int, m int) Str {
@@ -4376,7 +4862,6 @@ fn do_save_slot(me int, slot int) Str {
 }
 
 fn do_load_slot(me int, slot int) Str {
-    let _as = state.set_i32(me, "pending_load_slot", slot)
     return "kv_load|" + slot_key(slot) + ";emit_signal|OnsetPlayCtrl|post_load"
 }
 
@@ -4538,6 +5023,13 @@ fn restart_sector(me int, pack str) Str {
     let _c58 = state.set_i32(me, "pathBlocked", 0)
     let _c59 = state.set_i32(me, "boxSelections", 0)
     let _c60 = state.set_i32(me, "boxMovedCount", 0)
+    let _ck0 = state.set_i32(me, "pal_open", 0)
+    let _ck1 = state.set_i32(me, "insp_open", 0)
+    let _ck2 = state.set_i32(me, "insp_kind", 0)
+    let _ck3 = state.set_i32(me, "insp_slot", -1)
+    let _ck4 = state.set_i32(me, "hpBarsShown", 0)
+    let _hr = hide_node("turret_range_ring")
+    let _hb = hide_all_hp_bars()
     let _m0 = init_enemy(0, 288.0, 314.0, 287, 314, 100, 5, 2.5, 1, 1)
     let _m1 = init_enemy(1, 294.0, 223.0, 293, 223, 100, 5, 2.5, 1, 2)
     let _m2 = init_enemy(2, 291.5, 322.5, 0, 0, 50, 6, 1.5, 2, 1)
@@ -4575,9 +5067,56 @@ fn navigate(ctx str) Str {
     var dk = read_flag(ctx, "l_dark")
     var bl = read_flag(ctx, "l_buildings")
 
+    // Stage K: Categorized Build Palette (PlacementFragment) & Building Inspect/Config actions.
+    if ctx.contains("event=ui_action:tog_palette;") || ctx.contains("event=ui_action:trade_use;") {
+        if state.get_i32(me, "gameState", 1) == 1 {
+            var np = 1
+            if state.get_i32(me, "pal_open", 0) == 1 { np = 0 }
+            let _po = state.set_i32(me, "pal_open", np)
+            let _ci = close_inspect_if_open(me)
+            return append_cmd("play_sfx|sfx_ui", append_cmd(_ci, sync_palette_ui(me)))
+        }
+        return ""
+    }
+    if ctx.contains("event=ui_action:close_palette;") {
+        let _po = state.set_i32(me, "pal_open", 0)
+        return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me))
+    }
+    if ctx.contains("event=ui_action:pal_cat_0;") { let _c = state.set_i32(me, "pal_cat", 0); return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me)) }
+    if ctx.contains("event=ui_action:pal_cat_1;") { let _c = state.set_i32(me, "pal_cat", 1); return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me)) }
+    if ctx.contains("event=ui_action:pal_cat_2;") { let _c = state.set_i32(me, "pal_cat", 2); return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me)) }
+    if ctx.contains("event=ui_action:pal_cat_3;") { let _c = state.set_i32(me, "pal_cat", 3); return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me)) }
+    if ctx.contains("event=ui_action:pal_cat_4;") { let _c = state.set_i32(me, "pal_cat", 4); return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me)) }
+    if ctx.contains("event=ui_action:pal_cat_5;") { let _c = state.set_i32(me, "pal_cat", 5); return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me)) }
+    if ctx.contains("event=ui_action:pal_cat_6;") { let _c = state.set_i32(me, "pal_cat", 6); return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me)) }
+    if ctx.contains("event=ui_action:insp_close;") {
+        return append_cmd("play_sfx|sfx_ui", close_inspect_if_open(me))
+    }
+    if ctx.contains("event=ui_action:insp_rotate;") {
+        return insp_rotate_action(me, pack)
+    }
+    if ctx.contains("event=ui_action:insp_toggle;") {
+        return insp_toggle_action(me, pack)
+    }
+    if ctx.contains("event=ui_action:insp_decon;") {
+        let tx = state.get_i32(me, "insp_tx", 0)
+        let ty = state.get_i32(me, "insp_ty", 0)
+        let res = wrap_place_fx(me, tx, ty, try_deconstruct(me, tx, ty))
+        return append_cmd(res, close_inspect_if_open(me))
+    }
+
     // Stage J: System menus, pause, settings volume, multi-slot save/load & restart.
     if ctx.contains("event=ui_action:key_esc;") {
         let m = state.get_i32(me, "modal", 0)
+        if m == 0 && state.get_i32(me, "gameState", 1) == 1 {
+            if state.get_i32(me, "pal_open", 0) == 1 {
+                let _po = state.set_i32(me, "pal_open", 0)
+                return append_cmd("play_sfx|sfx_ui", sync_palette_ui(me))
+            }
+            if state.get_i32(me, "insp_open", 0) == 1 {
+                return append_cmd("play_sfx|sfx_ui", close_inspect_if_open(me))
+            }
+        }
         if m == 2 || m == 3 {
             let ret = state.get_i32(me, "ret_modal", 1)
             if ret == 4 { return set_gs_modal(me, 0, 4) }
@@ -4763,8 +5302,10 @@ fn on_sig(ctx str) Str {
         let fog_r = replay_fog_revealed(me)
         let fog_s = sync_fog(fg)
         let mm_s = sync_minimap_flag(me)
+        let hp_s = sync_hp_bars(me, pack)
+        let cc_s = sync_cost_card(me, state.get_i32(me, "tool", 0))
         let se = append_cmd(ship, act)
-        let sel = append_cmd(append_cmd(se, lay), append_cmd(fog_r, append_cmd(fog_s, mm_s)))
+        let sel = append_cmd(append_cmd(se, lay), append_cmd(fog_r, append_cmd(fog_s, append_cmd(mm_s, append_cmd(hp_s, cc_s)))))
         var bname = "ambient"
         if state.get_i32(me, "bgm_state", 0) == 1 { bname = "combat" }
         var bkv = "ambient"

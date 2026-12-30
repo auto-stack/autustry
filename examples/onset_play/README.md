@@ -1,6 +1,6 @@
-# The Onset · Stage B–J：第一关完整可玩版本（含系统菜单、真暂停、多槽存读档与全快捷键）
+# The Onset · Stage B–K：第一关完整可玩版本（含分类建造 HUD、检查配置、射程圈与血条）
 
-基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–I 全部能力与 **Stage J** 系统菜单、真暂停状态机、3 槽存读档、设置面板（真实 `audio_bus_vol` 音量）、目标弹窗与完整快捷键（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
+基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–J 全部能力与 **Stage K** 分类图标建造面板、实时造价卡、建筑检查/配置面板、炮塔射程圈与动态单位/建筑血条（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
 
 ## Stage B · 飞船与操控
 
@@ -70,11 +70,24 @@
 - **`MenuFragment` 桌面主菜单覆层**：左栏（`Continue`、`New Sector (Reset)`、`Load Slot 1–3`、`Settings`）+ 右侧 Erekir Sector 10 战役卡片与 `minimap_onset` 预览。
 - **完整快捷键**：新增 `P`（真暂停）、`Esc`（菜单/返回）、`O`（设置）、`J`（目标）、`N`（小地图）、`B`（拉框）、`H`（TankFab）、`T`（Breach）、`V`（回核心）、`F5`/`F9`（活动槽快存/快读）；注：`Space` 在预建 AGE 2D 中与 `E` 共用 `interact` 回调。
 
+## Stage K · 分类图标建造 HUD、造价卡、建筑检查/配置面板、射程圈与血条
+
+- **分类图标建造面板（`Build HUD [Z]` / `trade_use`）**：按 Java `Category`（`Distrib` / `Prod` / `Power` / `Defense` / `Craft` / `Units` / `Turret`）展示 11 个原版 AATLS 图标卡片（`icons_hud.png` `11×64×64`），同时 100% 保留 Stage B–J 右侧建造栏。
+- **选中建筑造价与属性卡（`cost_card`）**：选择任一可建方块时实时显示尺寸、分类、造价、核心属性及可负担颜色提示（绿/红）。
+- **建筑检查/配置面板（`inspect_panel`）**：`[1] Fly / Fire` 模式下点击已建玩家建筑（空地与敌人仍正常射击）弹出专属面板：`breach`（弹药余量、`15.0` 格半透明射程圈 `turret_range_ring`）、`tank-fabricator`（配方/进度与 `Pause`/`Resume Fab`）、`silicon-arc-furnace`、`turbine-condenser`、`duct-bridge`（`Rotate` 自动重连）、`duct-router`、`plasma-bore`、`cliff-crusher`、`beam-node`。
+- **动态单位与建筑血条**：基于原版 AATLS `white` 区域渲染世界空间血条（友军 `stell` 选中/移动/受损时显示绿色血条，Malis 目标受损时显示品红血条，阵亡自动隐藏）。
+- **Stage J `N-01`/`N-02`/`N-03` 收口**：更新暂停横幅文案为 `[P] RESUME · [ESC] MENU`、打开 `settings_modal`/`objective_modal` 时自动隐藏小地图（保持既有按钮坐标不变），移除未读 `pending_load_slot`。
+
 ## 回归
 
 ```powershell
 $player = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe'
-$out = 'D:/autostack/plan-artifacts/plan-032/autustry-menu-pause/projects'
+$out = 'D:/autostack/plan-artifacts/plan-033/autustry-hud-config/projects'
+# Stage K（6 项）
+foreach ($case in 'hud_config_manifest','category_palette_and_cost_card','inspect_breach_range_ring_and_ammo','inspect_fab_and_bridge_rotate_config','unit_and_malis_hp_bars_dynamic','fallback_2048_hud_config_parity') {
+    python -B tests/inspection/test_onset_hud_config.py --root $out --player $player --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
 # Stage J（6 项）
 foreach ($case in 'menu_pause_hotkeys_manifest','true_pause_freezes_simulation_and_resumes','esc_pause_dialog_objective_and_settings_audio','multi_slot_save_load_and_restart_sector','menu_fragment_roundtrip_and_hotkeys','fallback_2048_menu_settings_parity') {
     python -B tests/inspection/test_onset_menu_pause.py --root $out --player $player --case $case

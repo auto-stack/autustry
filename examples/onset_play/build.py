@@ -45,7 +45,50 @@ UNIT_REGIONS = [
     "tank-fabricator", "tank-fabricator-top",
     "stell", "stell-cell", "stell-treads", "stell-weapon",
     "breach", "breach-heat", "reinforced-block-3",
-    "shell", "missile", "rubble-4-0", "scorch-1-0", "block-select", "circle",
+    "shell", "missile", "rubble-4-0", "scorch-1-0", "block-select", "circle", "white",
+]
+
+HUD_ICON_SPECS = [
+    ("duct", "block-duct-full"),
+    ("router", "block-duct-router-full"),
+    ("bridge", "block-duct-bridge-full"),
+    ("bore", "block-plasma-bore-full"),
+    ("crusher", "block-cliff-crusher-full"),
+    ("turbine", "block-turbine-condenser-full"),
+    ("node", "beam-node"),
+    ("wall", "beryllium-wall"),
+    ("furnace", "block-silicon-arc-furnace-full"),
+    ("fab", "block-tank-fabricator-full"),
+    ("breach", "block-breach-full"),
+]
+
+# Category cards shown in PlacementFragment-style Stage K build palette modal.
+CAT_TABS = [
+    (0, "Distrib", [
+        (0, "Duct", "1x1 · 1 Be", "Transports items", "tool_duct"),
+        (1, "Router", "1x1 · 3 Be", "Round-robin split", "tool_router"),
+        (2, "Bridge", "1x1 · 5 Be", "2-4 tile overpass", "tool_bridge"),
+    ]),
+    (1, "Prod", [
+        (3, "Plasma Bore", "2x2 · 40 Be", "Mines wall ores", "tool_bore"),
+        (4, "Cliff Crusher", "2x2 · 10 Be", "Crushes sand", "tool_crusher"),
+    ]),
+    (2, "Power", [
+        (5, "Turbine", "3x3 · 60 Be", "+60 Pwr on vent", "tool_turbine"),
+        (6, "Beam Node", "1x1 · 8 Be", "10-tile power beam", "tool_node"),
+    ]),
+    (3, "Defense", [
+        (7, "Be Wall", "1x1 · 6 Be", "Blocks fire", "tool_wall"),
+    ]),
+    (4, "Craft", [
+        (8, "Arc Furnace", "3x3 · 20 Be", "Gr+Sa -> Silicon", "tool_furnace"),
+    ]),
+    (5, "Units", [
+        (9, "Tank Fab", "3x3 · 30 Be", "10Be+10Si -> Stell", "tool_fab"),
+    ]),
+    (6, "Turret", [
+        (10, "Breach", "3x3 · 25 Be", "85dmg · 15t · 2Be", "tool_breach"),
+    ]),
 ]
 
 # 17 Mindustry 40da0047 GPL-3.0 audio assets (3 music + 14 SFX).
@@ -152,7 +195,7 @@ def interface():
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE J[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE K[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -202,9 +245,9 @@ def interface():
                  "[color=#6ef0a4]Obj {kv.mlogStep}/5: {kv.mlogObj}[/color]  /  [color=#93aec5]P:Pause  Esc:Menu  O:Settings  J:Obj  N:Map  H:Fab  T:Breach  V:Core  F5/F9:S/L[/color]", .52),
         ]),
         # Lightweight non-blocking top banner shown when paused via [P] without modal.
-        panel("paused_banner", (490, 112, 300, 34), [.020, .032, .052, .94], [
-            panel("pb_acc", (0, 0, 300, 3), ACCENT),
-            text("pb_txt", 12, 8, 276, "[color=#ffbd68]PAUSED · [P] OR [ESC] TO RESUME[/color]", .58, True),
+        panel("paused_banner", (470, 112, 340, 34), [.020, .032, .052, .94], [
+            panel("pb_acc", (0, 0, 340, 3), ACCENT),
+            text("pb_txt", 12, 8, 316, "[color=#ffbd68]PAUSED · [P] RESUME · [ESC] MENU[/color]", .56, True),
         ], visible=False),
         # Stage J: PausedDialog (mirrors mindustry.ui.dialogs.PausedDialog).
         panel("pause_modal", (360, 116, 560, 488), [.012, .020, .036, .97], [
@@ -230,7 +273,7 @@ def interface():
             text("pm_msg", 32, 356, 496, "[color=#93aec5]{kv.buildMsg}[/color]", .58, True),
             dict(button("pm_quit", (140, 424, 280, 36), "Quit to Main Menu", "quit_to_menu"), font_scale=.68, min_size=[280, 36]),
         ], visible=False),
-        # Stage J: SettingsMenuDialog (mirrors mindustry.ui.dialogs.SettingsMenuDialog).
+        # Stage J: SettingsMenuDialog (kept at exact Stage J coords; minimap hides while open to resolve N-02).
         panel("settings_modal", (310, 116, 660, 488), [.012, .020, .036, .97], [
             panel("st_acc", (0, 0, 660, 4), ACCENT),
             text("st_hdr", 24, 14, 612, "[color=#ffbd68]SETTINGS · AUDIO / GRAPHICS / CONTROLS[/color]", .76, True),
@@ -258,7 +301,7 @@ def interface():
             text("st_c4", 24, 376, 612, "[color=#6ef0a4]Note: Space shares interact with [E] in prebuilt AGE 2D; use [P] or [Esc] for pause.[/color]", .50),
             dict(button("st_back", (220, 430, 220, 34), "Back [Esc]", "close_submodal"), font_scale=.66, min_size=[220, 34]),
         ], visible=False),
-        # Stage J: Sector Objective Modal (verbatim SectorPresets + bundle.properties).
+        # Stage J: Sector Objective Modal (kept at exact Stage J coords; minimap hides while open to resolve N-02).
         panel("objective_modal", (330, 150, 620, 400), [.012, .020, .036, .97], [
             panel("ob_acc", (0, 0, 620, 4), GOOD),
             text("ob_hdr", 24, 16, 572, "[color=#6ef0a4]SECTOR 10 · THE ONSET (EREKIR)[/color]", .78, True),
@@ -302,6 +345,68 @@ def interface():
                             visible=True),
                 ]),
             ]),
+        ], visible=False),
+        # Stage K: Bottom-left Build HUD dock (open space under left rail, left of status bar).
+        panel("hud_dock", (12, 628, 176, 80), CARD, [
+            panel("hd_acc", (0, 0, 4, 80), GOOD),
+            dict(button("b_hud", (12, 10, 152, 30), "Build HUD [Z]", "tog_palette"), font_scale=.62, min_size=[152, 30]),
+            text("hd_sub", 12, 48, 152, "[color=#93aec5]Click Bldg: Config[/color]", .50, True),
+        ]),
+        # Stage K: Selected-block Cost & Stats Card (bottom-right clear of core & existing bars).
+        panel("cost_card", (806, 504, 266, 114), [.014, .024, .040, .96], [
+            panel("cc_acc", (0, 0, 266, 3), ACCENT),
+            text("cc_hdr", 12, 10, 242, "[color=#ffbd68]{kv.costTitle}[/color]", .66),
+            text("cc_sz", 12, 34, 242, "[color=#93aec5]{kv.costMeta}[/color]", .52),
+            text("cc_cost", 12, 56, 242, "{kv.costItems}", .54),
+            text("cc_stat", 12, 78, 242, "[color=#e5e9f0]{kv.costStat}[/color]", .50),
+            text("cc_ok", 12, 94, 242, "{kv.costOk}", .48),
+        ], visible=False),
+        # Stage K: Building Inspect / Configuration Popup (Block.buildConfiguration).
+        panel("inspect_panel", (356, 466, 442, 152), [.014, .024, .040, .97], [
+            panel("ip_acc", (0, 0, 442, 3), GOOD),
+            text("ip_hdr", 16, 10, 410, "[color=#ffbd68]{kv.inspTitle}[/color]", .68),
+            text("ip_s1", 16, 38, 410, "{kv.inspStat1}", .54),
+            text("ip_s2", 16, 60, 410, "{kv.inspStat2}", .54),
+            text("ip_s3", 16, 82, 410, "[color=#93aec5]{kv.inspStat3}[/color]", .50),
+            dict(button("ip_rot", (16, 108, 104, 28), "Rotate [R]", "insp_rotate"), font_scale=.56, min_size=[104, 28]),
+            dict(button("ip_tog", (128, 108, 122, 28), "{kv.inspTogLbl}", "insp_toggle"), font_scale=.54, min_size=[122, 28]),
+            dict(button("ip_del", (258, 108, 86, 28), "Decon", "insp_decon"), font_scale=.56, min_size=[86, 28]),
+            dict(button("ip_cls", (352, 108, 74, 28), "Close", "insp_close"), font_scale=.56, min_size=[74, 28]),
+        ], visible=False),
+        # Stage K: Categorized Icon Build Palette (PlacementFragment.java).
+        panel("cat_palette_modal", (356, 124, 712, 336), [.012, .020, .036, .97], [
+            panel("cp_acc", (0, 0, 712, 4), ACCENT),
+            text("cp_hdr", 20, 14, 520, "[color=#ffbd68]BUILD PALETTE · {kv.palCatName}[/color]", .72),
+            dict(button("cp_close", (596, 12, 96, 28), "Close [Z]", "close_palette"), font_scale=.58, min_size=[96, 28]),
+            *[
+                dict(button(f"cp_tab_{cid}", (20 + cid * 96, 52, 92, 28), cname, f"pal_cat_{cid}"),
+                     font_scale=.56, min_size=[92, 28])
+                for cid, cname, _items in CAT_TABS
+            ],
+            panel("cp_sep", (20, 88, 672, 1), LINE),
+            *[
+                panel(f"cp_cat_{cid}", (20, 102, 672, 186), [.016, .026, .044, .95], [
+                    ch
+                    for idx, (icon_i, bname, bcost, bdesc, bact) in enumerate(items)
+                    for ch in (
+                        panel(f"cp_card_{cid}_{idx}", (12 + idx * 218, 12, 208, 162), [.022, .036, .058, .98], [
+                            panel(f"cp_iconbg_{cid}_{idx}", (12, 14, 68, 68), [.008, .012, .020, 1.0], [
+                                control(f"cp_icon_{cid}_{idx}", (4, 4, 60, 60),
+                                        dict(type="texture_rect", atlas="icons_hud",
+                                             rect=[icon_i * 64, 0, 64, 64], fit="contain"),
+                                        visible=True),
+                            ]),
+                            text(f"cp_nm_{cid}_{idx}", 88, 16, 110, f"[color=#ffbd68]{bname}[/color]", .58),
+                            text(f"cp_cs_{cid}_{idx}", 88, 42, 110, f"[color=#6ef0a4]{bcost}[/color]", .50),
+                            text(f"cp_ds_{cid}_{idx}", 12, 92, 184, f"[color=#93aec5]{bdesc}[/color]", .49),
+                            dict(button(f"cp_sel_{cid}_{idx}", (12, 120, 184, 30), f"Select {bname}", bact),
+                                 font_scale=.56, min_size=[184, 30]),
+                        ]),
+                    )
+                ], visible=(cid == 0))
+                for cid, _cname, items in CAT_TABS
+            ],
+            text("cp_foot", 20, 298, 672, "[color=#93aec5]Pick a category and block -> live Cost Card & Ghost placement. Stage B-J right rail stays active.[/color]", .50),
         ], visible=False),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -598,6 +703,36 @@ def _save_minimap_png(path: Path, msav_path: Path, cores: list[dict]) -> dict:
     )
 
 
+def _save_hud_icons_png(path: Path, sprites_dir: Path) -> dict:
+    """Bake a single 11x64x64 RGBA8 sprite strip of real Mindustry block icons for Stage K UI."""
+    atlas = load_atlas(sprites_dir / "sprites.aatls")
+    strip = Image.new("RGBA", (64 * len(HUD_ICON_SPECS), 64), (0, 0, 0, 0))
+    page_cache: dict[str, Image.Image] = {}
+    for idx, (_key, rname) in enumerate(HUD_ICON_SPECS):
+        reg = atlas.by_name.get(rname)
+        if reg is None:
+            raise ValueError(f"missing HUD icon region {rname!r}")
+        page = atlas.pages[reg.page]
+        if page.name not in page_cache:
+            page_cache[page.name] = Image.open(sprites_dir / page.name).convert("RGBA")
+        x, y, rw, rh = reg.rect
+        crop = page_cache[page.name].crop((x, y, x + rw, y + rh))
+        if (rw, rh) != (64, 64):
+            crop = crop.resize((56, 56), Image.Resampling.NEAREST)
+            cell = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+            cell.paste(crop, (4, 4))
+            crop = cell
+        strip.paste(crop, (idx * 64, 0))
+    strip.save(path, format="PNG")
+    return dict(
+        id="icons_hud",
+        path=path.name,
+        width=strip.width,
+        height=strip.height,
+        sha256=sha256(path.read_bytes()).hexdigest(),
+    )
+
+
 def _extract_mlog_processors(msav_path: Path) -> dict:
     """Extract verbatim embedded zlib MLog scripts from onset.msav world-processor blocks."""
     raw = zlib.decompress(msav_path.read_bytes())
@@ -668,13 +803,14 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     fog_doc = dict(id="fog_shroud", path=fog_path.name, width=4, height=4,
                    sha256=sha256(fog_path.read_bytes()).hexdigest())
     minimap_doc = _save_minimap_png(project / "minimap_onset.png", msav, data.cores)
+    icons_doc = _save_hud_icons_png(project / "icons_hud.png", assets_root / "sprites")
 
     empty_ids = []
     fog_ids = []
     for ts_name in (ts4096, ts2048):
         ts_p = project / ts_name
         ts_d = json.loads(ts_p.read_bytes())
-        ts_d["atlases"].extend([fog_doc, minimap_doc])
+        ts_d["atlases"].extend([fog_doc, minimap_doc, icons_doc])
         eid = max(t["id"] for t in ts_d["tiles"]) + 1
         ts_d["tiles"].append(dict(id=eid, name="__empty", atlas="blank", rect=[0, 0, 4, 4], solid=False))
         fid = eid + 1
@@ -826,6 +962,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         _rect_fn("reg_rubble4", main_regs["rubble-4-0"], fb_regs["rubble-4-0"]),
         _rect_fn("reg_scorch", main_regs["scorch-1-0"], fb_regs["scorch-1-0"]),
         _rect_fn("reg_select", main_regs["circle"], fb_regs["circle"]),
+        _rect_fn("reg_white", main_regs["white"], fb_regs["white"]),
         tile_kind_fn,
         nav_passable_fn,
     ]
@@ -893,12 +1030,20 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="J",
+        stage="K",
         java_source_ref="40da0047a1",
         save_slots=3,
-        dialogs=["pause_modal", "settings_modal", "objective_modal", "menu_modal"],
+        categories=["distrib", "prod", "power", "defense", "craft", "units", "turret"],
+        inspectable_blocks=[
+            "breach", "tank-fabricator", "silicon-arc-furnace", "turbine-condenser",
+            "plasma-bore", "cliff-crusher", "duct-router", "duct-bridge", "beam-node",
+        ],
+        hp_bars_max=14,
+        range_ring_enabled=True,
+        icons_hud=dict(atlas="icons_hud", count=len(HUD_ICON_SPECS), sha256=icons_doc["sha256"]),
+        dialogs=["pause_modal", "settings_modal", "objective_modal", "menu_modal", "cat_palette_modal", "inspect_panel"],
         hotkeys=[
-            "WASD", "1-9", "Q", "E", "R", "M", "G", "B",
+            "WASD", "1-9", "Q", "E", "R", "M", "G", "B", "Z",
             "H", "T", "V", "N", "P", "O", "J", "F", "X", "C", "U", "F5", "F9", "Esc",
         ],
         source_sha256=data.source_sha256,
