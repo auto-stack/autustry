@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-036
-status: execution_done
+status: reviewed
 feature_name: aegis-sector-campaign
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 7
 depends_on: [PLAN-035]
 affects: [autustry]
@@ -88,7 +88,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-03 work · 依赖 T-02 · 新增 `examples/aegis_play/aegis_play.at`（电网、水网、冲击钻双门控采钨、钨墙、雷达、前线核心、Malis 战斗与 `Lake` 解锁、暂停/存读档/切包）。AC-02。
 - [x] T-04 work · 依赖 T-03 · 构建 `main`/`compact`、生成 `Open-Aegis-Play.cmd`、跑通 `test_aegis_play.py` 8/8、高清核验 6 张截图及 Onset 非回归 12/12。V02–V04、AC-02–AC-04。
 - [x] T-05 work · 依赖 T-04 · 编写 `examples/aegis_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/036-aegis-sector-campaign.md`。AC-05。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/036-aegis-sector-campaign.md`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/036-aegis-sector-campaign.md`、归档并受护清理（不推送 Stage N）。
 
 ## 9. 复审记录
@@ -96,3 +96,5 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 2026-12-30 · stage: new · PLAN-036 r1 · outcome: pass · next: work。Stage M（`cc6e806`）已推送至 `origin/main`，正式启动 Stage N（`Sector 88: Aegis` 完整可玩接入）。
 
 2026-12-30 · stage: work · PLAN-036 r1 · commit: `1af6906` (`1af6906208887aa1b64b023737a283f6e00e7e8d`) · outcome: `execution_done` · next: `T-06` 独立终审。`test_aegis_play.py` `8/8 PASS`（`0.073s`–`4.494s`），Onset 非回归 `12/12 PASS`（`test_onset_techtree_core.py` + `test_onset_play.py`，`0.087s`–`3.212s`），`extract_onset` `512×512 / 743 / 3` 完整等价，`py_compile 16/16 OK`、`git diff --check` 洁净、`saves/` 无残留；`6/6` 高清截图目视核验通过（`D:/autostack/plan-artifacts/plan-036/autustry-aegis-campaign/shots/`）。
+
+2026-12-30 · stage: review · PLAN-036 r1 · scope: `final` · reviewed_commit: `1af6906` (`1af6906208887aa1b64b023737a283f6e00e7e8d`) · outcome: `pass` · next: `T-07 merge`。详见 [独立终审报告](../reviews/036-aegis-sector-campaign.md)：`test_aegis_play.py` `8/8 PASS`（`0.165s`–`4.894s`）与 Onset 非回归 `12/12 PASS`（`0.097s`–`2.796s`），合计 `20/20 PASS`（首轮零重试、全 `<= 10.000s`），`extract_onset` `512 512 743 3`、`py_compile 16/16 OK`、`git diff --check` exit `0`、`saves/` 无残留、`specs.json` 计数 `0`；`6/6` 高清截图目视通过（零 HUD 重叠/截断），`SD-01` 确认无偏差；附非阻塞注记 `N-01`–`N-05`。
