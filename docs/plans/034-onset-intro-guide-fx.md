@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-034
-status: executing
+status: execution_done
 feature_name: onset-intro-guide-fx
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 0
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-033]
 affects: [autustry]
@@ -84,14 +84,15 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 工作树：`D:/autostack/.wt/autustry-034/autustry`（分支 `plan-034-onset-intro-guide-fx`）。
 产物根：`D:/autostack/plan-artifacts/plan-034/autustry-intro-guide/`。
 
-- [ ] T-01 work · 依赖无 · 拷贝 5 个 Mindustry GPL-3.0 音频至 `assets/sounds/` 并登记 `assets/ATTRIBUTION.md`；扩展 `examples/onset_play/build.py`（贴图/音频、`guide_modal`、`guide_toast`、`intro_skip_bar`、`b_guide`、`Replay Intro`、`stage="L"`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（核心空投着陆动画/跳过、24 条原版 `onset.*` 文本字典/翻页/自动推进、三段 `mapArea` 边界线解锁、枪口焰 `fx_muzzle_*` 与节流 `step_ambient_loops`）。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 构建 `main`/`compact`、生成 `Open-Onset-Complete.cmd`、新增并跑通 `tests/inspection/test_onset_intro_guide.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-03 · 全阶段 66/66 日常回归（Stage L–B 均 `<= 10.000s`）。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 拷贝 5 个 Mindustry GPL-3.0 音频至 `assets/sounds/` 并登记 `assets/ATTRIBUTION.md`；扩展 `examples/onset_play/build.py`（贴图/音频、`guide_modal`、`guide_toast`、`intro_skip_bar`、`b_guide`、`Replay Intro`、`stage="L"`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（核心空投着陆动画/跳过、24 条原版 `onset.*` 文本字典/翻页/自动推进、三段 `mapArea` 边界线解锁、枪口焰 `fx_muzzle_*` 与节流 `step_ambient_loops`）。AC-02。
+- [x] T-03 work · 依赖 T-02 · 构建 `main`/`compact`、生成 `Open-Onset-Complete.cmd`、新增并跑通 `tests/inspection/test_onset_intro_guide.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-03 · 全阶段 66/66 日常回归（Stage L–B 均 `<= 10.000s`）。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/034-onset-intro-guide-fx.md`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/034-onset-intro-guide-fx.md`、归档并受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-034 r1 · outcome: pass · next: work。Stage K（PLAN-033）已本地归档（`734f48a`），正式启动 Stage L（核心空投着陆演出、24 条原版启示引导、分阶段 `mapArea` 解锁与光效/环境音）。
+2026-12-30 · stage: work · PLAN-034 r1 · outcome: execution_done · next: review。已交付 Stage L 全部功能并修复 `03_guide_toast_auto_advance.png` 中 `cost_card` 末两行轻微重叠（`h=132`、`cc_ok y=102`）及 `test_onset_audio_fx.py` 音频清单计数（`>= 17`，共 22 条 SHA-256 全验）；`py_compile` 12/12、`git diff --check` 零告警、**66/66** 日常回归全通过（`0.066s`–`6.684s`，Stage L `0.068s`–`6.633s`），6 张高清 PNG 晚于最终构建且无重叠，`saves/` 无残留。
