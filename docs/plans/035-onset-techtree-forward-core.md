@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-035
-status: executing
+status: execution_done
 feature_name: onset-techtree-forward-core
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 0
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-034]
 affects: [autustry]
@@ -78,14 +78,16 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 工作树：`D:/autostack/.wt/autustry-035/autustry`（分支 `plan-035-onset-techtree-forward-core`）。
 产物根：`D:/autostack/plan-artifacts/plan-035/autustry-techtree-core/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（导出 `is_core_zone`、4 处 `core_zone_clusters`、`tech_dock`、`tech_modal`、显式 `min_size`、`stage="M"`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（12 节点科技树 DAG + `Tech Lock` 门控、`tool=16` 前线核心建造与双守卫、`Aegis` 解锁、Stage L `N-02`/`N-03` 收口）。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 构建 `main`/`compact`、生成 `Open-Onset-Campaign.cmd`、新增并跑通 `tests/inspection/test_onset_techtree_core.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-03 · 全阶段 72/72 日常回归（Stage M–B 均 `<= 10.000s`）。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（导出 `is_core_zone`、4 处 `core_zone_clusters`、`tech_dock`、`tech_modal`、显式 `min_size`、`stage="M"`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（12 节点科技树 DAG + `Tech Lock` 门控、`tool=16` 前线核心建造与双守卫、`Aegis` 解锁、Stage L `N-02`/`N-03` 收口）。AC-02。
+- [x] T-03 work · 依赖 T-02 · 构建 `main`/`compact`、生成 `Open-Onset-Campaign.cmd`、新增并跑通 `tests/inspection/test_onset_techtree_core.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-03 · 全阶段 72/72 日常回归（Stage M–B 均 `<= 10.000s`）。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/035-onset-techtree-forward-core.md`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/035-onset-techtree-forward-core.md`、归档并受护清理（不推送 Stage M）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-035 r1 · outcome: pass · next: work。Stage J–L 已全部推送至远端 `origin/main`（`276721c`），正式启动 Stage M（Erekir 科技树、前线核心建造与 `Sector 88: Aegis` 解锁）。
+
+2026-12-30 · stage: work · PLAN-035 r1 · commit: `345c2cb` (`345c2cb1642ccd66fd1ad6309b5fa4adbb02a5da`) · outcome: `execution_done` · next: `T-06` 独立终审。`72/72` 串行日常回归全部通过（`0.073s`–`7.324s`，全部 `<= 10.000s`）；补充 `10.000s` 守卫后复跑 `test_onset_techtree_core.py` `6/6 PASS`（`0.096s`–`4.842s`）；`py_compile 13/13 OK`、`git diff --check` 洁净、`saves/` 无残留；`6/6` 高清截图已生成于 `D:/autostack/plan-artifacts/plan-035/autustry-techtree-core/shots/`。
