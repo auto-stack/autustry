@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-036
-status: reviewed
+status: archived
 feature_name: aegis-sector-campaign
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-035]
 affects: [autustry]
@@ -46,7 +46,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：`E:/github/Mindustry/core/assets/maps/erekir/aegis.msav`、`Blocks.java`、`ErekirTechTree.java`、`SectorPresets.java`、[上层设计 · Stage M–O 规划](../designs/autustry-game.md#stage-mo-战役推进与引擎体验升级规划)、[总路线](../roadmaps/autustry.md)。
+- **来源与设计**：`E:/github/Mindustry/core/assets/maps/erekir/aegis.msav`、`Blocks.java`、`ErekirTechTree.java`、`SectorPresets.java`、[上层设计 · Stage M–O 规划](../../designs/autustry-game.md#stage-mo-战役推进与引擎体验升级规划)、[总路线](../../roadmaps/autustry.md)。
 - **主线基线**：`D:/autostack/autustry` `main`（已推送 `origin/main` `cc6e806`）。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-036/autustry`（分支 `plan-036-aegis-sector-campaign`）实施；不修改 `examples/onset_play/`、`auto-ui`、`auto-lang`、`Mindustry` 源仓与 `plan-019..035` 产物，不推送 Stage N，不写 `specs.json`。
 
@@ -89,7 +89,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-04 work · 依赖 T-03 · 构建 `main`/`compact`、生成 `Open-Aegis-Play.cmd`、跑通 `test_aegis_play.py` 8/8、高清核验 6 张截图及 Onset 非回归 12/12。V02–V04、AC-02–AC-04。
 - [x] T-05 work · 依赖 T-04 · 编写 `examples/aegis_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
 - [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/036-aegis-sector-campaign.md`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/036-aegis-sector-campaign.md`、归档并受护清理（不推送 Stage N）。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/036-aegis-sector-campaign.md`、归档并受护清理（不推送 Stage N）。
 
 ## 9. 复审记录
 
@@ -97,4 +97,6 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 2026-12-30 · stage: work · PLAN-036 r1 · commit: `1af6906` (`1af6906208887aa1b64b023737a283f6e00e7e8d`) · outcome: `execution_done` · next: `T-06` 独立终审。`test_aegis_play.py` `8/8 PASS`（`0.073s`–`4.494s`），Onset 非回归 `12/12 PASS`（`test_onset_techtree_core.py` + `test_onset_play.py`，`0.087s`–`3.212s`），`extract_onset` `512×512 / 743 / 3` 完整等价，`py_compile 16/16 OK`、`git diff --check` 洁净、`saves/` 无残留；`6/6` 高清截图目视核验通过（`D:/autostack/plan-artifacts/plan-036/autustry-aegis-campaign/shots/`）。
 
-2026-12-30 · stage: review · PLAN-036 r1 · scope: `final` · reviewed_commit: `1af6906` (`1af6906208887aa1b64b023737a283f6e00e7e8d`) · outcome: `pass` · next: `T-07 merge`。详见 [独立终审报告](../reviews/036-aegis-sector-campaign.md)：`test_aegis_play.py` `8/8 PASS`（`0.165s`–`4.894s`）与 Onset 非回归 `12/12 PASS`（`0.097s`–`2.796s`），合计 `20/20 PASS`（首轮零重试、全 `<= 10.000s`），`extract_onset` `512 512 743 3`、`py_compile 16/16 OK`、`git diff --check` exit `0`、`saves/` 无残留、`specs.json` 计数 `0`；`6/6` 高清截图目视通过（零 HUD 重叠/截断），`SD-01` 确认无偏差；附非阻塞注记 `N-01`–`N-05`。
+2026-12-30 · stage: review · PLAN-036 r1 · scope: `final` · reviewed_commit: `1af6906` (`1af6906208887aa1b64b023737a283f6e00e7e8d`) · outcome: `pass` · next: `T-07 merge`。详见 [独立终审报告](../../reviews/036-aegis-sector-campaign.md)：`test_aegis_play.py` `8/8 PASS`（`0.165s`–`4.894s`）与 Onset 非回归 `12/12 PASS`（`0.097s`–`2.796s`），合计 `20/20 PASS`（首轮零重试、全 `<= 10.000s`），`extract_onset` `512 512 743 3`、`py_compile 16/16 OK`、`git diff --check` exit `0`、`saves/` 无残留、`specs.json` 计数 `0`；`6/6` 高清截图目视通过（零 HUD 重叠/截断），`SD-01` 确认无偏差；附非阻塞注记 `N-01`–`N-05`。
+
+2026-12-30 · stage: merge · PLAN-036 r1 · delivery_commit: `8e6e274` (`1af6906` 变基 `range-diff` 等价快进合入本地 `main`，未推送) · outcome: `archived` · report: [036-aegis-sector-campaign.md](../../reports/036-aegis-sector-campaign.md)。合入后冒烟 `14/14 PASS`（`0.076s`–`3.992s`）；已登记 `autustry-036` 至留存策略并执行工作树/分支受护清理。
