@@ -6,7 +6,7 @@ author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 1
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-028]
 affects: [autustry]
@@ -82,17 +82,29 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 工作树：`D:/autostack/.wt/autustry-029/autustry`（分支 `plan-029-onset-weapons-buildings-ai`）。
 产物根：`D:/autostack/plan-artifacts/plan-029/autustry-weapons-ai/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（743 预设清单、`bldg_*` 图层索引 helper、`BUILD · STAGE G`、`stage="G"`）与 Stage B–F 阶段允许列表。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（护甲/穿透/建筑倍率、12 槽位飞行实弹 2 子步碰撞、16 座预设 Malis 建筑实体化与 `set_tile` 擦除、核心连锁爆破、友军 HP/阵亡、炮塔弹药、`evoke` 修复、切包擦除保持）。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 重建 `projects/{main,compact}`、生成 `Open-Onset-WeaponsAI.cmd`、新增并跑通 `tests/inspection/test_onset_weapons_ai.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-03 · 全阶段 36/36 日常回归（Stage G/F/E/D/C/B 均 `<= 10.000s`）。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（743 预设清单、`bldg_*` 图层索引 helper、透明 `__empty` 瓦片、`BUILD · STAGE G`、`stage="G"`）与 Stage B–F 阶段允许列表。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（护甲/穿透/建筑倍率、12 槽位飞行实弹 4 子步碰撞、16 座预设 Malis 建筑实体化与 `__empty` `set_tile` 擦除、核心连锁爆破、友军 HP/阵亡、炮塔弹药、`evoke` 修复、切包擦除保持）。AC-02。
+- [x] T-03 work · 依赖 T-02 · 重建 `projects/{main,compact}`、生成 `Open-Onset-WeaponsAI.cmd`、新增并跑通 `tests/inspection/test_onset_weapons_ai.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-03 · 全阶段 36/36 日常回归（Stage G/F/E/D/C/B 均 `<= 10.000s`）。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/029-onset-weapons-buildings-ai.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/029-onset-weapons-buildings-ai.md`、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-029 r1 · outcome: pass · next: work。PLAN-028（Stage F）已合入归档清理（`9de289c`），正式启动 Stage G（源码级武器/实弹/护甲穿透与 `onset.msav` 预设敌方建筑/AI），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-30 · stage: work · PLAN-029 r1 · outcome: execution_done · next: review (T-06)。
+- **工作树与提交**：`D:/autostack/.wt/autustry-029/autustry`（分支 `plan-029-onset-weapons-buildings-ai`），提交 `392d4e748445af407f02c1e784099a84ea8e8b69`（8 文件，`+853 / -141`，含新增 `tests/inspection/test_onset_weapons_ai.py`）。零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` `age-2d-window.exe`。
+- **关键工程发现与解决**：(1) `TileMapV2::set_tile` 校验并拒绝 `tile_id=0`，已在主备图块集注册透明 `"__empty"` 瓦片（`atlas="blank"`）并导出 `tile_empty_id()`，实测被摧毁的 `beryllium-wall-large` 与 `core-bastion` 均真实从瓦片层擦除且 `4096 ↔ 2048` 切包不复活；(2) 将高速实弹子步数由 `2` 升至 `4`（`vx * 0.25`）彻底消除隧穿；(3) 友军 `breach` 单批装填上限设为 `8`（`2 Be/shot`，4 发/批），Stage F `fabricate_stell_and_turret_fire_fx` 在开火后拆除炮塔退回 `25 Be` 避免飞行途中持续耗尽铍矿。
+- **全阶段 36/36 日常回归（无 `--shots`，严格 `<= 10.000s`）**：
+  - Stage G `test_onset_weapons_ai.py`：**6/6 PASS**（`0.184s`–`3.964s`；`projHits=11, pierceHits=4, enemyTurretShots=1, stell0Hp=680, repaired=6, enemyUnitsSpawned=2, turretNoAmmo=1, chainDestroyed=12, malisBldgsDestroyed=14, victory=true`）
+  - Stage F `test_onset_audio_fx.py`：**6/6 PASS**（`0.082s`–`2.236s`，其中 `fabricate_stell_and_turret_fire_fx` 修复后复跑 `1.996s` PASS）
+  - Stage E `test_onset_combat.py`：**6/6 PASS**（`0.099s`–`2.235s`）
+  - Stage D `test_onset_logistics.py`：**6/6 PASS**（`0.130s`–`2.547s`）
+  - Stage C `test_onset_build.py`：**6/6 PASS**（`0.102s`–`1.936s`）
+  - Stage B `test_onset_play.py`：**6/6 PASS**（`0.108s`–`2.867s`）
+- **截图与卫生**：`01_pierce_wall_breach.png`..`06_weapons_ai_2048.png` 6/6 高清目视核验通过；`py_compile` 7/7 OK、Markdown 相对链接 `757/757`（0 失效）、`git diff --check` rc=0、`specs.json == 0`。
 
 ## 10. 待澄清事项
 
