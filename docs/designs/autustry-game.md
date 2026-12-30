@@ -247,6 +247,14 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 2. **Stage K（[PLAN-033 已交付](../reports/033-onset-hud-config-hp.md) · 原版风格建造 HUD、建筑检查/配置面板与血条）**：对齐 `PlacementFragment.java`、`HudFragment.java`、`Block.buildConfiguration`、`Turret.java`、`UnitFactory.java`、`DuctBridge.java`，交付 `Build HUD [Z]` 7 分类图标面板（`icons_hud.png`）、实时造价与可负担属性卡（`cost_card`）、点击已建玩家建筑弹出检查/配置面板（`breach` `15.0` 格射程圈、`tank-fabricator` `10 Be + 10 Si` 启停、`duct-bridge` 旋转重连等）与基于 `white` 区域的动态单位/建筑血条（同时收口 Stage J `N-01`/`N-02`/`N-03`）。
 3. **Stage L（[PLAN-034 已交付](../reports/034-onset-intro-guide-fx.md) · 开场空投演出、启示 Guide 与光效/环境音）**：对齐 `CoreBlock.java`、`bundle.properties:2439-2462`（24 条 `onset.*` 引导）、`LExecutor.SetRuleI`（`defDone` `AGE y=300` / `openMap` `AGE y=151`）、`Fx.java` 与 `SoundLoop.java`，交付核心轨道空投演出（含 `Skip Intro`/`Esc` 跳过）、`Guide [L]` 24 条原版引导与自动 `guide_toast`、三段 `mapArea` 边界幕帘、枪口焰与 4 个新增原版循环环境音（共 22 个 `.ogg`）。**至此 Stage J–L 全部本地交付。**
 
+### Stage M–O 战役推进与引擎体验升级规划
+
+基于 Mindustry `40da0047a1` 的 `ErekirTechTree.java` 与 `SectorPresets.java`，在第一关 `onset` 已完整可玩的基础上继续推进战役闭环：
+
+1. **Stage M（PLAN-035 · Erekir 科技树、前线核心建造与 Sector 88 `aegis` 解锁）**：交付交互式 12 节点科技树弹窗（含前置依赖 DAG、真实资源研发扣费、可选 `Tech Lock` 强制研究门槛）、对齐 `onset.msav` 4 处真实 `4×4` `core-zone` 的前线 `core-bastion` 建造（含空地/敌核存活负例守卫）及 `SectorComplete(onset) + Research(duct-router) + Research(duct-bridge)` → **`Sector 88: Aegis` 解锁**。
+2. **Stage N（PLAN-036 · 规划中 · Sector 2 `aegis.msav` 可玩接入）**：导入 `aegis.msav`，接入液体导管、`vent-condenser`、`impact-drill`、钨矿采集与跨扇区发射切换。
+3. **Stage O（PLAN-037 · 候选 · AGE 2D 底层 UX 专项增强）**：评估并单列引擎层增强（左键持续拖拽框选/铺管、`Space` 暂停键拆分、`Minimap2dConfig` `512×512` 边界扫描、`camera_shake` 与 `browse_camera` 共存），附完整 WindRest Haven 兼容性回归。
+
 ## 最早能看见和验证什么
 
 - **可交互客户端**需要内容目录、真实业务菜单、设置往返和没有世界副作用的空闲状态。
