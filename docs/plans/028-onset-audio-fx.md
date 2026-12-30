@@ -1,0 +1,105 @@
+---
+plan_id: PLAN-028
+status: executing
+feature_name: onset-audio-fx
+author: [antigravity]
+created_at: 2026-12-30
+updated_at: 2026-12-30
+plan_revision: 1
+current_step: 1
+total_steps: 7
+depends_on: [PLAN-027]
+affects: [autustry]
+supersedes_spec_components: []
+new_spec_components: []
+touched_goals: []
+---
+
+# PLAN-028 · Stage F：原版 GPL-3.0 音频、分层 BGM 与 Fx 爆炸/粒子特效
+
+## 0. 变更摘要
+
+按 [Stage F–I 演进设计](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage E · PLAN-027** 之上启动 **Stage F（PLAN-028）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-024 预建 `age-2d-window.exe`（`kira 0.9` OGG Vorbis、`layered_bgm`、`play_sfx` / `play_sfx_at`、`ParticleEmitter2d` / `fx2d.spawn_burst`、`fx2d.camera_shake`），为 `examples/onset_play/` 接入完整原版音画与爆炸反馈闭环：
+- **原版音频资产导入**：从 `E:/autustry-010-check/Mindustry/core/assets/` 原样导入 **17 个** Mindustry `40da0047` GPL-3.0 `.ogg` 文件（`3` 首音乐 + `14` 个 SFX）至 `assets/music/` 与 `assets/sounds/`，在 `assets/ATTRIBUTION.md` 登记完整 SHA-256。
+- **分层 BGM 与音效**：`ambient`（`game1.ogg`）/`combat`（`boss1.ogg`）实时淡入淡出，开局播 `land.ogg`、通关播 `uiUnlock.ogg`；建造/拆除/旋转/造兵/采矿/开火/命中/单位与核心爆炸分别触发原版 `Sounds.java` 对应音效（近场用 `play_sfx_at`，全局战斗与 UI 用 `play_sfx`）。
+- **`Fx` 粒子、冲击波环与震屏**：配置 3 个零速率突发粒子发射器（`fx_dust`、`fx_spark`、`fx_explode`）与 4 槽位 `circle` 膨胀冲击波环（`fx_ring_0..3`，直接整数桶 `999000+i`），搭配 `fx2d.camera_shake` 增强开火、爆破与核心摧毁打击感；日间地图不开启压暗场景的 `light_spawn`。
+- **早期性能门禁**：完成 `build.py` 音频挂载后立即实测 debug `kira` OGG 解码对既有 `<= 10.000s` 测试的启动耗时影响。
+
+## 1. 目标
+
+在不破坏 Stage B–E 任何 HUD 坐标、gameplay 行为与日常 `<= 10.000s` 验收门禁的前提下，交付 `The Onset` 原版 BGM/SFX、`Fx` 粒子、爆炸冲击波环与震屏闭环，并通过 6 项新增自动化测试、高清截图目视核验、全阶段回归与独立终审。
+
+## 2. 架构方案
+
+- **复用底层（零改动 `auto-ui` / `auto-lang`）**：直接复用 `D:/autostack/plan-artifacts/plan-024/autustry-unit-control/bin/age-2d-window.exe`（SHA-256 `AF6DBC5E3B6727D6C284CF04834511C8D150E12D563F17A1123F24EE8A5326FE`）。
+- **资产与归属**：`assets/music/{game1,boss1,land}.ogg` + `assets/sounds/*.ogg`（14 文件），登记于 `assets/ATTRIBUTION.md`。
+- **上层 `examples/onset_play/build.py`**：
+  - 定义 17 项 `SOUND_ASSETS` 映射并拷入 `<out>/audio/{music,sounds}/`。
+  - 写入 `project.json` 的 `sound_assets`、`layered_bgm`（`ambient`=`bgm_ambient` 初值 `1.0`、`combat`=`bgm_combat` 初值 `0.0`）与 `particles`（`fx_dust`、`fx_spark`、`fx_explode`，零速率突发，复用主图集 `circle` 矩形）。
+  - 在既有 `status` 面板 `(200, 628, 980, 80)` 文本中追加 `BGM: {kv.bgm}`，零改动任何面板/按钮坐标。
+  - 保持 `UNIT_REGIONS` 为 43 项（复用已有 `circle`、`bullet`、`scorch-1-0`、`rubble-4-0`）。
+- **上层 `examples/onset_play/onset_play.at`（`typed_ffi: true` / `Script3`）**：
+  - 严格控制净增量精简（`<= ~140` 行，含生成尾段总行数 `<= 3,660` 行），保障编译耗时与 `<= 10.000s` 裕量。
+  - 新增直接整数桶 `999000+i`（`i in 0..4`）管理 4 槽位冲击波环 `fx_ring_0..3`，惰性推进（仅 `fx_active > 0` 时执行）。
+  - 所有真实发声统一通过返回命令字符串发射 `play_sfx|<id>` / `play_sfx_at|<id>|<tx>|<ty>` / `set_bgm|<layer>|<fade>`（注：`fx2d.play_sfx` 仅记日志不发声）；粒子与震屏通过 `fx2d.spawn_burst` 与 `fx2d.camera_shake` 触发。
+  - `restore_all_visuals` / `zone_entered` 重置 `fx_ring` 生成标记，确保 `4096 ↔ 2048` 切包无残留并保留 `kv.bgm` 与 `layered_bgm`。
+
+## 3. 技术栈
+
+Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），预建 AGE 2D dev 二进制（`kira 0.9` OGG Vorbis，无窗确定性 mock 音频后端）。
+
+## 4. 需求分析与背景调查
+
+- **来源与设计**：[上层设计 · Stage F–I 演进](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../roadmaps/autustry.md)、[底层设计 · 音频粒子盘点](../designs/age-2d-runtime.md#既有音频粒子与导航能力盘点供-stage-fh-复用)。
+- **主线基线**：`D:/autostack/autustry` `main` `f430e54`（已完成 Stage B–E 偏离登记与 Stage F–I 路线同步）；`auto-ui` 与 `auto-lang` 保持未改动。
+- **授权范围**：仅在 `D:/autostack/.wt/autustry-028/autustry`（分支 `plan-028-onset-audio-fx`）开发实施；不修改 `auto-ui` / `auto-lang`、不修改既有 `plan-019..027` 产物、不推送远端、不写 `specs.json`。
+
+## 5. 详细设计
+
+### 规范增量
+
+- **SD-01 · `docs/designs/autustry-game.md`**：扩展 `examples/onset_play/` 至 Stage F，导入并绑定 17 个 Mindustry `40da0047` GPL-3.0 `.ogg` 音频（`3` 音乐 + `14` SFX）、`layered_bgm`（`ambient`/`combat`）、3 个突发粒子发射器（`fx_dust`/`fx_spark`/`fx_explode`）、4 槽位 `circle` 膨胀冲击波环与 `fx2d.camera_shake`，支持 `4096 ↔ 2048` 切包恢复。关联 `AC-01`–`AC-04`。
+- **底层引擎规范**：无增量（零改动 `auto-ui` / `auto-lang`）。
+
+### 另行声明的文档更新
+
+归档时同步更新 `docs/designs/autustry-game.md`、`docs/roadmaps/autustry.md`、`examples/onset_play/README.md` 与 `docs/reports/028-onset-audio-fx.md`。不写 `specs.json`。
+
+## 6. 测试设计
+
+以下初始均为**未执行**；work 执行并记录，review 独立复跑与核验。全部日常无 `--shots` 用例使用预建项目与预建 `age-2d-window.exe`，禁止隐式编译，单项严格 `<= 10.000s`（`limit_sec = 9.4`）。
+
+- **V01 · 资产与清单校验**：`test_onset_audio_fx.py --case audio_assets_and_manifest_parity`，校验 17 个 `.ogg` 文件存在于 `assets/` 与 `project/audio/`、SHA-256 与 `assets/ATTRIBUTION.md` 一致、`project.json` 含 17 项 `sound_assets`、2 层 `layered_bgm` 与 3 个 `particles`。
+- **V02 · 音画特效闭环 (`tests/inspection/test_onset_audio_fx.py`)**：6 项（`audio_assets_and_manifest_parity`、`ambient_bgm_and_build_sfx_fx`、`evoke_fire_and_mine_beam_fx`、`fabricate_stell_and_turret_fire_fx`、`malis_core_explosion_and_victory_audio`、`fallback_2048_audio_fx_parity`），校验 `bgm_layer_weights`、`node_script_sfx_played`、`spatial_sfx_played`、`active_particles > 0` 与 2048 切包一致性。
+- **V03 · 截图高清目视核验**：`--shots` 导出 `01_build_dust_fx.png`..`06_audio_fx_2048.png` 至 `D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/shots/`，逐张高清确认粒子与冲击波环可见、位置准确、日间亮度正常、`status` 无遮挡截断。
+- **V04 · 全阶段回归、文档卫生与独立终审**：复跑 Stage F/E/D/C/B 全部用例（单项 `<= 10.000s`），检查 `py_compile`、Markdown 相对链接、`git diff --check` 与 `specs.json == 0`；`T-06` 独立终审出具 `pass`。
+
+## 7. 验收标准
+
+- **AC-01 · V01**：17 个原版 GPL-3.0 `.ogg` 音频 SHA-256 与 `ATTRIBUTION.md` 一致，主备包清单完整。
+- **AC-02 · V02**：`test_onset_audio_fx.py` 6/6 全部通过且单项 `<= 10.000s`，完整覆盖 BGM 切换、SFX/空间音效、粒子与冲击波环、胜利音效及 2048 切包。
+- **AC-03 · V03**：6 张截图均晚于最终构建并经高清目视核验通过，无 HUD 重叠或画面异常压暗。
+- **AC-04 · V04**：Stage E/D/C/B 既有回归全部通过且单项 `<= 10.000s`；语法/链接/`git diff --check`/`specs.json` 检查通过。
+- **AC-05 · V04**：独立 `T-06` 终审出具 `pass`。
+
+## 8. 执行步骤
+
+共享计划单写：`D:/autostack/autustry/docs/plans/028-onset-audio-fx.md`。
+工作树：`D:/autostack/.wt/autustry-028/autustry`（分支 `plan-028-onset-audio-fx`）。
+产物根：`D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/`。
+
+- [ ] T-01 work · 依赖无 · 导入 17 个 Mindustry GPL-3.0 `.ogg` 文件至 `assets/{music,sounds}/`，更新 `assets/ATTRIBUTION.md` SHA-256 表。AC-01。
+- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/build.py`（打包 `audio/`、`sound_assets`、`layered_bgm`、3 个 `particles`、`BGM: {kv.bgm}`），完成音频挂载后立即实测既有测试启动耗时。V01、AC-01。
+- [ ] T-03 work · 依赖 T-02 · 扩展 `examples/onset_play/onset_play.at`（精简增量，接入 BGM/SFX/空间音效、`fx2d.spawn_burst`、`fx2d.camera_shake`、4 槽位 `fx_ring_0..3` 冲击波环及切包恢复）。AC-02。
+- [ ] T-04 work · 依赖 T-03 · 新增并跑通 `tests/inspection/test_onset_audio_fx.py` 6/6，导出并高清目视核验 6 张截图，更新 `examples/onset_play/README.md`。V02、V03、AC-02、AC-03。
+- [ ] T-05 work · 依赖 T-04 · 全阶段回归（Stage F/E/D/C/B 全部 `<= 10.000s`）与卫生检查，工作树提交并置 `execution_done`。V04、AC-04。
+- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/028-onset-audio-fx.md` 并置 `reviewed`。AC-05。
+- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/028-onset-audio-fx.md`、归档并执行受护清理（未推送远端）。
+
+## 9. 复审记录
+
+2026-12-30 · stage: new · PLAN-028 r1 · outcome: pass · next: work。已同步 Stage B–E 偏离登记与 Stage F–I 路线（`f430e54`），正式启动 Stage F（音频、分层 BGM 与 Fx 爆炸/粒子特效），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+## 10. 待澄清事项
+
+若 debug `kira` 在启动时解码 17 个 `.ogg` 文件（尤其 `game1.ogg` + `boss1.ogg`）导致既有 Stage B–E 任一日常测试超过 `9.4s` / `10.000s`，立即暂停并上报实测耗时（SFX-only vs SFX+Music）。
