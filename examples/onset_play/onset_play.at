@@ -679,6 +679,7 @@ fn tool_label(t int) str {
     if t == 12 { return "Tank Fab" }
     if t == 13 { return "Breach Turret" }
     if t == 14 { return "Select Stell" }
+    if t == 15 { return "Box Select" }
     return "Fly / Fire"
 }
 
@@ -687,13 +688,308 @@ fn sync_tool_dots(t int) Str {
     let b = ";ui_show|dot_t3|" + dot_flag(t, 3) + ";ui_show|dot_t4|" + dot_flag(t, 4) + ";ui_show|dot_t5|" + dot_flag(t, 5)
     let c = ";ui_show|dot_t6|" + dot_flag(t, 6) + ";ui_show|dot_t7|" + dot_flag(t, 7) + ";ui_show|dot_t8|" + dot_flag(t, 8)
     let d = ";ui_show|dot_t9|" + dot_flag(t, 9) + ";ui_show|dot_t10|" + dot_flag(t, 10) + ";ui_show|dot_mine|" + dot_flag(t, 11)
-    let f = ";ui_show|dot_t12|" + dot_flag(t, 12) + ";ui_show|dot_t13|" + dot_flag(t, 13) + ";ui_show|dot_t14|" + dot_flag(t, 14)
+    let f = ";ui_show|dot_t12|" + dot_flag(t, 12) + ";ui_show|dot_t13|" + dot_flag(t, 13) + ";ui_show|dot_t14|" + dot_flag(t, 14) + ";ui_show|dot_t15|" + dot_flag(t, 15)
     let e = ";kv_set|toolName|" + tool_label(t)
     let ab = a + b
     let cd = c + d
     let abcd = ab + cd
     let abcdf = abcd + f
     return abcdf + e
+}
+
+// --- Stage H: Fog of War, Minimap, Grid BFS Pathfinder & RTS Box Selection ---
+
+fn sync_fog(fg str) Str {
+    return "set_layer_visible|fog|" + fg + ";ui_show|dot_fog|" + fg + ";kv_set|l_fog|" + fg
+}
+
+fn sync_minimap_flag(me int) Str {
+    var flag = "false"
+    if state.get_i32(me, "minimap", 1) == 1 { flag = "true" }
+    return "set_minimap|" + flag + ";ui_show|mm_overlay|" + flag + ";ui_show|dot_mm|" + flag + ";kv_set|minimap|" + flag
+}
+
+fn reveal_fog_circle(me int, wx f32, wy f32, rad f32) Str {
+    var gx0 = f32_to_i32(me, wx - rad) / 4
+    var gx1 = f32_to_i32(me, wx + rad) / 4
+    var gy0 = f32_to_i32(me, wy - rad) / 4
+    var gy1 = f32_to_i32(me, wy + rad) / 4
+    if gx0 < 50 { gx0 = 50 }
+    if gx1 > 108 { gx1 = 108 }
+    if gy0 < 32 { gy0 = 32 }
+    if gy1 > 117 { gy1 = 117 }
+    var out = ""
+    var added = 0
+    var gy = gy0
+    while gy <= gy1 {
+        let cy = i32_to_f32(me, gy * 4 + 2)
+        var gx = gx0
+        while gx <= gx1 {
+            let cx = i32_to_f32(me, gx * 4 + 2)
+            if vec2.dist(wx, wy, cx, cy) <= rad {
+                if vec2.dist(277.0, 404.0, cx, cy) > 24.0 {
+                    let fid = 1500000 + gx * 128 + gy
+                    if state.get_i32(fid, "r", 0) == 0 {
+                        let _r = state.set_i32(fid, "r", 1)
+                        let cnt = state.get_i32(me, "fogRevealed", 0)
+                        if cnt < 1024 {
+                            let _sx = state.set_i32(1600000 + cnt, "x", gx * 4)
+                            let _sy = state.set_i32(1600000 + cnt, "y", gy * 4)
+                        }
+                        let _c = state.set_i32(me, "fogRevealed", cnt + 1)
+                        added = added + 1
+                        out = append_cmd(out, "set_tile|" + layer_fog() + "|" + fmt_tile(gx * 4) + "|" + fmt_tile(gy * 4) + "|" + tile_empty_id())
+                    }
+                }
+            }
+            gx = gx + 1
+        }
+        gy = gy + 1
+    }
+    if added > 0 {
+        out = append_cmd(out, "kv_set|fogRevealed|" + fmt_tile(state.get_i32(me, "fogRevealed", 0)))
+    }
+    return out
+}
+
+fn replay_fog_revealed(me int) Str {
+    var cnt = state.get_i32(me, "fogRevealed", 0)
+    if cnt > 1024 { cnt = 1024 }
+    var out = ""
+    var i = 0
+    while i < cnt {
+        let rx = state.get_i32(1600000 + i, "x", 0)
+        let ry = state.get_i32(1600000 + i, "y", 0)
+        out = append_cmd(out, "set_tile|" + layer_fog() + "|" + fmt_tile(rx) + "|" + fmt_tile(ry) + "|" + tile_empty_id())
+        i = i + 1
+    }
+    return out
+}
+
+fn path_dot_name(i int) str {
+    if i == 0 { return "path_dot_0" }
+    if i == 1 { return "path_dot_1" }
+    if i == 2 { return "path_dot_2" }
+    if i == 3 { return "path_dot_3" }
+    if i == 4 { return "path_dot_4" }
+    if i == 5 { return "path_dot_5" }
+    if i == 6 { return "path_dot_6" }
+    return "path_dot_7"
+}
+
+fn hide_path_dots() int {
+    var i = 0
+    while i < 8 {
+        let _h = hide_node(path_dot_name(i))
+        i = i + 1
+    }
+    return 0
+}
+
+fn show_path_dots(me int, u int, wp_n int, pack str) Str {
+    var out = ""
+    var i = 0
+    var show_n = wp_n
+    if show_n > 8 { show_n = 8 }
+    while i < 8 {
+        if i < show_n {
+            let wpid = 1720000 + u * 64 + i
+            let wx = state.get_i32(wpid, "x", 0)
+            let wy = state.get_i32(wpid, "y", 0)
+            let dn = path_dot_name(i)
+            let cmd = "node_spawn|" + dn + "|" + reg_select(pack) + "|" + fmt_tile(wx) + "|" + fmt_tile(wy) + "|0.6|0.6|13;node_set_modulate|" + dn + "|#5CE1E6EE;set_visible|" + dn + "|true"
+            out = append_cmd(out, cmd)
+        } else {
+            let _h = hide_node(path_dot_name(i))
+        }
+        i = i + 1
+    }
+    return out
+}
+
+fn box_edge_name(i int) str {
+    if i == 0 { return "box_e0" }
+    if i == 1 { return "box_e1" }
+    if i == 2 { return "box_e2" }
+    return "box_e3"
+}
+
+fn hide_box_frame() int {
+    var i = 0
+    while i < 4 {
+        let _h = hide_node(box_edge_name(i))
+        i = i + 1
+    }
+    return 0
+}
+
+fn box_frame_cmds(me int, x0 f32, y0 f32, x1 f32, y1 f32, pack str) Str {
+    var lo_x = x0
+    var hi_x = x1
+    if lo_x > hi_x { lo_x = x1; hi_x = x0 }
+    var lo_y = y0
+    var hi_y = y1
+    if lo_y > hi_y { lo_y = y1; hi_y = y0 }
+    let w_i = f32_to_i32(me, hi_x - lo_x + 0.5)
+    let h_i = f32_to_i32(me, hi_y - lo_y + 0.5)
+    var bw = w_i
+    if bw < 1 { bw = 1 }
+    var bh = h_i
+    if bh < 1 { bh = 1 }
+    let cx = f32_to_i32(me, (lo_x + hi_x) * 0.5)
+    let cy = f32_to_i32(me, (lo_y + hi_y) * 0.5)
+    let lx = f32_to_i32(me, lo_x)
+    let rx = f32_to_i32(me, hi_x)
+    let ty = f32_to_i32(me, lo_y)
+    let by = f32_to_i32(me, hi_y)
+    let c0 = "node_spawn|box_e0|" + reg_wall(pack) + "|" + fmt_tile(cx) + "|" + fmt_tile(ty) + "|" + fmt_tile(bw) + "|0.25|13;node_set_modulate|box_e0|#6EF0A4EE;set_visible|box_e0|true"
+    let c1 = "node_spawn|box_e1|" + reg_wall(pack) + "|" + fmt_tile(cx) + "|" + fmt_tile(by) + "|" + fmt_tile(bw) + "|0.25|13;node_set_modulate|box_e1|#6EF0A4EE;set_visible|box_e1|true"
+    let c2 = "node_spawn|box_e2|" + reg_wall(pack) + "|" + fmt_tile(lx) + "|" + fmt_tile(cy) + "|0.25|" + fmt_tile(bh) + "|13;node_set_modulate|box_e2|#6EF0A4EE;set_visible|box_e2|true"
+    let c3 = "node_spawn|box_e3|" + reg_wall(pack) + "|" + fmt_tile(rx) + "|" + fmt_tile(cy) + "|0.25|" + fmt_tile(bh) + "|13;node_set_modulate|box_e3|#6EF0A4EE;set_visible|box_e3|true"
+    return append_cmd(append_cmd(c0, c1), append_cmd(c2, c3))
+}
+
+fn nav_is_blocked(tx int, ty int) bool {
+    if !is_nav_passable(tx, ty) { return true }
+    if is_core_tile(tx, ty) { return true }
+    return is_occupied(tx, ty)
+}
+
+fn has_clear_los(me int, sx int, sy int, gx int, gy int) bool {
+    if nav_is_blocked(gx, gy) { return false }
+    var dx = gx - sx
+    var dy = gy - sy
+    if dx < 0 { dx = 0 - dx }
+    if dy < 0 { dy = 0 - dy }
+    var steps = dx
+    if dy > steps { steps = dy }
+    if steps <= 0 { return true }
+    var i = 1
+    while i <= steps {
+        let t = i32_to_f32(me, i) / i32_to_f32(me, steps)
+        let cx = f32_to_i32(me, i32_to_f32(me, sx) + 0.5 + i32_to_f32(me, gx - sx) * t)
+        let cy = f32_to_i32(me, i32_to_f32(me, sy) + 0.5 + i32_to_f32(me, gy - sy) * t)
+        if nav_is_blocked(cx, cy) { return false }
+        i = i + 1
+    }
+    return true
+}
+
+fn bfs_store_wp(u int, idx int, wx int, wy int) int {
+    let wpid = 1720000 + u * 64 + idx
+    let _x = state.set_i32(wpid, "x", wx)
+    let _y = state.set_i32(wpid, "y", wy)
+    return 0
+}
+
+fn bfs_find_path(me int, u int, sx int, sy int, gx int, gy int) int {
+    if nav_is_blocked(gx, gy) { return -1 }
+    if has_clear_los(me, sx, sy, gx, gy) {
+        let _w = bfs_store_wp(u, 0, gx, gy)
+        return 1
+    }
+    let ox = (sx + gx) / 2 - 16
+    let oy = (sy + gy) / 2 - 16
+    let slx = sx - ox
+    let sly = sy - oy
+    let glx = gx - ox
+    let gly = gy - oy
+    if slx < 0 || slx >= 32 || sly < 0 || sly >= 32 { return -1 }
+    if glx < 0 || glx >= 32 || gly < 0 || gly >= 32 { return -1 }
+
+    let gen = state.get_i32(me, "bfs_gen", 0) + 1
+    let _bg = state.set_i32(me, "bfs_gen", gen)
+    let s_cell = 1700000 + sly * 32 + slx
+    let _sg = state.set_i32(s_cell, "g", gen)
+    let _spx = state.set_i32(s_cell, "px", -1)
+    let _spy = state.set_i32(s_cell, "py", -1)
+    let _q0x = state.set_i32(1710000, "x", slx)
+    let _q0y = state.set_i32(1710000, "y", sly)
+
+    var head = 0
+    var tail = 1
+    var found = 0
+    while head < tail && head < 512 && found == 0 {
+        let qid = 1710000 + head
+        let cx = state.get_i32(qid, "x", 0)
+        let cy = state.get_i32(qid, "y", 0)
+        head = head + 1
+        var di = 0
+        while di < 4 && found == 0 {
+            let nx = cx + dir_dx(di)
+            let ny = cy + dir_dy(di)
+            if nx >= 0 && nx < 32 && ny >= 0 && ny < 32 {
+                let ncell = 1700000 + ny * 32 + nx
+                if state.get_i32(ncell, "g", 0) != gen {
+                    if !nav_is_blocked(ox + nx, oy + ny) {
+                        let _ng = state.set_i32(ncell, "g", gen)
+                        let _npx = state.set_i32(ncell, "px", cx)
+                        let _npy = state.set_i32(ncell, "py", cy)
+                        if nx == glx && ny == gly {
+                            found = 1
+                        } else {
+                            if tail < 1024 {
+                                let tqid = 1710000 + tail
+                                let _tx = state.set_i32(tqid, "x", nx)
+                                let _ty = state.set_i32(tqid, "y", ny)
+                                tail = tail + 1
+                            }
+                        }
+                    }
+                }
+            }
+            di = di + 1
+        }
+    }
+    if found == 0 { return -1 }
+
+    // Backtrack goal -> start into scratch buffer 1715000 + k.
+    var rev_n = 0
+    var bx = glx
+    var by = gly
+    while bx >= 0 && by >= 0 && rev_n < 128 {
+        let tid = 1715000 + rev_n
+        let _rx = state.set_i32(tid, "x", ox + bx)
+        let _ry = state.set_i32(tid, "y", oy + by)
+        rev_n = rev_n + 1
+        let bc = 1700000 + by * 32 + bx
+        let pxx = state.get_i32(bc, "px", -1)
+        let pyy = state.get_i32(bc, "py", -1)
+        bx = pxx
+        by = pyy
+    }
+    if rev_n <= 1 {
+        let _w = bfs_store_wp(u, 0, gx, gy)
+        return 1
+    }
+
+    // Simplify collinear runs from start->goal into corner waypoints (max 24).
+    var wp_n = 0
+    var idx = rev_n - 2
+    var prev_x = state.get_i32(1715000 + rev_n - 1, "x", sx)
+    var prev_y = state.get_i32(1715000 + rev_n - 1, "y", sy)
+    var cur_dx = 0
+    var cur_dy = 0
+    while idx >= 0 && wp_n < 24 {
+        let cx = state.get_i32(1715000 + idx, "x", gx)
+        let cy = state.get_i32(1715000 + idx, "y", gy)
+        let ndx = cx - prev_x
+        let ndy = cy - prev_y
+        if idx < rev_n - 2 && (ndx != cur_dx || ndy != cur_dy) {
+            let _w = bfs_store_wp(u, wp_n, prev_x, prev_y)
+            wp_n = wp_n + 1
+        }
+        cur_dx = ndx
+        cur_dy = ndy
+        prev_x = cx
+        prev_y = cy
+        idx = idx - 1
+    }
+    if wp_n < 24 {
+        let _w = bfs_store_wp(u, wp_n, gx, gy)
+        wp_n = wp_n + 1
+    }
+    return wp_n
 }
 
 fn dir_kv(d int) str {
@@ -3072,9 +3368,23 @@ fn step_combat(me int) Str {
                 let dy = oy - ty
                 let dist = vec2.dist(0.0, 0.0, dx, dy)
                 if dist <= 1.25 {
-                    tx = ox
-                    ty = oy
-                    let _or = state.set_i32(uid, "ord", 0)
+                    let wp_i = state.get_i32(uid, "wp_i", 0) + 1
+                    let wp_n = state.get_i32(uid, "wp_n", 1)
+                    if wp_i < wp_n {
+                        let wpid = 1720000 + u * 64 + wp_i
+                        let nx_wp = i32_to_f32(me, state.get_i32(wpid, "x", f32_to_i32(me, ox))) + 0.5
+                        let ny_wp = i32_to_f32(me, state.get_i32(wpid, "y", f32_to_i32(me, oy))) + 0.5
+                        let _wi = state.set_i32(uid, "wp_i", wp_i)
+                        let _nox = state.set_f32(uid, "ox", nx_wp)
+                        let _noy = state.set_f32(uid, "oy", ny_wp)
+                        tx = ox
+                        ty = oy
+                    } else {
+                        tx = ox
+                        ty = oy
+                        let _or = state.set_i32(uid, "ord", 0)
+                        if u == 0 { let _hp = hide_path_dots() }
+                    }
                 } else {
                     let nx = vec2.norm_x(dx, dy)
                     let ny = vec2.norm_y(dx, dy)
@@ -3084,6 +3394,13 @@ fn step_combat(me int) Str {
                 }
                 let _sx = state.set_f32(uid, "x", tx)
                 let _sy = state.set_f32(uid, "y", ty)
+                let fgx = f32_to_i32(me, tx) / 4
+                let fgy = f32_to_i32(me, ty) / 4
+                if fgx != state.get_i32(uid, "fgx", -1) || fgy != state.get_i32(uid, "fgy", -1) {
+                    let _fgx = state.set_i32(uid, "fgx", fgx)
+                    let _fgy = state.set_i32(uid, "fgy", fgy)
+                    out = append_cmd(out, reveal_fog_circle(me, tx, ty, 14.0))
+                }
                 if u == 0 {
                     let _m = state.set_i32(me, "tank0Moved", 1)
                     out = append_cmd(out, "kv_set|tank0Moved|1")
@@ -3168,8 +3485,10 @@ fn step_combat(me int) Str {
                     let fy = state.get_f32(992000 + t, "y", 0.0)
                     let dst = vec2.dist(ex, ey, fx, fy)
                     if dst > 9.0 && dst <= 32.0 && e >= 16 {
-                        ex = ex + vec2.norm_x(fx - ex, fy - ey) * 1.0
-                        ey = ey + vec2.norm_y(fx - ex, fy - ey) * 1.0
+                        let ndx = vec2.norm_x(fx - ex, fy - ey)
+                        let ndy = vec2.norm_y(fx - ex, fy - ey)
+                        ex = ex + ndx * 1.0
+                        ey = ey + ndy * 1.0
                         let _sx = state.set_f32(eid, "x", ex)
                         let _sy = state.set_f32(eid, "y", ey)
                         let _a = place_node(def_hu_name(e), ex, ey, vec2.angle(fx - ex, fy - ey) + 1.5707963)
@@ -3296,27 +3615,73 @@ fn cmd_select_all(me int, pack str) Str {
 }
 
 fn cmd_move_selected(me int, wx f32, wy f32) Str {
+    let pack = state.get_str(me, "pack", "main")
+    let gx = f32_to_i32(me, wx)
+    let gy = f32_to_i32(me, wy)
+    if nav_is_blocked(gx, gy) {
+        let pb = state.get_i32(me, "pathBlocked", 0) + 1
+        let _pb = state.set_i32(me, "pathBlocked", pb)
+        return "kv_set|pathBlocked|" + fmt_tile(pb) + ";kv_set|buildMsg|Path Blocked"
+    }
+    let _hb = hide_box_frame()
     let _m = place_node("rts_marker", wx, wy, 0.0)
     var ordered = 0
+    var blocked = 0
+    var dot_cmds = ""
+    var det_add = 0
+    var last_wp = 0
     var u = 0
     while u < 4 {
         let uid = 992000 + u
         if state.get_i32(uid, "a", 0) == 1 && state.get_i32(uid, "sel", 0) == 1 {
-            var ox = wx
-            var oy = wy
-            if u == 1 { ox = wx + 2.0 }
-            if u == 2 { oy = wy + 2.0 }
-            if u == 3 { ox = wx - 2.0 }
-            let _ox = state.set_f32(uid, "ox", ox)
-            let _oy = state.set_f32(uid, "oy", oy)
-            let _or = state.set_i32(uid, "ord", 1)
-            ordered = ordered + 1
+            let ux = f32_to_i32(me, state.get_f32(uid, "x", wx))
+            let uy = f32_to_i32(me, state.get_f32(uid, "y", wy))
+            var tgx = gx
+            var tgy = gy
+            if ordered == 1 && !nav_is_blocked(gx + 1, gy) { tgx = gx + 1 }
+            if ordered == 2 && !nav_is_blocked(gx, gy + 1) { tgy = gy + 1 }
+            if ordered == 3 && !nav_is_blocked(gx - 1, gy) { tgx = gx - 1 }
+            let wp_n = bfs_find_path(me, u, ux, uy, tgx, tgy)
+            if wp_n >= 1 {
+                let wpx = i32_to_f32(me, state.get_i32(1720000 + u * 64, "x", tgx)) + 0.5
+                let wpy = i32_to_f32(me, state.get_i32(1720000 + u * 64, "y", tgy)) + 0.5
+                let _ox = state.set_f32(uid, "ox", wpx)
+                let _oy = state.set_f32(uid, "oy", wpy)
+                let _wn = state.set_i32(uid, "wp_n", wp_n)
+                let _wi = state.set_i32(uid, "wp_i", 0)
+                let _or = state.set_i32(uid, "ord", 1)
+                if wp_n >= 2 {
+                    det_add = det_add + 1
+                    last_wp = wp_n
+                    if dot_cmds == "" {
+                        dot_cmds = show_path_dots(me, u, wp_n, pack)
+                    }
+                }
+                ordered = ordered + 1
+            } else {
+                blocked = blocked + 1
+            }
         }
         u = u + 1
     }
-    if ordered == 0 { return "kv_set|buildMsg|Build Stell first" }
+    if ordered == 0 {
+        if blocked > 0 {
+            let pb = state.get_i32(me, "pathBlocked", 0) + blocked
+            let _pb = state.set_i32(me, "pathBlocked", pb)
+            return "kv_set|pathBlocked|" + fmt_tile(pb) + ";kv_set|buildMsg|Path Blocked"
+        }
+        return "kv_set|buildMsg|Build Stell first"
+    }
     let _co = state.set_i32(me, "cmdOrders", state.get_i32(me, "cmdOrders", 0) + 1)
-    return "kv_add|cmdOrders|1;kv_set|status|Stell Moving;kv_set|buildMsg|Order Confirmed"
+    let _bm = state.set_i32(me, "boxMovedCount", ordered)
+    var out = "kv_add|cmdOrders|1;kv_set|boxMovedCount|" + fmt_tile(ordered) + ";kv_set|status|Stell Moving;kv_set|buildMsg|Order Confirmed"
+    if det_add > 0 {
+        let pd = state.get_i32(me, "pathDetours", 0) + det_add
+        let _pd = state.set_i32(me, "pathDetours", pd)
+        let _lw = state.set_i32(me, "pathWaypoints", last_wp)
+        out = append_cmd(dot_cmds, out + ";kv_set|pathDetours|" + fmt_tile(pd) + ";kv_set|pathWaypoints|" + fmt_tile(last_wp))
+    }
+    return out
 }
 
 fn cmd_assault_malis(me int, pack str) Str {
@@ -3349,11 +3714,14 @@ fn cmd_assault_malis(me int, pack str) Str {
             let _3 = state.set_f32(uid, "y", sy)
             let _4 = state.set_f32(uid, "ox", tx)
             let _5 = state.set_f32(uid, "oy", ty + 6.5)
+            let _wn = state.set_i32(uid, "wp_n", 1)
+            let _wi = state.set_i32(uid, "wp_i", 0)
             let _6 = state.set_i32(uid, "ord", 1)
             let _sv = show_stell_visual(u)
         }
         u = u + 1
     }
+    out = append_cmd(out, reveal_fog_circle(me, tx, ty, 18.0))
     if state.get_i32(me, "rts_mk_g", 0) != gen {
         let _rg = state.set_i32(me, "rts_mk_g", gen)
         let _nr = state.set_i32(me, "need_restore", 1)
@@ -3401,6 +3769,17 @@ fn ready(ctx str) Str {
     let _e14 = state.set_i32(me, "bgm_state", 0)
     let _e15 = state.set_i32(me, "fx_active", 0)
     let _e16 = state.set_i32(me, "fx_idx", 0)
+    let _h0 = state.set_i32(me, "minimap", 1)
+    let _h1 = state.set_i32(me, "fogRevealed", 0)
+    let _h2 = state.set_i32(me, "fog_ev_gx", -1)
+    let _h3 = state.set_i32(me, "fog_ev_gy", -1)
+    let _h4 = state.set_i32(me, "pathDetours", 0)
+    let _h5 = state.set_i32(me, "pathWaypoints", 0)
+    let _h6 = state.set_i32(me, "pathBlocked", 0)
+    let _h7 = state.set_i32(me, "box_stage", 0)
+    let _h8 = state.set_i32(me, "boxSelections", 0)
+    let _h9 = state.set_i32(me, "boxMovedCount", 0)
+    let _hb = state.set_i32(me, "bfs_gen", 0)
     // Initialize 16 real onset.msav Malis tactical structures (2 cores, 2 defenders, 4 breaches, 2 tank-fabs, 6 large walls).
     let _m0 = init_enemy(0, 288.0, 314.0, 287, 314, 100, 5, 2.5, 1, 1)
     let _m1 = init_enemy(1, 294.0, 223.0, 293, 223, 100, 5, 2.5, 1, 2)
@@ -3426,7 +3805,7 @@ fn ready(ctx str) Str {
     let k3 = ";kv_set|beryllium|150;kv_set|graphite|50;kv_set|silicon|30;kv_set|power|0;kv_set|powerLinks|0;kv_set|mined|0;kv_set|smelted|0"
     let k4 = ";kv_set|bores|0;kv_set|ducts|0;kv_set|walls|0;kv_set|routers|0;kv_set|bridges|0;kv_set|nodes|0;kv_set|crushers|0;kv_set|furnaces|0"
     let k5 = ";kv_set|routed|0;kv_set|bridged|0;kv_set|borePowered|0;kv_set|furnacePowered|0;kv_set|furnaceBlocked|0;kv_set|toolName|Fly / Fire;kv_set|dirName|East;kv_set|buildMsg|Ready"
-    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;kv_set|projHits|0;kv_set|pierceHits|0;kv_set|malisBldgsDestroyed|0;kv_set|chainDestroyed|0;kv_set|enemyTurretShots|0;kv_set|enemyUnitsSpawned|0;kv_set|turretNoAmmo|0;kv_set|stell0Hp|850;kv_set|tanksLost|0;kv_set|repaired|0;set_bgm|ambient|0.0;play_sfx|sfx_land"
+    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;kv_set|projHits|0;kv_set|pierceHits|0;kv_set|malisBldgsDestroyed|0;kv_set|chainDestroyed|0;kv_set|enemyTurretShots|0;kv_set|enemyUnitsSpawned|0;kv_set|turretNoAmmo|0;kv_set|stell0Hp|850;kv_set|tanksLost|0;kv_set|repaired|0;kv_set|minimap|true;kv_set|l_fog|true;kv_set|fogRevealed|0;kv_set|pathDetours|0;kv_set|pathWaypoints|0;kv_set|pathBlocked|0;kv_set|boxSelections|0;kv_set|boxMovedCount|0;set_minimap|true;ui_show|mm_overlay|true;ui_show|dot_mm|true;set_bgm|ambient|0.0;play_sfx|sfx_land"
     let sl = ship + ";" + lay
     let kk1 = k1 + k2
     let kk2 = k3 + k4
@@ -3510,11 +3889,24 @@ fn update(ctx str) Str {
     }
 
     var out = ""
+    let egx = f32_to_i32(me, px) / 4
+    let egy = f32_to_i32(me, py) / 4
+    if egx != state.get_i32(me, "fog_ev_gx", -1) || egy != state.get_i32(me, "fog_ev_gy", -1) {
+        let _gx = state.set_i32(me, "fog_ev_gx", egx)
+        let _gy = state.set_i32(me, "fog_ev_gy", egy)
+        out = append_cmd(out, reveal_fog_circle(me, px, py, 14.0))
+    }
+    if tool == 15 && state.get_i32(me, "box_stage", 0) == 1 && cur > 0 {
+        let bx1 = state.get_f32(me, "box_x1", px)
+        let by1 = state.get_f32(me, "box_y1", py)
+        let pack = state.get_str(me, "pack", "main")
+        out = append_cmd(out, box_frame_cmds(me, bx1, by1, node2d.get_x(cur), node2d.get_y(cur), pack))
+    }
     if moving {
         if state.get_i32(me, "follow", 1) == 1 {
-            out = "camera_focus|player;kv_set|status|Flying"
+            out = append_cmd(out, "camera_focus|player;kv_set|status|Flying")
         } else {
-            out = "kv_set|status|Flying"
+            out = append_cmd(out, "kv_set|status|Flying")
         }
     }
     if state.get_i32(me, "turbines", 0) > 0 || state.get_i32(me, "bores", 0) > 0 || state.get_i32(me, "crushers", 0) > 0 || state.get_i32(me, "furnaces", 0) > 0 || state.get_i32(me, "items", 0) > 0 || state.get_i32(me, "mining", 0) == 1 {
@@ -3552,7 +3944,8 @@ fn update(ctx str) Str {
 fn wrap_place_fx(me int, tx int, ty int, res Str) Str {
     if res.contains("Placed") {
         let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_dust", 10)
-        return append_cmd("play_sfx_at|sfx_place|" + fmt_tile(tx) + "|" + fmt_tile(ty), res)
+        let fog_c = reveal_fog_circle(me, i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, 16.0)
+        return append_cmd(fog_c, append_cmd("play_sfx_at|sfx_place|" + fmt_tile(tx) + "|" + fmt_tile(ty), res))
     }
     if res.contains("Removed") {
         let _fb = fx2d.spawn_burst(i32_to_f32(me, tx) + 0.5, i32_to_f32(me, ty) + 0.5, "fx_dust", 12)
@@ -3588,6 +3981,56 @@ fn fire_at(ctx str) Str {
     if tool == 11 { return wrap_place_fx(me, tx, ty, try_lock_mine(me, tx, ty)) }
     if tool == 12 { return wrap_place_fx(me, tx, ty, try_place_fab(me, tx, ty)) }
     if tool == 13 { return wrap_place_fx(me, tx, ty, try_place_breach(me, tx, ty)) }
+    if tool == 15 {
+        let cx = node2d.get_x(cur)
+        let cy = node2d.get_y(cur)
+        let pack = state.get_str(me, "pack", "main")
+        if state.get_i32(me, "box_stage", 0) == 0 {
+            let _1 = state.set_f32(me, "box_x1", cx)
+            let _2 = state.set_f32(me, "box_y1", cy)
+            let _3 = state.set_i32(me, "box_stage", 1)
+            return append_cmd(box_frame_cmds(me, cx, cy, cx + 1.0, cy + 1.0, pack), "kv_set|buildMsg|Click box corner 2")
+        }
+        let bx1 = state.get_f32(me, "box_x1", cx)
+        let by1 = state.get_f32(me, "box_y1", cy)
+        var x0 = bx1
+        var x1 = cx
+        if x0 > x1 { x0 = cx; x1 = bx1 }
+        var y0 = by1
+        var y1 = cy
+        if y0 > y1 { y0 = cy; y1 = by1 }
+        x0 = x0 - 0.8
+        x1 = x1 + 0.8
+        y0 = y0 - 0.8
+        y1 = y1 + 0.8
+        let _bs = state.set_i32(me, "box_stage", 0)
+        let bframe = box_frame_cmds(me, x0, y0, x1, y1, pack)
+        var cnt = 0
+        var u = 0
+        while u < 4 {
+            let uid = 992000 + u
+            if state.get_i32(uid, "a", 0) == 1 {
+                let ux = state.get_f32(uid, "x", 0.0)
+                let uy = state.get_f32(uid, "y", 0.0)
+                if ux >= x0 && ux <= x1 && uy >= y0 && uy <= y1 {
+                    let _s = state.set_i32(uid, "sel", 1)
+                    cnt = cnt + 1
+                } else {
+                    let _s = state.set_i32(uid, "sel", 0)
+                }
+                let _sv = show_stell_visual(u)
+            }
+            u = u + 1
+        }
+        let bs_n = state.get_i32(me, "boxSelections", 0) + 1
+        let _bsn = state.set_i32(me, "boxSelections", bs_n)
+        let _st = state.set_i32(me, "selectedTanks", cnt)
+        let kvs = "kv_set|boxSelections|" + fmt_tile(bs_n) + ";kv_set|selectedTanks|" + fmt_tile(cnt)
+        if cnt > 0 {
+            return append_cmd(bframe, append_cmd(select_tool(me, 14, pack), kvs + ";kv_set|buildMsg|Box Selected! Click move"))
+        }
+        return append_cmd(bframe, kvs + ";kv_set|buildMsg|No units in box")
+    }
     return cmd_move_selected(me, node2d.get_x(cur), node2d.get_y(cur))
 }
 
@@ -3633,6 +4076,21 @@ fn navigate(ctx str) Str {
     if ctx.contains("event=ui_action:tool_fab;") { return select_tool(me, 12, pack) }
     if ctx.contains("event=ui_action:tool_breach;") { return select_tool(me, 13, pack) }
     if ctx.contains("event=ui_action:cmd_select;") || ctx.contains("event=ui_action:key_fish;") { return cmd_select_all(me, pack) }
+    if ctx.contains("event=ui_action:cmd_box;") || ctx.contains("event=ui_action:key_b;") {
+        let _bs = state.set_i32(me, "box_stage", 0)
+        let _hb = hide_box_frame()
+        return append_cmd(select_tool(me, 15, pack), "kv_set|buildMsg|Click box corner 1")
+    }
+    if ctx.contains("event=ui_action:tog_minimap;") {
+        var nm = 1
+        if state.get_i32(me, "minimap", 1) == 1 { nm = 0 }
+        let _m = state.set_i32(me, "minimap", nm)
+        return append_cmd("play_sfx|sfx_ui", sync_minimap_flag(me))
+    }
+    if ctx.contains("event=ui_action:tog_fog;") {
+        let fg = flip(read_flag(ctx, "l_fog"))
+        return append_cmd("play_sfx|sfx_ui", sync_fog(fg))
+    }
     if ctx.contains("event=ui_action:cmd_assault;") { return cmd_assault_malis(me, pack) }
     if ctx.contains("event=ui_action:tool_rot;") || ctx.contains("event=ui_action:key_r;") { return rotate_dir(me, 1) }
     if ctx.contains("event=ui_action:key_quests;") { return rotate_dir(me, 3) }
@@ -3705,11 +4163,15 @@ fn on_sig(ctx str) Str {
         let wl = read_flag(ctx, "l_walls")
         let dk = read_flag(ctx, "l_dark")
         let bl = read_flag(ctx, "l_buildings")
+        let fg = read_flag(ctx, "l_fog")
         let ship = spawn_ship_cmds(pack)
         let act = spawn_active_cmds(me, pack, gen)
         let lay = sync_layers(wl, dk, bl)
+        let fog_r = replay_fog_revealed(me)
+        let fog_s = sync_fog(fg)
+        let mm_s = sync_minimap_flag(me)
         let se = append_cmd(ship, act)
-        let sel = append_cmd(se, lay)
+        let sel = append_cmd(append_cmd(se, lay), append_cmd(fog_r, append_cmd(fog_s, mm_s)))
         var bname = "ambient"
         if state.get_i32(me, "bgm_state", 0) == 1 { bname = "combat" }
         var bkv = "ambient"

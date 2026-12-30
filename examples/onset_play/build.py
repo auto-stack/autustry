@@ -147,7 +147,7 @@ def interface():
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE G[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE H[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -179,14 +179,22 @@ def interface():
             panel("dot_t10", (20, 498, 9, 9), GOOD, visible=False),
             btn("b_mine", (12, 521, 160, 28), "   Mine Beam [M]", "tool_mine"),
             panel("dot_mine", (20, 531, 9, 9), GOOD, visible=False),
-            text("b_leg", 12, 580, 160,
-                 "[color=#93aec5]Gr+Sa+Pwr -> Silicon[/color]", .54),
+            dict(button("b_mm", (12, 553, 77, 23), "  Map", "tog_minimap"), font_scale=.58),
+            panel("dot_mm", (17, 561, 7, 7), GOOD, visible=True),
+            dict(button("b_fog", (95, 553, 77, 23), "  Fog", "tog_fog"), font_scale=.58),
+            panel("dot_fog", (100, 561, 7, 7), GOOD, visible=True),
+            dict(button("b_box", (12, 581, 160, 23), "   Box Sel [B]", "cmd_box"), font_scale=.60),
+            panel("dot_t15", (20, 589, 7, 7), GOOD, visible=False),
         ]),
+        # Translucent onset.msav terrain overlay aligned inside AGE Minimap2dConfig [196,112,148,148] (2px TextureRect inset).
+        control("mm_overlay", (200, 116, 140, 140),
+                dict(type="texture_rect", atlas="minimap_onset", rect=[0, 0, 128, 128], fit="stretch"),
+                visible=True),
         panel("status", (200, 628, 980, 80), CARD, [
             text("st_top", 14, 8, 952,
-                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  Stell: {kv.tanks}  /  Malis: {kv.enemyCores}/2  /  BGM: {kv.bgm}", .60),
+                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  Stell: {kv.tanks}  /  Malis: {kv.enemyCores}/2  /  Fog: {kv.fogRevealed}  /  BGM: {kv.bgm}", .58),
             text("st_hint", 14, 42, 952,
-                 "[color=#93aec5]WASD: Fly  /  LMB: Fire/Build/Move  /  RMB: Decon/Cancel  /  1-9: Tools  /  M: Mine  /  G: Select Stell  /  Q/E/R: Rot  /  F: Follow  /  Esc: Core[/color]", .52),
+                 "[color=#93aec5]WASD: Fly  /  LMB: Fire/Build/Move  /  RMB: Decon/Cancel  /  1-9: Tools  /  M: Mine  /  G: Stell  /  B: Box  /  Q/E/R: Rot  /  F: Follow  /  Esc: Core[/color]", .52),
         ]),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -365,6 +373,124 @@ def _build_map_tile_kind(msav_path: Path):
     return "\n".join(lines) + "\n", meta
 
 
+# Static terrain wall blocks impassable to ground units along The Onset canyon.
+NAV_WALL_BLOCKS = {
+    "rhyolite-wall", "yellow-stone-wall", "carbon-wall",
+    "beryllic-stone-wall", "regolith-wall", "ferric-stone-wall",
+    "graphitic-wall", "red-stone-wall", "crystalline-stone-wall",
+}
+NAV_CORRIDOR = (238, 340, 170, 432)  # (x_lo, x_hi, y_lo, y_hi) inclusive in AGE coords.
+FOG_CELL = 4
+FOG_GRID_X = (50, 108)   # x = 200..432
+FOG_GRID_Y = (32, 117)   # y = 128..468
+FOG_START_RADIUS = 24.0
+
+
+def _emit_bool_rect_if(x0: int, x1: int, y0: int, y1: int) -> str:
+    conds = []
+    if x0 == x1:
+        conds.append(f"tx == {x0}")
+    else:
+        conds.append(f"tx >= {x0} && tx <= {x1}")
+    if y0 == y1:
+        conds.append(f"ty == {y0}")
+    else:
+        conds.append(f"ty >= {y0} && ty <= {y1}")
+    return f"    if {' && '.join(conds)} {{ return true }}"
+
+
+def _build_nav_passable(msav_path: Path):
+    """Generate 3 Y-banded corridor passability helpers directly from onset.msav."""
+    grid = load_grid(msav_path)
+    w, h = grid.width, grid.height
+    names = grid.names
+    x0, x1, y0, y1 = NAV_CORRIDOR
+    bands = [
+        ("is_nav_north", y0, 279, set()),
+        ("is_nav_mid", 280, 369, set()),
+        ("is_nav_south", 370, y1, set()),
+    ]
+    for _fn, by0, by1, cell_set in bands:
+        for ay in range(by0, by1 + 1):
+            fy = h - 1 - ay
+            for ax in range(x0, x1 + 1):
+                blk = names[grid.block[fy * w + ax]]
+                if blk not in NAV_WALL_BLOCKS:
+                    cell_set.add((ax, ay))
+
+    lines = [
+        "// Auto-generated full-corridor ground passability from onset.msav (Stage H).",
+    ]
+    total_rects = 0
+    for fn_name, _by0, _by1, cell_set in bands:
+        rects = _greedy_rects(cell_set)
+        total_rects += len(rects)
+        lines.append(f"fn {fn_name}(tx int, ty int) bool {{")
+        for r in rects:
+            lines.append(_emit_bool_rect_if(*r))
+        lines.append("    return false")
+        lines.append("}")
+    lines.extend([
+        "fn is_nav_passable(tx int, ty int) bool {",
+        f"    if tx < {x0} || tx > {x1} || ty < {y0} || ty > {y1} {{ return false }}",
+        "    if ty >= 370 { return is_nav_south(tx, ty) }",
+        "    if ty >= 280 { return is_nav_mid(tx, ty) }",
+        "    return is_nav_north(tx, ty)",
+        "}",
+    ])
+    return "\n".join(lines) + "\n", dict(bounds=list(NAV_CORRIDOR), rects=total_rects)
+
+
+def _save_minimap_png(path: Path, msav_path: Path, cores: list[dict]) -> dict:
+    """Bake a 128x128 translucent Onset overview PNG (walls transparent so AGE live dots shine through)."""
+    grid = load_grid(msav_path)
+    w, h = grid.width, grid.height
+    names = grid.names
+    side = 128
+    scale = w // side
+    img = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    px = img.load()
+    for my in range(side):
+        for mx in range(side):
+            open_cnt = 0
+            ore_cnt = 0
+            for dy in range(scale):
+                ay = my * scale + dy
+                fy = h - 1 - ay
+                row = fy * w
+                for dx in range(scale):
+                    ax = mx * scale + dx
+                    fi = row + ax
+                    blk = names[grid.block[fi]]
+                    if blk not in NAV_WALL_BLOCKS:
+                        open_cnt += 1
+                    ov = names[grid.overlay[fi]]
+                    fl = names[grid.floor[fi]]
+                    if "ore-" in ov or "vent" in fl:
+                        ore_cnt += 1
+            if ore_cnt >= 2:
+                px[mx, my] = (105, 225, 165, 140)
+            elif open_cnt >= 4:
+                px[mx, my] = (158, 140, 112, 95)
+    for c in cores:
+        cx = int(c["age"][0]) // scale
+        cy = int(c["age"][1]) // scale
+        col = (255, 211, 127, 210) if c["team"] == 1 else (235, 90, 165, 210)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                xx, yy = cx + dx, cy + dy
+                if 0 <= xx < side and 0 <= yy < side:
+                    px[xx, yy] = col
+    img.save(path, format="PNG")
+    return dict(
+        id="minimap_onset",
+        path=path.name,
+        width=side,
+        height=side,
+        sha256=sha256(path.read_bytes()).hexdigest(),
+    )
+
+
 def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     if out.exists():
         raise FileExistsError(out)
@@ -393,26 +519,64 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     main_regs = _inject_unit_pages(project, assets_root / "sprites", "main", ts4096)
     fb_regs = _inject_unit_pages(project, assets_root / "sprites/fallback", "fallback", ts2048)
 
-    # Register a transparent "__empty" tile in both tilesets so TileMapV2::set_tile can erase destroyed buildings.
+    # Register transparent "__empty", fog shroud "__fog_unseen", and minimap_onset atlas identically in both tilesets.
+    fog_img = Image.new("RGBA", (4, 4), (8, 10, 16, 226))
+    fog_path = project / "fog_shroud.png"
+    fog_img.save(fog_path, format="PNG")
+    fog_doc = dict(id="fog_shroud", path=fog_path.name, width=4, height=4,
+                   sha256=sha256(fog_path.read_bytes()).hexdigest())
+    minimap_doc = _save_minimap_png(project / "minimap_onset.png", msav, data.cores)
+
     empty_ids = []
+    fog_ids = []
     for ts_name in (ts4096, ts2048):
         ts_p = project / ts_name
         ts_d = json.loads(ts_p.read_bytes())
+        ts_d["atlases"].extend([fog_doc, minimap_doc])
         eid = max(t["id"] for t in ts_d["tiles"]) + 1
         ts_d["tiles"].append(dict(id=eid, name="__empty", atlas="blank", rect=[0, 0, 4, 4], solid=False))
+        fid = eid + 1
+        ts_d["tiles"].append(dict(
+            id=fid, name="__fog_unseen", atlas="fog_shroud", rect=[0, 0, 4, 4],
+            solid=False, size_world=[float(FOG_CELL), float(FOG_CELL)],
+            anchor=[0.5 / FOG_CELL, 0.5 / FOG_CELL],
+        ))
         write(ts_p, ts_d)
         empty_ids.append(eid)
+        fog_ids.append(fid)
     if empty_ids[0] != empty_ids[1]:
         raise ValueError(f"__empty tile_id mismatch: {empty_ids}")
+    if fog_ids[0] != fog_ids[1]:
+        raise ValueError(f"__fog_unseen tile_id mismatch: {fog_ids}")
     empty_tile_id = empty_ids[0]
+    fog_tile_id = fog_ids[0]
 
     build_tilemap(project, "map_4096.tilemap.json", ts4096, data, ids4096)
     build_tilemap(project, "map_2048.tilemap.json", ts2048, data, ids2048)
+
+    # Append 4x4 Fog of War canopy layer covering playable corridor & Malis bases; Player Core starts clear.
+    fog_cells = []
+    initial_cleared = 0
+    for gy in range(FOG_GRID_Y[0], FOG_GRID_Y[1] + 1):
+        cy = gy * FOG_CELL + FOG_CELL * 0.5
+        for gx in range(FOG_GRID_X[0], FOG_GRID_X[1] + 1):
+            cx = gx * FOG_CELL + FOG_CELL * 0.5
+            if (cx - 277.0) ** 2 + (cy - 404.0) ** 2 <= FOG_START_RADIUS ** 2:
+                initial_cleared += 1
+            else:
+                fog_cells.append(dict(x=gx * FOG_CELL, y=gy * FOG_CELL, tile_id=fog_tile_id))
+    fog_layer_doc = {"name": "fog", "pass": "canopy", "order": 95, "visible": True, "cells": fog_cells}
+    for tm_name in ("map_4096.tilemap.json", "map_2048.tilemap.json"):
+        tm_p = project / tm_name
+        tm_d = json.loads(tm_p.read_bytes())
+        tm_d["layers"].append(fog_layer_doc)
+        tm_p.write_bytes(json.dumps(tm_d, separators=(",", ":")).encode("utf8"))
 
     tm4_layers = [ly["name"] for ly in json.loads((project / "map_4096.tilemap.json").read_bytes())["layers"]]
     tm2_layers = [ly["name"] for ly in json.loads((project / "map_2048.tilemap.json").read_bytes())["layers"]]
     if tm4_layers != tm2_layers:
         raise ValueError(f"tilemap layer mismatch: {tm4_layers} vs {tm2_layers}")
+    fog_layer_idx = tm4_layers.index("fog")
     bldg_layers = dict(
         base=tm4_layers.index("bldg_base"),
         top=tm4_layers.index("bldg_top"),
@@ -470,12 +634,14 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ]
 
     tile_kind_fn, basin_meta = _build_map_tile_kind(msav)
+    nav_passable_fn, nav_meta = _build_nav_passable(msav)
 
     helpers = [
         f"fn device_limit() int {{ return {limit} }}\n",
         f'fn layer_bldg_base() str {{ return "{bldg_layers["base"]}" }}\n',
         f'fn layer_bldg_top() str {{ return "{bldg_layers["top"]}" }}\n',
         f'fn layer_bldg_team() str {{ return "{bldg_layers["team"]}" }}\n',
+        f'fn layer_fog() str {{ return "{fog_layer_idx}" }}\n',
         f"fn preset_bldg_count() int {{ return {preset_buildings['total']} }}\n",
         f'fn tile_empty_id() str {{ return "{empty_tile_id}" }}\n',
         _rect_fn("reg_evoke", main_regs["evoke"], fb_regs["evoke"]),
@@ -518,6 +684,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         _rect_fn("reg_scorch", main_regs["scorch-1-0"], fb_regs["scorch-1-0"]),
         _rect_fn("reg_select", main_regs["circle"], fb_regs["circle"]),
         tile_kind_fn,
+        nav_passable_fn,
     ]
     script_text = (HERE / "onset_play.at").read_text(encoding="utf8") + "\n" + "\n".join(helpers)
     (project / "onset_play.at").write_bytes(script_text.encode("utf8"))
@@ -527,7 +694,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     write(project / "project.json", dict(
         schema="age.game2d/2",
-        title="Autustry · The Onset Playable (Stage B+C+D+E+F+G · Weapons & 743 Buildings)",
+        title="Autustry · The Onset Playable (Stage B-H · Fog, Minimap, Pathfinder & Box-RTS)",
         viewport=[1280, 720],
         base_viewport=[1280, 720],
         stretch_mode="canvas_items",
@@ -557,6 +724,15 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
             dict(name="combat", sound_key="bgm_combat", initial_weight=0.0),
         ],
         particles=particles_doc,
+        minimap=dict(
+            enabled=True,
+            illustrated=False,
+            anchor_px=[196.0, 112.0, 148.0, 148.0],
+            show_enemies=True,
+            show_npcs=True,
+            show_plots=False,
+            show_nodes=True,
+        ),
         ui_tree=interface(),
         sandbox_scripts=True,
         auto_scripts=dict(node_scripts=[dict(
@@ -573,7 +749,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="G",
+        stage="H",
         source_sha256=data.source_sha256,
         injected_limit=limit,
         initial_zone=initial_zone,
@@ -581,6 +757,19 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         spawn=eye,
         cores=data.cores,
         preset_buildings=preset_buildings,
+        fog=dict(
+            layer_index=fog_layer_idx,
+            cell_size=FOG_CELL,
+            shrouded=len(fog_cells),
+            initial_revealed=initial_cleared,
+            tile_id=fog_tile_id,
+        ),
+        minimap=dict(
+            atlas="minimap_onset",
+            anchor_px=[196, 112, 148, 148],
+            sha256=minimap_doc["sha256"],
+        ),
+        nav_corridor=nav_meta,
         unit_regions=dict(main=main_regs, fallback=fb_regs),
         sound_assets=sound_map,
         sound_sha256=audio_sha,

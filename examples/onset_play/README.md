@@ -1,6 +1,6 @@
-# The Onset · Stage B+C+D+E+F+G：第一关可玩切片（飞船、建造、电网炼硅、RTS 战斗、原版音频特效与源码级实弹/743 建筑 AI）
+# The Onset · Stage B–H：第一关可玩切片（飞船、建造、电网炼硅、RTS 战斗、原版音频特效、源码级实弹/743 建筑 AI、迷雾/小地图/寻路/拉框）
 
-基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–F 全部能力与 **Stage G** 源码级实弹/护甲穿透、`onset.msav` 预设敌方建筑实体化与 AI 交互（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
+基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–G 全部能力与 **Stage H** 战争迷雾、实时小地图、网格寻路避障及两角拉框 RTS 指挥（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
 
 ## Stage B · 飞船与操控
 
@@ -47,11 +47,23 @@
 - **预设敌方建筑与真实瓦片擦除**：导出全部 `743` 座 `onset.msav` 预设建筑统计（Team 1: `6` / Team 3: `737`），实体化 `16` 座 Malis 战术建筑（`2` 核心、`2` 守卫、`4` `breach` 炮塔、`2` `tank-fabricator`、`6` `beryllium-wall-large`）与 `4` 动态敌方 `stell` 槽位；在主备图块集注册透明 `"__empty"` 瓦片，建筑摧毁时经 `set_tile` 真实擦除（`4096 ↔ 2048` 切包保持擦除状态）并覆盖弹坑；核心摧毁触发同基地连锁爆破。
 - **友军 HP/阵亡、弹药缓冲与 `evoke` 修复**：友军 `stell` 具 `850 HP` / `armor = 6`；友军 `breach` 按 `ammoPerShot = 2` 装填铍弹（每批 `<= 8`），缺弹拒射（`turretNoAmmo = 1`）；`evoke` 对 `10` 格内受损友军执行 `RepairBeamWeapon` 修复。
 
+## Stage H · 战争迷雾、实时小地图、网格寻路避障与 RTS 拉框多选
+
+- **战争迷雾（`FogRenderer` 对齐）**：新增 `4×4` 格 `fog` `TileLayerV2` 图层（`pass: "canopy"`, `order: 95`）与 `"__fog_unseen"` 遮罩瓦片（`fog_shroud.png`），开局仅揭开玩家核心盆地（半径 `24`）；`evoke`、`stell` 移动、进攻集结与新建建筑通过 `set_tile`（`__empty`）动态揭雾（记录 `fogRevealed`），支持 **`Fog`** 开关及 `4096 ↔ 2048` 切包揭雾重放。
+- **实时小地图（`MinimapRenderer` 对齐）**：启用 AGE `Minimap2dConfig`（`anchor_px: [196, 112, 148, 148]`）并叠加半透明 `onset.msav` 烘焙地形层 `mm_overlay`（`minimap_onset.png` `128×128`，墙体透明露出实时视野框与单位标记），支持 **`Map`** 开关同步控制 `set_minimap` 与地形叠加层。
+- **网格寻路避障（`Pathfinder` 对齐 + 修复 PLAN-029 `N-02`）**：由 `onset.msav` 导出全峡谷通行图（`x=238..340, y=170..432`，南/中/北三段拆分）叠加动态建筑占用，支持视线快路径与受界 `32×32` 世代标记 Grid BFS；拐点渲染青色路径点 `path_dot_0..7`，不可达目标拒绝移动并递增 `pathBlocked`（`buildMsg = "Path Blocked"`）；同时修复敌方动态 `stell` 归一化前提前修改 `ex` 的问题（`N-02`）。
+- **RTS 两角拉框多选**：右侧栏 **`Box Sel [B]`**（`tool = 15`）支持角点 1→角点 2 实时绿色选框（`box_e0..3`），仅选中框内友军 `stell` 子集并转入指挥模式，后续点击仅移动框选单位（`boxMovedCount`）。
+
 ## 回归
 
 ```powershell
 $player = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe'
-$out = 'D:/autostack/plan-artifacts/plan-029/autustry-weapons-ai/projects'
+$out = 'D:/autostack/plan-artifacts/plan-030/autustry-fog-rts/projects'
+# Stage H（6 项）
+foreach ($case in 'fog_minimap_nav_manifest','fog_of_war_shroud_and_dynamic_reveal','realtime_minimap_render_and_toggle','pathfinder_obstacle_avoidance_and_blocked_guard','rts_box_selection_subset_and_move','fallback_2048_fog_minimap_persist') {
+    python -B tests/inspection/test_onset_fog_rts.py --root $out --player $player --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
 # Stage G（6 项）
 foreach ($case in 'preset_743_manifest_and_layers','real_flying_projectile_armor_and_pierce','enemy_malis_breach_counterfire_and_repair','enemy_tank_fabricator_spawns_malis_stell','core_destruction_chain_explosion_and_ammo_guard','fallback_2048_destroyed_buildings_persist') {
     python -B tests/inspection/test_onset_weapons_ai.py --root $out --player $player --case $case
