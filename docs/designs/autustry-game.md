@@ -243,7 +243,7 @@ AATLS 读取保留原序和重复计数，查找取末项。同名原图保留�
 
 基于 [Mindustry `40da0047a1` 第一关完整 UX/系统层源码分析](../reports/java-onset-ux-systems.md)，在 Stage B–I 可玩基线之上进一步补齐原版产品级体验：
 
-1. **Stage J（PLAN-032 · 系统菜单、真暂停与完整快捷键）**：对齐 `GameState.java`、`MenuFragment.java`、`PausedDialog.java`、`SettingsMenuDialog.java` 与 `Binding.java`，交付 `menu`/`playing`/`paused` 真暂停状态机、桌面主菜单覆层、暂停菜单、多槽位存读档（Slot 1–3）、真实 `audio_bus_vol` 音量与画质设置、原版 `Sector Objective` 面板与完整键位映射。
+1. **Stage J（[PLAN-032 已交付](../reports/032-onset-menu-pause-hotkeys.md) · 系统菜单、真暂停与完整快捷键）**：对齐 `GameState.java`、`MenuFragment.java`、`PausedDialog.java`、`SettingsMenuDialog.java` 与 `Binding.java`，交付 `menu`/`playing`/`paused` 真暂停状态机（`update()` / `fire_at()` 早退冻结）、桌面主菜单全屏覆层（`gameState == 0` 隐藏 HUD/小地图）、暂停菜单、多槽位存读档（Slot 1–3）、真实 `audio_bus_vol` 音量与画质设置、原版 `Sector Objective` 面板与完整键位映射（诚实标注 `Space` 与 `E` 在 prebuilt AGE 2D 共用 `interact`）。
 2. **Stage K（PLAN-033 · 原版风格建造 HUD、建筑检查/配置面板与血条）**：对齐 `PlacementFragment.java`、`HudFragment.java`、`Block.buildConfiguration`、`Turret.java`、`UnitFactory.java`、`DuctBridge.java`，交付图标化分类建造栏、悬停造价卡、点击建筑检查/配置面板、射程圈与单位/建筑血条。
 3. **Stage L（PLAN-034 · 开场空投演出、启示 Guide 与光效/环境音）**：对齐 `CoreBlock.java`、`bundle.properties`（24 条 `onset.*` 引导）、`LExecutor.SetRuleI`（分阶段 `mapArea`）、`Fx.java` 与 `SoundLoop.java`。
 

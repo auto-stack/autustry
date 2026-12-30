@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-032
-status: execution_done
+status: archived
 feature_name: onset-menu-pause-hotkeys
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 5
+current_step: 7
 total_steps: 7
 depends_on: [PLAN-031]
 affects: [autustry]
@@ -19,7 +19,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按 [Mindustry `40da0047a1` 第一关 UX/系统层源码分析](../reports/java-onset-ux-systems.md)，在已合入归档的 **Stage I · PLAN-031** 之上启动 **Stage J（PLAN-032）**：**零改动 `auto-ui` / `auto-lang`**，复用 PLAN-028 `--release` `age-2d-window.exe`（`512 MiB` 栈），补齐系统菜单与键位闭环：
+按 [Mindustry `40da0047a1` 第一关 UX/系统层源码分析](../../reports/java-onset-ux-systems.md)，在已合入归档的 **Stage I · PLAN-031** 之上启动 **Stage J（PLAN-032）**：**零改动 `auto-ui` / `auto-lang`**，复用 PLAN-028 `--release` `age-2d-window.exe`（`512 MiB` 栈），补齐系统菜单与键位闭环：
 - **`GameState.State` 真暂停状态机**：`0=menu`、`1=playing`、`2=paused`；非 `playing` 时 `update()` 与 `fire_at()` 立即早退（零 `cteVisits` / 经济 / 战斗推进，零世界点击渗透）。
 - **`PausedDialog` 暂停菜单**：`Esc` 弹出/逐级关闭（含 `Resume`、`Sector Objective [J]`、`Settings [O]`、`Restart Sector`、3 槽位 `Save/Load Slot 1–3`、`Quit to Main Menu`）。
 - **`SettingsMenuDialog` 设置面板**：真实调用 AGE `audio_bus_vol` 调节 Master / Music / SFX 总线音量（0%–100%，步进 25%）；画质开关（`Fog` / `Dark` / `Map` / `4096` / `2048`）及 `Binding.java` 完整键位说明。
@@ -43,7 +43,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：[Java UX/系统层源码分析](../reports/java-onset-ux-systems.md)、[上层设计 · Stage J–L 规划](../designs/autustry-game.md#stage-jl-原版-ux-与系统层演进规划)、[总路线](../roadmaps/autustry.md)。
+- **来源与设计**：[Java UX/系统层源码分析](../../reports/java-onset-ux-systems.md)、[上层设计 · Stage J–L 规划](../../designs/autustry-game.md#stage-jl-原版-ux-与系统层演进规划)、[总路线](../../roadmaps/autustry.md)。
 - **主线基线**：`D:/autostack/autustry` `main` `fc7ea0b3edfc21c54fd76c2eda40baf4885f56df`。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-032/autustry`（分支 `plan-032-onset-menu-pause-hotkeys`）开发实施；不改动 `auto-ui` / `auto-lang` / Mindustry 源仓、不修改 `plan-019..031` 产物、不推送远端、不写 `specs.json`。
 
@@ -86,13 +86,15 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 - [x] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-Menu.cmd`、新增并跑通 `tests/inspection/test_onset_menu_pause.py` 6/6、高清核验 6 张截图。V02、V03、AC-02、AC-03。
 - [x] T-04 work · 依赖 T-03 · 全阶段 54/54 日常回归（Stage J–B 均 `<= 10.000s`）。V04、AC-04。
 - [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，卫生检查、工作树提交并置 `execution_done`。V04、AC-04。
-- [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/032-onset-menu-pause-hotkeys.md`。AC-05。
-- [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/032-onset-menu-pause-hotkeys.md`、归档并受护清理（未推送远端）。
+- [x] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/032-onset-menu-pause-hotkeys.md`。AC-05。
+- [x] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/032-onset-menu-pause-hotkeys.md`、归档并受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-032 r1 · outcome: pass · next: work。Java `40da0047a1` UX/系统层源码分析已完成（`fc7ea0b`），正式启动 Stage J（系统菜单、真暂停、3 槽存读档、设置面板与完整快捷键）。语义基线为本计划首次提交的 §1 至 §8。
 2026-12-30 · stage: work · PLAN-032 r1 · outcome: execution_done · next: review。已交付 Stage J 全部功能并在截图核验中修复 `menu_modal` 打开时底层 HUD 穿透问题（`sync_game_state_ui` 在 `gameState == 0` 时隐藏 HUD 与小地图）；`py_compile` 10/10、`git diff --check` 零告警、54/54 日常回归全通过（首轮 52/54，2 项 Stage B 瞬时 I/O 超时复跑 3.682s/3.498s，`turbine_power_on_vent` 复跑 2.488s），6 张高清 PNG 全部晚于最终构建且复核无重叠，`saves/` 无残留。
+2026-12-30 · stage: review · PLAN-032 r1 · outcome: pass · reviewed_commit: `6fc6f53`（review commit `1ed1c03`）· 独立终审首轮 **54/54** 全通过（`0.074s`–`8.948s`），6 张 PNG 复核通过。详见 [审查记录](../../reviews/032-onset-menu-pause-hotkeys.md)。
+2026-12-30 · stage: merge · PLAN-032 r1 · outcome: archived · delivery: `28df76a` / `72901e1`（`range-diff` 等价）· 合入后 18/18 冒烟全通过（`max=9.244s`）。交付报告见 [032-onset-menu-pause-hotkeys.md](../../reports/032-onset-menu-pause-hotkeys.md)。未推送远端。
 
 ## 10. 待澄清事项
 
