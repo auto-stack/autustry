@@ -28,9 +28,9 @@ BUILD_BTN = {
     "turbine": click(1176, 229),
     "wall": click(1176, 262),
     "node": click(1176, 448),
-    "map": click(1134, 576),   # b_mm (12, 552, 77, 25)
-    "fog": click(1217, 576),   # b_fog (95, 552, 77, 25)
-    "box": click(1176, 604),   # b_box (12, 580, 160, 24)
+    "map": click(1134, 576),   # b_mm (12, 553, 77, 23)
+    "fog": click(1217, 576),   # b_fog (95, 553, 73, 23)
+    "box": click(1176, 604),   # b_box (12, 581, 160, 23)
 }
 
 COMBAT_BTN = {
@@ -99,8 +99,8 @@ def save_shot(temp: Path, shots_dir: Path | None, data: dict, label: str, out_na
 def check_manifest(root: Path):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"], "H")
-    check(c["stage"], "H")
+    check(m["stage"] in ("H", "I"), True)
+    check(c["stage"] in ("H", "I"), True)
     check(m["fog"]["layer_index"], c["fog"]["layer_index"])
     check(m["fog"]["tile_id"], c["fog"]["tile_id"])
     check(m["fog"]["shrouded"] > 3000, True)

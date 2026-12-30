@@ -88,8 +88,8 @@ def save_shot(temp: Path, shots_dir: Path | None, data: dict, label: str, out_na
 def check_manifest(root: Path):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"] in ("G", "H"), True)
-    check(c["stage"] in ("G", "H"), True)
+    check(m["stage"] in ("G", "H", "I"), True)
+    check(c["stage"] in ("G", "H", "I"), True)
     pb = m["preset_buildings"]
     check(pb["total"], 743)
     check(pb["team1"], 6)

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import zlib
 
 from PIL import Image
 
@@ -115,14 +116,16 @@ def interface():
             btn("p4096", (12, 519, 152, 28), "Main 4096", "pack_4096"),
             btn("p2048", (12, 552, 152, 28), "Fallback 2048", "pack_2048"),
         ]),
-        # Top-center Core Resource Bar (Stage C+D).
+        # Top-center Core Resource Bar (Stage C+D + Stage I Save/Load).
         panel("res_bar", (240, 12, 800, 38), CARD, [
-            text("r_line", 14, 9, 772,
-                 "[color=#6ef0a4]Be: {kv.beryllium}[/color]   "
-                 "[color=#9ec5ff]Gr: {kv.graphite}[/color]   "
-                 "[color=#e5e9f0]Si: {kv.silicon}[/color]   "
-                 "[color=#ffd37f]Pwr: +{kv.power} (L:{kv.powerLinks})[/color]   "
-                 "Mined: {kv.mined}   Smelt: {kv.smelted}", .66),
+            text("r_line", 14, 9, 626,
+                 "[color=#6ef0a4]Be: {kv.beryllium}[/color]  "
+                 "[color=#9ec5ff]Gr: {kv.graphite}[/color]  "
+                 "[color=#e5e9f0]Si: {kv.silicon}[/color]  "
+                 "[color=#ffd37f]Pwr: +{kv.power} (L:{kv.powerLinks})[/color]  "
+                 "Mined: {kv.mined}  Smelt: {kv.smelted}", .60),
+            dict(button("b_save", (648, 6, 68, 26), "Save", "save_game"), font_scale=.62, min_size=[68, 26]),
+            dict(button("b_load", (722, 6, 68, 26), "Load", "load_game"), font_scale=.62, min_size=[68, 26]),
         ]),
         # Top-center Combat & RTS Command Bar (Stage E).
         panel("combat_bar", (240, 54, 800, 50), CARD, [
@@ -147,7 +150,7 @@ def interface():
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE H[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE I[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -179,22 +182,22 @@ def interface():
             panel("dot_t10", (20, 498, 9, 9), GOOD, visible=False),
             btn("b_mine", (12, 521, 160, 28), "   Mine Beam [M]", "tool_mine"),
             panel("dot_mine", (20, 531, 9, 9), GOOD, visible=False),
-            dict(button("b_mm", (12, 553, 77, 23), "  Map", "tog_minimap"), font_scale=.58),
+            dict(button("b_mm", (12, 553, 77, 23), "  Map", "tog_minimap"), font_scale=.58, min_size=[77, 23]),
             panel("dot_mm", (17, 561, 7, 7), GOOD, visible=True),
-            dict(button("b_fog", (95, 553, 77, 23), "  Fog", "tog_fog"), font_scale=.58),
+            dict(button("b_fog", (95, 553, 73, 23), "  Fog", "tog_fog"), font_scale=.58, min_size=[73, 23]),
             panel("dot_fog", (100, 561, 7, 7), GOOD, visible=True),
-            dict(button("b_box", (12, 581, 160, 23), "   Box Sel [B]", "cmd_box"), font_scale=.60),
+            dict(button("b_box", (12, 581, 160, 23), "   Box Sel [B]", "cmd_box"), font_scale=.60, min_size=[160, 23]),
             panel("dot_t15", (20, 589, 7, 7), GOOD, visible=False),
         ]),
-        # Translucent onset.msav terrain overlay aligned inside AGE Minimap2dConfig [196,112,148,148] (2px TextureRect inset).
+        # Translucent onset.msav terrain overlay aligned inside AGE Minimap2dConfig [196,112,148,148] (4px inner offset: 2px margin + 2px TextureRect inset).
         control("mm_overlay", (200, 116, 140, 140),
                 dict(type="texture_rect", atlas="minimap_onset", rect=[0, 0, 128, 128], fit="stretch"),
                 visible=True),
         panel("status", (200, 628, 980, 80), CARD, [
             text("st_top", 14, 8, 952,
-                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be: {kv.beryllium}  Gr: {kv.graphite}  Si: {kv.silicon}  /  Pwr: +{kv.power} (L:{kv.powerLinks})  /  Stell: {kv.tanks}  /  Malis: {kv.enemyCores}/2  /  Fog: {kv.fogRevealed}  /  BGM: {kv.bgm}", .58),
+                 "[color=#ffbd68]{kv.packLabel}[/color]  /  Be:{kv.beryllium} Gr:{kv.graphite} Si:{kv.silicon}  /  Stell:{kv.tanks}  /  Malis:{kv.enemyCores}/2  /  Fog:{kv.fogRevealed}  /  CTE:{kv.cteLive}  /  BGM:{kv.bgm}", .56),
             text("st_hint", 14, 42, 952,
-                 "[color=#93aec5]WASD: Fly  /  LMB: Fire/Build/Move  /  RMB: Decon/Cancel  /  1-9: Tools  /  M: Mine  /  G: Stell  /  B: Box  /  Q/E/R: Rot  /  F: Follow  /  Esc: Core[/color]", .52),
+                 "[color=#6ef0a4]Obj {kv.mlogStep}/5: {kv.mlogObj}[/color]  /  [color=#93aec5]WASD  LMB  RMB  1-9  M  G  B  Q/E/R  F  Esc[/color]", .54),
         ]),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -491,6 +494,41 @@ def _save_minimap_png(path: Path, msav_path: Path, cores: list[dict]) -> dict:
     )
 
 
+def _extract_mlog_processors(msav_path: Path) -> dict:
+    """Extract verbatim embedded zlib MLog scripts from onset.msav world-processor blocks."""
+    raw = zlib.decompress(msav_path.read_bytes())
+    target_flags = ("breachAmmo", "defStart", "defDone", "openMap")
+    scripts = []
+    pos = 0
+    while True:
+        idx = raw.find(b"\x78\x9c", pos)
+        if idx < 0:
+            break
+        try:
+            dec = zlib.decompress(raw[idx:])
+            if len(dec) > 15:
+                txt = dec.decode("utf-8", errors="ignore")
+                matched = [f for f in target_flags if f'"{f}"' in txt]
+                if matched and any(k in txt for k in ("jump ", "spawn ", "setflag ", "setrule ")):
+                    scripts.append(dict(
+                        offset=idx,
+                        flags=matched,
+                        sha256=sha256(dec).hexdigest(),
+                        bytes=len(dec),
+                    ))
+        except zlib.error:
+            pass
+        pos = idx + 2
+    found_flags = []
+    for s in scripts:
+        for f in s["flags"]:
+            if f not in found_flags:
+                found_flags.append(f)
+    if len(scripts) != 4 or set(found_flags) != set(target_flags):
+        raise ValueError(f"unexpected onset.msav MLog scripts: count={len(scripts)} flags={found_flags}")
+    return dict(count=len(scripts), flags=list(target_flags), scripts=scripts)
+
+
 def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     if out.exists():
         raise FileExistsError(out)
@@ -635,6 +673,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     tile_kind_fn, basin_meta = _build_map_tile_kind(msav)
     nav_passable_fn, nav_meta = _build_nav_passable(msav)
+    mlog_meta = _extract_mlog_processors(msav)
 
     helpers = [
         f"fn device_limit() int {{ return {limit} }}\n",
@@ -694,7 +733,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     write(project / "project.json", dict(
         schema="age.game2d/2",
-        title="Autustry · The Onset Playable (Stage B-H · Fog, Minimap, Pathfinder & Box-RTS)",
+        title="Autustry · The Onset Playable (Stage B-I · CTE, MLog, Build Beam & Save/Load)",
         viewport=[1280, 720],
         base_viewport=[1280, 720],
         stretch_mode="canvas_items",
@@ -724,6 +763,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
             dict(name="combat", sound_key="bgm_combat", initial_weight=0.0),
         ],
         particles=particles_doc,
+        save_dir="saves",
         minimap=dict(
             enabled=True,
             illustrated=False,
@@ -749,7 +789,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="H",
+        stage="I",
         source_sha256=data.source_sha256,
         injected_limit=limit,
         initial_zone=initial_zone,
@@ -770,6 +810,16 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
             sha256=minimap_doc["sha256"],
         ),
         nav_corridor=nav_meta,
+        mlog_processors=mlog_meta,
+        cte_model=dict(
+            registry_capacity=128,
+            groups=["economy", "combat", "mlog_world", "fx"],
+            entity_types=[
+                "duct", "bore", "turbine", "wall", "router",
+                "bridge", "node", "crusher", "furnace", "fab", "breach", "stell",
+            ],
+        ),
+        save_dir="saves",
         unit_regions=dict(main=main_regs, fallback=fb_regs),
         sound_assets=sound_map,
         sound_sha256=audio_sha,
