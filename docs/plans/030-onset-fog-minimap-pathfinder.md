@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-030
-status: executing
+status: execution_done
 feature_name: onset-fog-minimap-pathfinder
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 0
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-029]
 affects: [autustry]
@@ -19,7 +19,7 @@ touched_goals: []
 
 ## 0. 变更摘要
 
-按 [Stage F–I 演进设计](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage G · PLAN-029** 之上启动 **Stage H（PLAN-030）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-028 独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备），补齐第一关战场感知与 RTS 指挥四项核心机制：
+按 [Stage F–I 演进设计](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)，在已合入归档的 **Stage G · PLAN-029** 之上启动 **Stage H（PLAN-030）**：**零改动 `auto-ui` / `auto-lang`**，直接复用 PLAN-028 独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备），补齐第一关战场感知与 RTS 指挥四项核心机制：
 - **战争迷雾（`FogRenderer` 对齐）**：新增 `4×4` 格分辨率 `fog` `TileLayerV2` 图层（`pass: "canopy"`, `order: 95`）与 `"__fog_unseen"` 遮罩瓦片（`fog_shroud.png`, `RGBA(8, 10, 16, 226)`），初始预揭开玩家核心盆地（`(277, 404)` 半径 `24`），随 `evoke`、`stell` 移动与新建建筑经 `set_tile`（`__empty`）动态揭雾，提供 `Fog` 开关与 `4096 ↔ 2048` 切包揭雾重放。
 - **实时小地图（`MinimapRenderer` 对齐）**：启用 AGE 既有 `Minimap2dConfig`（`anchor_px: [196, 112, 148, 148]`, `enabled: true`, `show_nodes: true`）并叠加半透明 `onset.msav` 烘焙地形层 `mm_overlay`（`minimap_onset.png` `128×128`，墙体透明露出实时视野框与单位标记），提供 `Map` 开关同步控制 `set_minimap` 与 `mm_overlay`。
 - **网格寻路避障（`Pathfinder` 对齐 + 修复 PLAN-029 `N-02`）**：从 `onset.msav` 导出全峡谷通行图 `is_nav_passable`（`x=238..340, y=170..432`，按南/中/北三段拆分）叠加动态 `is_occupied` / `is_core_tile`，实现视线快路径与受界 `32×32` 世代标记 Grid BFS（`bfs_find_path`），简化拐点并绘制青色路径点 `path_dot_0..7`；不可达目标返回 `pathBlocked` 拒移负例；同时修复 PLAN-029 review `N-02`（敌方 `stell` 先算 `norm_x`/`norm_y` 再更新 `ex`/`ey`）。
@@ -49,7 +49,7 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 
 ## 4. 需求分析与背景调查
 
-- **来源与设计**：[上层设计 · Stage F–I 演进](../../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../../roadmaps/autustry.md)、[AGE 2D 能力盘点](../../designs/age-2d-runtime.md#既有音频粒子与导航能力盘点)。
+- **来源与设计**：[上层设计 · Stage F–I 演进](../designs/autustry-game.md#stage-be-垂直切片偏离登记与-stage-fi-演进设计)、[总路线](../roadmaps/autustry.md)、[AGE 2D 能力盘点](../designs/age-2d-runtime.md#既有音频粒子与导航能力盘点)。
 - **主线基线**：`D:/autostack/autustry` `main` `3d68ae5fe07f92bcf19da3f790a4adf755a7da56`（PLAN-029 已合入归档清理）。
 - **授权范围**：仅在 `D:/autostack/.wt/autustry-030/autustry`（分支 `plan-030-onset-fog-minimap-pathfinder`）开发实施；不改动 `auto-ui` / `auto-lang`、不修改既有 `plan-019..029` 产物、不推送远端、不写 `specs.json`。
 
@@ -87,17 +87,30 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 工作树：`D:/autostack/.wt/autustry-030/autustry`（分支 `plan-030-onset-fog-minimap-pathfinder`）。
 产物根：`D:/autostack/plan-artifacts/plan-030/autustry-fog-rts/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（`fog_shroud.png` / `fog` 图层、`minimap_onset.png` / `minimap` 配置 / `mm_overlay`、`Map`/`Fog`/`Box Sel [B]` 按钮、全峡谷通行函数 `is_nav_passable`、`stage="H"`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（动态揭雾与切包重放、小地图开关、受界 `32×32` Grid BFS 绕障寻路与青色路径点、两角拉框子集多选、修复 PLAN-029 `N-02`）。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-FogRTS.cmd`、新增并跑通 `tests/inspection/test_onset_fog_rts.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-03 · 全阶段 42/42 日常回归（Stage H/G/F/E/D/C/B 均 `<= 10.000s`）。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（`fog_shroud.png` / `fog` 图层、`minimap_onset.png` / `minimap` 配置 / `mm_overlay`、`Map`/`Fog`/`Box Sel [B]` 按钮、全峡谷通行函数 `is_nav_passable`、`stage="H"`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（动态揭雾与切包重放、小地图开关、受界 `32×32` Grid BFS 绕障寻路与青色路径点、两角拉框子集多选、修复 PLAN-029 `N-02`）。AC-02。
+- [x] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-FogRTS.cmd`、新增并跑通 `tests/inspection/test_onset_fog_rts.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-03 · 全阶段 42/42 日常回归（Stage H/G/F/E/D/C/B 均 `<= 10.000s`）。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/030-onset-fog-minimap-pathfinder.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/030-onset-fog-minimap-pathfinder.md`、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-030 r1 · outcome: pass · next: work。PLAN-029（Stage G）已合入归档清理（`3d68ae5`），正式启动 Stage H（战争迷雾、实时小地图、网格寻路避障与拉框 RTS 指挥），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-30 · stage: work · PLAN-030 r1 · outcome: execution_done · next: review (T-06)。
+- **工作树与提交**：`D:/autostack/.wt/autustry-030/autustry`（分支 `plan-030-onset-fog-minimap-pathfinder`），提交 `55d8db38f84100cb2492a3f4133198a929584e6c`（9 文件，`+1044 / -43`，含新增 `tests/inspection/test_onset_fog_rts.py`）。零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` `age-2d-window.exe`。
+- **关键工程发现与解决**：(1) 无头模式下 `minimap_rendered` 仅在执行 `shot()` 调用 `render.rs` 后更新，故 `realtime_minimap_render_and_toggle` 与 `fallback_2048_fog_minimap_persist` 显式发射 `shot(...)` 确保日常运行真实校验渲染状态 `True -> False -> True`；(2) `pathfinder_obstacle_avoidance_and_blocked_guard` 初版负例点击 `(299.5, 412.5)` 被右侧 `build_bar`（`x=1084..1268`）遮挡，修正为屏幕内可见岩壁 `(292.5, 404.5)`（`px=976.5`）；(3) `mean_luma` 切换至 Pillow `get_flattened_data()` 消除弃用警告；(4) 同步关闭 PLAN-029 审查备忘 `N-02`。
+- **全阶段 42/42 日常回归（无 `--shots`，严格 `<= 10.000s`）**：
+  - Stage H `test_onset_fog_rts.py`：**6/6 PASS**（`0.344s`–`7.135s`；`shrouded=4958, initial_revealed=116, fogRevealed=39, lumaShroud=35.33 -> lumaReveal=97.68, pathDetours=1, pathWaypoints=4, pathBlocked=1, tanks=3, boxSelections=1, selectedTanks=1, boxMovedCount=1, minimap_rendered=true`）
+  - Stage G `test_onset_weapons_ai.py`：**6/6 PASS**（`0.184s`–`5.095s`）
+  - Stage F `test_onset_audio_fx.py`：**6/6 PASS**（`0.077s`–`2.371s`）
+  - Stage E `test_onset_combat.py`：**6/6 PASS**（`0.101s`–`2.349s`）
+  - Stage D `test_onset_logistics.py`：**6/6 PASS**（`0.102s`–`2.144s`）
+  - Stage C `test_onset_build.py`：**6/6 PASS**（`0.103s`–`1.997s`）
+  - Stage B `test_onset_play.py`：**6/6 PASS**（`0.098s`–`2.082s`）
+- **截图与卫生**：`01_fog_shroud_malis1.png`..`06_fog_minimap_2048.png` 6/6 高清目视核验通过（`04` 清晰展示青色 BFS 绕墙路径点，`05` 清晰展示绿框仅选中 `stell 0`）；`py_compile` 8/8 OK、`git diff --check` rc=0、`specs.json == False`。
 
 ## 10. 待澄清事项
 
