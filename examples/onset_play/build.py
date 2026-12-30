@@ -202,7 +202,7 @@ def interface():
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE L[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE M[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -446,6 +446,45 @@ def interface():
             dict(button("gm_next", (136, 324, 104, 32), "Next >", "guide_next"), font_scale=.58, min_size=[104, 32]),
             dict(button("gm_auto", (250, 324, 132, 32), "Current Step", "guide_auto"), font_scale=.56, min_size=[132, 32]),
             dict(button("gm_cls", (526, 324, 120, 32), "Close [L]", "guide_close"), font_scale=.58, min_size=[120, 32]),
+        ], visible=False),
+        # Stage M: Bottom-right symmetric Tech & Forward Core dock (fills empty corner right of status bar).
+        panel("tech_dock", (1186, 628, 82, 80), CARD, [
+            panel("td_acc", (78, 0, 4, 80), ACCENT),
+            dict(button("b_tech", (6, 10, 68, 28), "Tech", "tog_tech"), font_scale=.54, min_size=[68, 28]),
+            dict(button("b_fcore", (6, 44, 68, 28), "Core", "tool_core"), font_scale=.54, min_size=[68, 28]),
+        ]),
+        # Stage M: Erekir 12-node Tech Tree Modal (mirrors ErekirTechTree.java / ResearchDialog.java).
+        panel("tech_modal", (356, 116, 712, 496), [.012, .020, .036, .97], [
+            panel("tm_acc", (0, 0, 712, 4), ACCENT),
+            text("tm_hdr", 18, 14, 440, "[color=#ffbd68]EREKIR TECH TREE · {kv.techUnlocked}/12 UNLOCKED[/color]", .66),
+            dict(button("tm_lock", (468, 12, 138, 28), "Lock: {kv.techLock}", "tog_tech_lock"), font_scale=.52, min_size=[138, 28]),
+            dict(button("tm_cls", (614, 12, 80, 28), "Close", "close_tech"), font_scale=.54, min_size=[80, 28]),
+            panel("tm_sep", (16, 48, 680, 1), LINE),
+            *[
+                panel(f"tn_card_{nid}", (16 + col * 231, 64 + row * 96, 218, 88), [.020, .032, .052, .98], [
+                    text(f"tn_nm_{nid}", 10, 8, 198, f"[color=#ffbd68]{nlabel}[/color]", .54),
+                    text(f"tn_st_{nid}", 10, 28, 198, f"{{kv.tn_{nkey}}}", .45),
+                    dict(button(f"tn_bt_{nid}", (10, 50, 198, 28), nbtn, f"res_{nkey}"),
+                         font_scale=.50, min_size=[198, 28]),
+                ])
+                for col, row, nid, nkey, nlabel, nbtn in [
+                    (0, 0, 0, "duct", "Duct (Distrib)", "Starter Ready"),
+                    (0, 1, 1, "router", "Router (15 Be)", "Research Router"),
+                    (0, 2, 2, "bridge", "Bridge (20 Be)", "Research Bridge"),
+                    (0, 3, 3, "bore", "Plasma Bore (25 Be)", "Research Bore"),
+                    (1, 0, 4, "turbine", "Turbine (20 Be)", "Research Turbine"),
+                    (1, 1, 5, "node", "Beam Node (15 Be)", "Research Node"),
+                    (1, 2, 6, "crusher", "Crusher (20 Be)", "Research Crusher"),
+                    (1, 3, 7, "furnace", "Arc Furnace (25Be/10Gr)", "Research Furnace"),
+                    (2, 0, 8, "fab", "Tank Fab (30Be/10Si)", "Research TankFab"),
+                    (2, 1, 9, "breach", "Breach (30 Be)", "Research Breach"),
+                    (2, 2, 10, "wall", "Be Wall (15 Be)", "Research Wall"),
+                    (2, 3, 11, "aegis", "Sector 88 · Aegis", "Check Unlock"),
+                ]
+            ],
+            panel("tm_sep2", (16, 446, 680, 1), LINE),
+            text("tm_foot", 18, 460, 676,
+                 "[color=#6ef0a4]Be:{kv.beryllium} Gr:{kv.graphite} Si:{kv.silicon}[/color]  /  Cores:{kv.playerCores}  /  [color=#9ec5ff]Aegis: {kv.aegisStatus}[/color]", .52),
         ], visible=False),
     ]
     return dict(root=panel("root", (0, 0, 1280, 720), [0, 0, 0, 0], ui),
@@ -772,6 +811,39 @@ def _save_hud_icons_png(path: Path, sprites_dir: Path) -> dict:
     )
 
 
+def _build_core_zones(msav_path: Path):
+    """Export all 4x4 core-zone clusters from onset.msav into Auto helper is_core_zone(tx, ty)."""
+    grid = load_grid(msav_path)
+    w, h = grid.width, grid.height
+    cells = []
+    for fy in range(h):
+        for fx in range(w):
+            if grid.names[grid.floor[fy * w + fx]] == "core-zone":
+                cells.append((fx, h - 1 - fy))
+    clusters = []
+    for x, y in cells:
+        placed = False
+        for cl in clusters:
+            if any(abs(x - cx) <= 4 and abs(y - cy) <= 4 for cx, cy in cl):
+                cl.append((x, y))
+                placed = True
+                break
+        if not placed:
+            clusters.append([(x, y)])
+    lines = ["// Auto-generated core-zone clusters from onset.msav (Stage M)."]
+    lines.append("fn core_zone_cluster(tx int, ty int) int {")
+    meta_clusters = []
+    for idx, cl in enumerate(sorted(clusters, key=lambda c: (-max(p[1] for p in c), min(p[0] for p in c)))):
+        x0, x1 = min(p[0] for p in cl), max(p[0] for p in cl)
+        y0, y1 = min(p[1] for p in cl), max(p[1] for p in cl)
+        lines.append(f"    if tx >= {x0} && tx <= {x1} && ty >= {y0} && ty <= {y1} {{ return {idx} }}")
+        meta_clusters.append(dict(id=idx, x0=x0, x1=x1, y0=y0, y1=y1, cx=(x0 + x1 + 1) // 2, cy=(y0 + y1 + 1) // 2, tiles=len(cl)))
+    lines.append("    return -1")
+    lines.append("}")
+    lines.append("fn is_core_zone(tx int, ty int) bool { return core_zone_cluster(tx, ty) >= 0 }")
+    return "\n".join(lines) + "\n", meta_clusters
+
+
 def _extract_mlog_processors(msav_path: Path) -> dict:
     """Extract verbatim embedded zlib MLog scripts from onset.msav world-processor blocks."""
     raw = zlib.decompress(msav_path.read_bytes())
@@ -952,6 +1024,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     tile_kind_fn, basin_meta = _build_map_tile_kind(msav)
     nav_passable_fn, nav_meta = _build_nav_passable(msav)
+    core_zone_fn, core_zone_clusters = _build_core_zones(msav)
     mlog_meta = _extract_mlog_processors(msav)
 
     helpers = [
@@ -1010,6 +1083,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         _rect_fn("reg_laser_w", main_regs["laser-white"], fb_regs["laser-white"]),
         tile_kind_fn,
         nav_passable_fn,
+        core_zone_fn,
     ]
     script_text = (HERE / "onset_play.at").read_text(encoding="utf8") + "\n" + "\n".join(helpers)
     (project / "onset_play.at").write_bytes(script_text.encode("utf8"))
@@ -1075,9 +1149,12 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="L",
+        stage="M",
         java_source_ref="40da0047a1",
         save_slots=3,
+        tech_nodes=12,
+        core_zone_clusters=core_zone_clusters,
+        next_sector="aegis",
         onset_guide_entries=24,
         map_area_stages=3,
         intro_assets=["core-bastion", "core-bastion-team-sharded", "core-bastion-thruster1", "core-bastion-thruster2", "launchpod", "coreLand.ogg"],
@@ -1090,7 +1167,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
         hp_bars_max=14,
         range_ring_enabled=True,
         icons_hud=dict(atlas="icons_hud", count=len(HUD_ICON_SPECS), sha256=icons_doc["sha256"]),
-        dialogs=["pause_modal", "settings_modal", "objective_modal", "menu_modal", "cat_palette_modal", "inspect_panel", "guide_modal"],
+        dialogs=["pause_modal", "settings_modal", "objective_modal", "menu_modal", "cat_palette_modal", "inspect_panel", "guide_modal", "tech_modal"],
         hotkeys=[
             "WASD", "1-9", "Q", "E", "R", "M", "G", "B", "Z", "L",
             "H", "T", "V", "N", "P", "O", "J", "F", "X", "C", "U", "F5", "F9", "Esc",

@@ -105,8 +105,8 @@ def check_manifest(root: Path):
     c = read(root / "compact/metrics.json")
     check(m["size"], [512, 512])
     check(c["size"], [512, 512])
-    check(m["stage"] in ("E", "F", "G", "H", "I", "J", "K", "L"), True)
-    check(c["stage"] in ("E", "F", "G", "H", "I", "J", "K", "L"), True)
+    check(m["stage"] in ("E", "F", "G", "H", "I", "J", "K", "L", "M"), True)
+    check(c["stage"] in ("E", "F", "G", "H", "I", "J", "K", "L", "M"), True)
     check(m["injected_limit"], 4096)
     check(c["injected_limit"], 2048)
     for folder in ("main", "compact"):

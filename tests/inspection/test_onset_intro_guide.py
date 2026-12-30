@@ -104,8 +104,8 @@ def save_shot(temp: Path, shots_dir: Path | None, data: dict, label: str, out_na
 def check_manifest(root: Path):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"], "L")
-    check(c["stage"], "L")
+    check(m["stage"] in ("L", "M"), True)
+    check(c["stage"] in ("L", "M"), True)
     check(m["onset_guide_entries"], 24)
     check(m["map_area_stages"], 3)
     check(len(m["sound_assets"]), 22)

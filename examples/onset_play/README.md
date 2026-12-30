@@ -1,6 +1,6 @@
-# The Onset · Stage B–L：第一关完整体验收官（含空投演出、24 条原版启示引导、地图解锁与环境音）
+# The Onset · Stage B–M：第一关完整战役闭环（含 Erekir 科技树、前线核心与 Aegis 解锁）
 
-基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–K 全部能力与 **Stage L** 核心轨道空投演出、24 条原版 `onset.*` 引导、三段 `mapArea` 解锁、武器枪口焰与循环环境音（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
+基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–L 全部能力与 **Stage M** Erekir 12 节点科技树（含可选 `Tech Lock`）、`onset.msav` 4 处 `core-zone` 前线核心建造与 `Sector 88: Aegis` 战役解锁（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
 
 ## Stage B · 飞船与操控
 
@@ -86,11 +86,23 @@
 - **武器枪口焰与循环环境音**：新增 3 槽枪口焰 `fx_muz_0..2` 与 4 个原版循环环境音（`loopDrill.ogg`、`loopSmelter.ogg`、`loopHum.ogg`、`loopSteam.ogg`，节流触发并记录 `ambientLoopTicks`）。
 - **诚实边界**：当前预建 AGE 2D 下持续左键拖拽框选暂以 **`Box Sel [B]` 两角框选** 实现；`Space` 与 `E` 共用 `interact`，真暂停使用 `P` / `Esc`。
 
+## Stage M · Erekir 科技树、前线核心建造与 `Sector 88: Aegis` 解锁
+
+- **Erekir 12 节点科技树（右下 `Tech`）**：对照 `ErekirTechTree.java` 展示 3 列研发树（`Duct`、`Router`、`Bridge`、`Plasma Bore` / `Turbine`、`Beam Node`、`Cliff Crusher`、`Arc Furnace` / `Tank Fab`、`Breach`、`Be Wall`、`Sector 88: Aegis`），严格校验前置 DAG 并扣减真实 Core `Be`/`Gr`/`Si`；默认 `Tech Lock: OFF`（保持 Stage B–L 回归直通），可随时切换 `Tech Lock: ON` 强制执行研究门槛。
+- **前线核心建造（右下 `Core`，`100 Be`）**：从 `onset.msav` 导出全部 4 处 `4×4` `core-zone` 簇（`64` 格），拒绝普通地板与敌核存活区域；清除 Malis 核心后即可落位 Sharded 前线基地并揭开 `24` 格迷雾。
+- **战役衔接**：达成 `victory == 1` 且研发 `duct-router` + `duct-bridge` 后解锁 **`Sector 88: Aegis`**。
+- **Stage L `N-02`/`N-03` 收口**：`start_intro` 时自动隐藏 `cost_card`/`tech_modal`；`restart_sector` 同步重置 `map_area_bar`、科技树与前线核心。
+
 ## 回归
 
 ```powershell
 $player = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe'
-$out = 'D:/autostack/plan-artifacts/plan-034/autustry-intro-guide/projects'
+$out = 'D:/autostack/plan-artifacts/plan-035/autustry-techtree-core/projects'
+# Stage M（6 项）
+foreach ($case in 'techtree_core_manifest','tech_tree_prerequisites_and_research_unlock','tech_lock_mode_blocks_and_unlocks_build','forward_core_zone_guards_and_placement','aegis_campaign_sector_unlock_on_victory','fallback_2048_techtree_core_parity') {
+    python -B tests/inspection/test_onset_techtree_core.py --root $out --player $player --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
 # Stage L（6 项）
 foreach ($case in 'intro_guide_manifest','core_orbital_drop_intro_and_skip','verbatim_24_onset_guide_browse_and_auto_advance','staged_map_area_unlock_sequence','muzzle_fx_and_ambient_sound_loop','fallback_2048_intro_guide_parity') {
     python -B tests/inspection/test_onset_intro_guide.py --root $out --player $player --case $case

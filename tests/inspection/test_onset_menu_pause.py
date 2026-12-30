@@ -117,8 +117,8 @@ def save_shot(temp: Path, shots_dir: Path | None, data: dict, label: str, out_na
 def check_manifest(root: Path):
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"] in ("J", "K", "L"), True)
-    check(c["stage"] in ("J", "K", "L"), True)
+    check(m["stage"] in ("J", "K", "L", "M"), True)
+    check(c["stage"] in ("J", "K", "L", "M"), True)
     check(m["java_source_ref"], "40da0047a1")
     check(m["save_slots"], 3)
     for d in ("pause_modal", "settings_modal", "objective_modal", "menu_modal"):
