@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-031
-status: executing
+status: execution_done
 feature_name: onset-cte-mlog-save
 author: [antigravity]
 created_at: 2026-12-30
 updated_at: 2026-12-30
 plan_revision: 1
-current_step: 0
+current_step: 5
 total_steps: 7
 depends_on: [PLAN-030]
 affects: [autustry]
@@ -86,17 +86,31 @@ Windows x64，Python 3.14 + Pillow，Auto（`typed_ffi` / `Script3`），PLAN-02
 工作树：`D:/autostack/.wt/autustry-031/autustry`（分支 `plan-031-onset-cte-mlog-save`）。
 产物根：`D:/autostack/plan-artifacts/plan-031/autustry-cte-mlog-save/`。
 
-- [ ] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（`_extract_mlog_processors`、`save_dir="saves"`、`Save`/`Load` 按钮、MLog 目标状态栏、`b_fog` 收窄、`stage="I"`）。V01、AC-01。
-- [ ] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（CTE 票号注册表与 4 组调度器、`step_mlog_processors` 目标/标志/突袭兵、`evoke_build_beam`、`kv_save`/`kv_load` + `signal:post_load`、清理 PLAN-030 `N-03`）。AC-02。
-- [ ] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-Full.cmd`、新增并跑通 `tests/inspection/test_onset_cte_mlog_save.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
-- [ ] T-04 work · 依赖 T-03 · 全阶段 48/48 日常回归（Stage I–B 均 `<= 10.000s`）。V04、AC-04。
-- [ ] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
+- [x] T-01 work · 依赖无 · 扩展 `examples/onset_play/build.py`（`_extract_mlog_processors`、`save_dir="saves"`、`Save`/`Load` 按钮、MLog 目标状态栏、`b_fog` 收窄、`stage="I"`）。V01、AC-01。
+- [x] T-02 work · 依赖 T-01 · 扩展 `examples/onset_play/onset_play.at`（CTE 票号注册表与 4 组调度器、`step_mlog_processors` 目标/标志/突袭兵、`evoke_build_beam`、`kv_save`/`kv_load` + `signal:post_load`、清理 PLAN-030 `N-03`）。AC-02。
+- [x] T-03 work · 依赖 T-02 · 重建 `main`/`compact`、生成 `Open-Onset-Full.cmd`、新增并跑通 `tests/inspection/test_onset_cte_mlog_save.py` 6/6、导出并高清目视核验 6 张截图。V02、V03、AC-02、AC-03。
+- [x] T-04 work · 依赖 T-03 · 全阶段 48/48 日常回归（Stage I–B 均 `<= 10.000s`）。V04、AC-04。
+- [x] T-05 work · 依赖 T-04 · 更新 `examples/onset_play/README.md`，通过语法/链接/`git diff --check`，工作树提交并置 `execution_done`。V04、AC-04。
 - [ ] T-06 review · 依赖 T-05 · 独立终审 AC-01–AC-05 与 SD-01，提交 `docs/reviews/031-onset-cte-mlog-save.md` 并置 `reviewed`。AC-05。
 - [ ] T-07 merge · 变基快进合入本地 `main`、发布 `docs/reports/031-onset-cte-mlog-save.md`、归档并执行受护清理（未推送远端）。
 
 ## 9. 复审记录
 
 2026-12-30 · stage: new · PLAN-031 r1 · outcome: pass · next: work。PLAN-030（Stage H）已合入归档清理（`e4b275e`），正式启动最终阶段 Stage I（CTE 实体注册/分组调度、原版 MLog 目标、`evoke` 建造光束与 G7/E5 会话存读档），零改动 `auto-ui` / `auto-lang`。语义基线为本计划首次提交的 §1 至 §8。
+
+2026-12-30 · stage: work · PLAN-031 r1 · outcome: execution_done · next: review (T-06)。
+- **工作树与提交**：`D:/autostack/.wt/autustry-031/autustry`（分支 `plan-031-onset-cte-mlog-save`），提交 `68e31474340fd988698880af502c8c1b2fc152ab`（10 文件，`+754 / -96`，含新增 `tests/inspection/test_onset_cte_mlog_save.py`）。零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` `age-2d-window.exe`。
+- **关键工程发现与解决**：(1) AGE `UiTree2d` 对缺省 `min_size` 的 `Button` 强制最小尺寸 `120×42`，导致 `Save`/`Load`（及 `Map`/`Fog`）重叠且 `b_load` 吞噬 `b_save` 点击；显式传入 `min_size` 后 5 个按钮全部像素级分离（一并彻底关闭 PLAN-030 `N-02`）；(2) `mlog_world_processor_objectives_and_raiders` 在放置 `breach` 与拆除之间补 `1` tick 确保 `step_mlog_processors` 执行并刷出 2 辆突袭兵；(3) `kv_load|onset_s1;emit_signal|OnsetPlayCtrl|post_load` 实测可在 `on_sig` 立即读回新载入的 `script3_state`，跨进程冷启动磁盘恢复与无存档负例均一次通过。
+- **全阶段 48/48 日常回归（无 `--shots`，严格 `<= 10.000s`，结束后 `saves/` 已清理）**：
+  - Stage I `test_onset_cte_mlog_save.py`：**6/6 PASS**（`0.070s`–`5.815s`；`mlog_count=4, cteSerial=4, cteReused=1, cteLive=3, cteVisits=12, buildBeams=2, mlogStep=5, mlogFlags=breachAmmo,defStart,defDone,openMap, mlogRaiders=2, loadBlocked=1, saves=1, loads=1, power=60, fogRevealed=50`）
+  - Stage H `test_onset_fog_rts.py`：**6/6 PASS**（`0.308s`–`6.487s`）
+  - Stage G `test_onset_weapons_ai.py`：**6/6 PASS**（`0.257s`–`4.498s`）
+  - Stage F `test_onset_audio_fx.py`：**6/6 PASS**（`0.089s`–`2.4s`）
+  - Stage E `test_onset_combat.py`：**6/6 PASS**（`0.100s`–`2.372s`）
+  - Stage D `test_onset_logistics.py`：**6/6 PASS**（`0.098s`–`2.169s`）
+  - Stage C `test_onset_build.py`：**6/6 PASS**（`0.114s`–`2.008s`）
+  - Stage B `test_onset_play.py`：**6/6 PASS**（`0.098s`–`2.130s`）
+- **截图与卫生**：`01_cte_registry_build_beam.png`..`06_cte_mlog_save_2048.png` 6/6 高清目视核验通过；`py_compile` 9/9 OK、Markdown 相对链接 `791/791`（0 失效）、`git diff --check` rc=0、`specs.json == False`。
 
 ## 10. 待澄清事项
 
