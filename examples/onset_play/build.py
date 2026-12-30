@@ -147,7 +147,7 @@ def interface():
         # Right-side Build Palette (Stage C buttons kept at exact y=104..316; Stage D appended y=356..521).
         panel("build_bar", (1084, 12, 184, 608), CARD, [
             panel("b_acc", (180, 0, 4, 608), ACCENT),
-            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE F[/color]", .70),
+            text("b_hdr", 12, 8, 160, "[color=#ffbd68]BUILD · STAGE G[/color]", .70),
             text("b_tool", 12, 30, 160, "Tool: {kv.toolName}", .60),
             text("b_dir", 12, 50, 160, "Dir: {kv.dirName}", .60),
             text("b_msg", 12, 70, 160, "[color=#93aec5]{kv.buildMsg}[/color]", .56),
@@ -393,8 +393,54 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     main_regs = _inject_unit_pages(project, assets_root / "sprites", "main", ts4096)
     fb_regs = _inject_unit_pages(project, assets_root / "sprites/fallback", "fallback", ts2048)
 
+    # Register a transparent "__empty" tile in both tilesets so TileMapV2::set_tile can erase destroyed buildings.
+    empty_ids = []
+    for ts_name in (ts4096, ts2048):
+        ts_p = project / ts_name
+        ts_d = json.loads(ts_p.read_bytes())
+        eid = max(t["id"] for t in ts_d["tiles"]) + 1
+        ts_d["tiles"].append(dict(id=eid, name="__empty", atlas="blank", rect=[0, 0, 4, 4], solid=False))
+        write(ts_p, ts_d)
+        empty_ids.append(eid)
+    if empty_ids[0] != empty_ids[1]:
+        raise ValueError(f"__empty tile_id mismatch: {empty_ids}")
+    empty_tile_id = empty_ids[0]
+
     build_tilemap(project, "map_4096.tilemap.json", ts4096, data, ids4096)
     build_tilemap(project, "map_2048.tilemap.json", ts2048, data, ids2048)
+
+    tm4_layers = [ly["name"] for ly in json.loads((project / "map_4096.tilemap.json").read_bytes())["layers"]]
+    tm2_layers = [ly["name"] for ly in json.loads((project / "map_2048.tilemap.json").read_bytes())["layers"]]
+    if tm4_layers != tm2_layers:
+        raise ValueError(f"tilemap layer mismatch: {tm4_layers} vs {tm2_layers}")
+    bldg_layers = dict(
+        base=tm4_layers.index("bldg_base"),
+        top=tm4_layers.index("bldg_top"),
+        team=tm4_layers.index("bldg_team"),
+    )
+
+    grid_all = load_grid(msav)
+    gw, gh = grid_all.width, grid_all.height
+    t1_cnt = 0
+    t3_cnt = 0
+    tactical_malis: list[dict] = []
+    for fidx, (rot, team) in sorted(grid_all.building_meta.items()):
+        fx, fy = fidx % gw, fidx // gw
+        ay = gh - 1 - fy
+        bname = grid_all.names[grid_all.block[fidx]]
+        if team == 1:
+            t1_cnt += 1
+        elif team == 3:
+            t3_cnt += 1
+            if bname in ("core-bastion", "breach", "tank-fabricator", "beryllium-wall-large"):
+                tactical_malis.append(dict(block=bname, x=fx, y=ay, rot=rot & 3))
+    preset_buildings = dict(
+        total=len(grid_all.building_meta),
+        team1=t1_cnt,
+        team3=t3_cnt,
+        bldg_layers=bldg_layers,
+        tactical_malis=tactical_malis,
+    )
 
     sound_map: dict[str, str] = {}
     audio_sha: dict[str, str] = {}
@@ -427,6 +473,11 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     helpers = [
         f"fn device_limit() int {{ return {limit} }}\n",
+        f'fn layer_bldg_base() str {{ return "{bldg_layers["base"]}" }}\n',
+        f'fn layer_bldg_top() str {{ return "{bldg_layers["top"]}" }}\n',
+        f'fn layer_bldg_team() str {{ return "{bldg_layers["team"]}" }}\n',
+        f"fn preset_bldg_count() int {{ return {preset_buildings['total']} }}\n",
+        f'fn tile_empty_id() str {{ return "{empty_tile_id}" }}\n',
         _rect_fn("reg_evoke", main_regs["evoke"], fb_regs["evoke"]),
         _rect_fn("reg_evoke_cell", main_regs["evoke-cell"], fb_regs["evoke-cell"]),
         _rect_fn("reg_shadow", main_regs["circle-shadow"], fb_regs["circle-shadow"]),
@@ -476,7 +527,7 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
 
     write(project / "project.json", dict(
         schema="age.game2d/2",
-        title="Autustry · The Onset Playable (Stage B+C+D+E+F · Audio & FX)",
+        title="Autustry · The Onset Playable (Stage B+C+D+E+F+G · Weapons & 743 Buildings)",
         viewport=[1280, 720],
         base_viewport=[1280, 720],
         stretch_mode="canvas_items",
@@ -522,13 +573,14 @@ def build(assets_root: Path, out: Path, limit: int = 4096) -> Path:
     ))
 
     metrics = dict(
-        stage="F",
+        stage="G",
         source_sha256=data.source_sha256,
         injected_limit=limit,
         initial_zone=initial_zone,
         size=[data.width, data.height],
         spawn=eye,
         cores=data.cores,
+        preset_buildings=preset_buildings,
         unit_regions=dict(main=main_regs, fallback=fb_regs),
         sound_assets=sound_map,
         sound_sha256=audio_sha,

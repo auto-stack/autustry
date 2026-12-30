@@ -123,8 +123,8 @@ def check_manifest(root: Path):
 
     m = read(root / "main/metrics.json")
     c = read(root / "compact/metrics.json")
-    check(m["stage"], "F")
-    check(c["stage"], "F")
+    check(m["stage"] in ("F", "G"), True)
+    check(c["stage"] in ("F", "G"), True)
     for folder in ("main", "compact"):
         proj = root / folder / "project"
         pj = read(proj / "project.json")
@@ -187,14 +187,15 @@ def run_case(case: str, root: Path, player: Path, temp: Path, shots_dir: Path | 
         cl, ct = 283.3 - 17.5, 399.5 - 9.84375
         cl_m1, ct_m1 = 288.0 - 17.5, 314.0 - 9.84375
         actions = [
-            # Place breach turret FIRST at Malis 1 (150 - 25 - 2 = 123 Be left), then power fab + spawn stell.
+            # Place breach turret FIRST at Malis 1, fire 2 shots, deconstruct (+25 Be refund) so core has plenty of Be for fab + stell.
             LEFT_BTN["go_malis1"],
             COMBAT_BTN["breach"],
             *click_world(294.5, 317.5, cl_m1, ct_m1),
             BUILD_BTN["fire"],
             *[script_step(0.0, 0.0, 1, 0.016)] * 2,
             *([shot("turret_fx")] if shots_dir else []),
-            # Now fly back to starting basin (123 Be left) -> power fab (106 Be) -> spawn stell (10 Be)!
+            click(1176, 295),  # Deconstruct breach (+25 Be refund, stops ammo drain during flight)
+            *click_world(294.5, 317.5, cl_m1, ct_m1),
             click(100, 185),  # Player Core
             script_step(1.0, 0.0, 14, 0.05),
             script_step(0.0, -1.0, 10, 0.05),

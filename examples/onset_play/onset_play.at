@@ -200,7 +200,20 @@ fn st_sl_name(u int) str {
 fn br_ba_name(s int) str { if s == 0 { return "br_ba_0" }; return "br_ba_1" }
 fn br_tu_name(s int) str { if s == 0 { return "br_tu_0" }; return "br_tu_1" }
 fn br_ht_name(s int) str { if s == 0 { return "br_ht_0" }; return "br_ht_1" }
-fn proj_name(p int) str { if p == 0 { return "pr_0" }; if p == 1 { return "pr_1" }; if p == 2 { return "pr_2" }; return "pr_3" }
+fn proj_name(p int) str {
+    if p == 0 { return "pr_0" }
+    if p == 1 { return "pr_1" }
+    if p == 2 { return "pr_2" }
+    if p == 3 { return "pr_3" }
+    if p == 4 { return "pr_4" }
+    if p == 5 { return "pr_5" }
+    if p == 6 { return "pr_6" }
+    if p == 7 { return "pr_7" }
+    if p == 8 { return "pr_8" }
+    if p == 9 { return "pr_9" }
+    if p == 10 { return "pr_10" }
+    return "pr_11"
+}
 fn fx_ring_name(i int) str { if i == 0 { return "fx_ring_0" }; if i == 1 { return "fx_ring_1" }; if i == 2 { return "fx_ring_2" }; return "fx_ring_3" }
 
 fn dig1(d int) str {
@@ -302,12 +315,20 @@ fn ensure_combat_bgm(me int) Str {
 
 fn def_hu_name(e int) str {
     if e == 2 { return "md_hu_2" }
-    return "md_hu_3"
+    if e == 3 { return "md_hu_3" }
+    if e == 16 { return "md_hu_16" }
+    if e == 17 { return "md_hu_17" }
+    if e == 18 { return "md_hu_18" }
+    return "md_hu_19"
 }
 
 fn def_wp_name(e int) str {
     if e == 2 { return "md_wp_2" }
-    return "md_wp_3"
+    if e == 3 { return "md_wp_3" }
+    if e == 16 { return "md_wp_16" }
+    if e == 17 { return "md_wp_17" }
+    if e == 18 { return "md_wp_18" }
+    return "md_wp_19"
 }
 
 fn rub_name(e int) str {
@@ -317,7 +338,19 @@ fn rub_name(e int) str {
 
 fn sco_name(e int) str {
     if e == 0 { return "mc_sco_0" }
-    return "mc_sco_1"
+    if e == 1 { return "mc_sco_1" }
+    if e == 4 { return "ms_sco_4" }
+    if e == 5 { return "ms_sco_5" }
+    if e == 6 { return "ms_sco_6" }
+    if e == 7 { return "ms_sco_7" }
+    if e == 8 { return "ms_sco_8" }
+    if e == 9 { return "ms_sco_9" }
+    if e == 10 { return "ms_sco_10" }
+    if e == 11 { return "ms_sco_11" }
+    if e == 12 { return "ms_sco_12" }
+    if e == 13 { return "ms_sco_13" }
+    if e == 14 { return "ms_sco_14" }
+    return "ms_sco_15"
 }
 
 fn spawn_one_fab(s int, pack str) Str {
@@ -345,7 +378,36 @@ fn spawn_one_def(e int, pack str) Str {
 }
 
 fn spawn_one_crater(e int, pack str) Str {
-    return spawn_vis(rub_name(e), reg_rubble4(pack), "4.2|4.2", "4") + ";" + spawn_vis_mod(sco_name(e), reg_scorch(pack), "3.2|3.6", "3", "#111111CC")
+    if e < 2 {
+        return spawn_vis(rub_name(e), reg_rubble4(pack), "4.2|4.2", "4") + ";" + spawn_vis_mod(sco_name(e), reg_scorch(pack), "3.2|3.6", "3", "#111111CC")
+    }
+    return spawn_vis_mod(sco_name(e), reg_scorch(pack), "2.4|2.4", "4", "#111111DD")
+}
+
+fn erase_bldg_tile(ax int, ay int) Str {
+    let sx = fmt_tile(ax)
+    let sy = fmt_tile(ay)
+    let e = tile_empty_id()
+    let a = "set_tile|" + layer_bldg_base() + "|" + sx + "|" + sy + "|" + e
+    let b = ";set_tile|" + layer_bldg_top() + "|" + sx + "|" + sy + "|" + e
+    let c = ";set_tile|" + layer_bldg_team() + "|" + sx + "|" + sy + "|" + e
+    return a + b + c
+}
+
+fn apply_armor(dmg int, armor int) int {
+    if dmg <= 0 { return 0 }
+    var min_d = dmg / 10
+    if min_d < 1 { min_d = 1 }
+    let rem = dmg - armor
+    if rem < min_d { return min_d }
+    return rem
+}
+
+fn scale_bldg_dmg(dmg int, bldg_pct int) int {
+    if dmg <= 0 { return 0 }
+    let v = (dmg * bldg_pct) / 100
+    if v < 1 { return 1 }
+    return v
 }
 
 fn item_name(s int) str {
@@ -734,12 +796,20 @@ fn init_bldg(id int, tx int, ty int) int {
     return 0
 }
 
-fn init_enemy(e int, x f32, y f32, hp int) int {
+fn init_enemy(e int, x f32, y f32, ax int, ay int, hp int, arm int, hr f32, kind int, base int) int {
     let id = 998000 + e
     let _1 = state.set_i32(id, "a", 1)
     let _2 = state.set_f32(id, "x", x)
     let _3 = state.set_f32(id, "y", y)
-    let _4 = state.set_i32(id, "hp", hp)
+    let _4 = state.set_i32(id, "ax", ax)
+    let _5 = state.set_i32(id, "ay", ay)
+    let _6 = state.set_i32(id, "hp", hp)
+    let _7 = state.set_i32(id, "arm", arm)
+    let _8 = state.set_f32(id, "hr", hr)
+    let _9 = state.set_i32(id, "kind", kind)
+    let _10 = state.set_i32(id, "base", base)
+    let _11 = state.set_i32(id, "cd", 0)
+    let _12 = state.set_i32(id, "sp", 0)
     return 0
 }
 
@@ -917,7 +987,9 @@ fn is_siege_floor(tx int, ty int) bool {
     if map_tile_kind(tx, ty) == 0 { return true }
     if tx >= 291 && tx <= 298 && ty >= 314 && ty <= 328 { return true }
     if tx >= 287 && tx <= 298 && ty >= 321 && ty <= 328 { return true }
+    if tx >= 296 && tx <= 307 && ty >= 348 && ty <= 356 { return true }
     if tx >= 289 && tx <= 302 && ty >= 232 && ty <= 238 { return true }
+    if tx >= 298 && tx <= 312 && ty >= 212 && ty <= 220 { return true }
     return false
 }
 
@@ -1227,21 +1299,24 @@ fn restore_all_visuals(me int) int {
         s = s + 1
     }
     s = 2
-    while s < 4 {
-        if state.get_i32(998000 + s, "a", 0) == 1 && state.get_i32(998000 + s, "sp", 0) == 1 {
-            let ex = state.get_f32(998000 + s, "x", 0.0)
-            let ey = state.get_f32(998000 + s, "y", 0.0)
+    while s < 20 {
+        let eid = 998000 + s
+        if state.get_i32(eid, "a", 0) == 1 && state.get_i32(eid, "kind", 0) == 2 && state.get_i32(eid, "sp", 0) == 1 {
+            let ex = state.get_f32(eid, "x", 0.0)
+            let ey = state.get_f32(eid, "y", 0.0)
             let _a = place_node(def_hu_name(s), ex, ey, 3.1415926)
             let _b = place_node(def_wp_name(s), ex, ey, 3.1415926)
         }
         s = s + 1
     }
     s = 0
-    while s < 2 {
-        if state.get_i32(998000 + s, "a", 0) == 0 {
-            let cx = state.get_f32(998000 + s, "x", 0.0)
-            let cy = state.get_f32(998000 + s, "y", 0.0)
-            let _a = place_node(rub_name(s), cx, cy, 0.0)
+    while s < 16 {
+        let eid = 998000 + s
+        let kd = state.get_i32(eid, "kind", 0)
+        if state.get_i32(eid, "a", 0) == 0 && (kd == 1 || kd == 3 || kd == 4 || kd == 5) {
+            let cx = state.get_f32(eid, "x", 0.0)
+            let cy = state.get_f32(eid, "y", 0.0)
+            if s < 2 { let _a = place_node(rub_name(s), cx, cy, 0.0) }
             let _b = place_node(sco_name(s), cx, cy, 0.0)
         }
         s = s + 1
@@ -1415,19 +1490,21 @@ fn spawn_active_cmds(me int, pack str, gen int) Str {
         s = s + 1
     }
     s = 2
-    while s < 4 {
+    while s < 20 {
         let eid = 998000 + s
-        if state.get_i32(eid, "a", 0) == 1 && state.get_i32(eid, "sp", 0) == 1 {
+        if state.get_i32(eid, "a", 0) == 1 && state.get_i32(eid, "kind", 0) == 2 && state.get_i32(eid, "sp", 0) == 1 {
             let _g = state.set_i32(eid, "g", gen)
             out = append_cmd(out, spawn_one_def(s, pack))
         }
         s = s + 1
     }
     s = 0
-    while s < 2 {
+    while s < 16 {
         let eid = 998000 + s
-        if state.get_i32(eid, "a", 0) == 0 {
+        let kd = state.get_i32(eid, "kind", 0)
+        if state.get_i32(eid, "a", 0) == 0 && (kd == 1 || kd == 3 || kd == 4 || kd == 5) {
             let _g = state.set_i32(eid, "g", gen)
+            out = append_cmd(out, erase_bldg_tile(state.get_i32(eid, "ax", 0), state.get_i32(eid, "ay", 0)))
             out = append_cmd(out, spawn_one_crater(s, pack))
         }
         s = s + 1
@@ -1954,6 +2031,7 @@ fn try_place_breach(me int, tx int, ty int) Str {
     let _4 = state.set_f32(id, "ang", 0.0)
     let _5 = state.set_i32(id, "cd", 0)
     let _6 = state.set_i32(id, "ht", 0)
+    let _am = state.set_i32(id, "ammo", 0)
     let _m = mark_3x3(tx, ty, 1, "brs", slot, -1, -1)
     let _7 = state.set_i32(me, "turrets", state.get_i32(me, "turrets", 0) + 1)
     let _8 = state.set_i32(me, "beryllium", be - 25)
@@ -2651,18 +2729,17 @@ fn do_fire(me int, use_cursor bool) Str {
     var out = "play_sfx|sfx_shoot_evoke;kv_add|shots|1;kv_set|status|Firing"
     // Evoke plasma salvo damages nearest alive Malis target within range 14.0.
     let ehit = find_nearest_enemy(px, py, 14.0)
-    if ehit >= 0 { out = append_cmd(out, damage_enemy(me, ehit, 20, state.get_str(me, "pack", "main"), state.get_i32(me, "zone_gen", 1))) }
+    if ehit >= 0 { out = append_cmd(out, damage_enemy(me, ehit, 20, 100, state.get_str(me, "pack", "main"), state.get_i32(me, "zone_gen", 1))) }
     return out
 }
 
-// --- Stage E Combat, Fabrication, RTS Command & Victory ---
+// --- Stage E+G Combat, Flying Projectiles, Armor/Pierce, 16 Preset Malis Structures, AI & Repair ---
 
 fn find_nearest_enemy(x f32, y f32, max_r f32) int {
     var best = -1
     var best_d = max_r
-    // Prioritize defenders (2,3) slightly or pick closest alive enemy.
     var e = 0
-    while e < 4 {
+    while e < 20 {
         let eid = 998000 + e
         if state.get_i32(eid, "a", 0) == 1 {
             let ex = state.get_f32(eid, "x", 0.0)
@@ -2678,92 +2755,242 @@ fn find_nearest_enemy(x f32, y f32, max_r f32) int {
     return best
 }
 
-fn kv_sub(key str, d int) Str {
-    if d == -20 { return "kv_add|" + key + "|-20" }
-    if d == -25 { return "kv_add|" + key + "|-25" }
-    if d == -35 { return "kv_add|" + key + "|-35" }
-    if d == -15 { return "kv_add|" + key + "|-15" }
-    if d == -10 { return "kv_add|" + key + "|-10" }
-    if d == -5 { return "kv_add|" + key + "|-5" }
-    return ""
-}
-
-fn damage_enemy(me int, e int, dmg int, pack str, gen int) Str {
+fn destroy_single_enemy(me int, e int, pack str, gen int, is_chain int) Str {
     let eid = 998000 + e
     if state.get_i32(eid, "a", 0) == 0 { return "" }
+    let _a = state.set_i32(eid, "a", 0)
+    let _hp = state.set_i32(eid, "hp", 0)
+    let kd = state.get_i32(eid, "kind", 2)
+    let ex = state.get_f32(eid, "x", 0.0)
+    let ey = state.get_f32(eid, "y", 0.0)
+    var out = ""
+    if kd == 2 {
+        let _h1 = hide_node(def_hu_name(e))
+        let _h2 = hide_node(def_wp_name(e))
+        let _b1 = fx2d.spawn_burst(ex, ey, "fx_explode", 20)
+        let _b2 = fx2d.spawn_burst(ex, ey, "fx_dust", 14)
+        out = append_cmd(out, "play_sfx|sfx_unit_explode")
+        out = append_cmd(out, spawn_fx_ring(me, ex, ey, 2, pack))
+        if e == 2 { out = append_cmd(out, "kv_set|enemyDef1Hp|0") }
+        if e == 3 { out = append_cmd(out, "kv_set|enemyDef2Hp|0") }
+        return out
+    }
+    let ax = state.get_i32(eid, "ax", 0)
+    let ay = state.get_i32(eid, "ay", 0)
+    let _g = state.set_i32(eid, "g", gen)
+    let _nr = state.set_i32(me, "need_restore", 1)
+    let mb = state.get_i32(me, "malisBldgsDestroyed", 0) + 1
+    let _mb = state.set_i32(me, "malisBldgsDestroyed", mb)
+    out = append_cmd(out, erase_bldg_tile(ax, ay))
+    out = append_cmd(out, spawn_one_crater(e, pack))
+    out = append_cmd(out, "kv_set|malisBldgsDestroyed|" + fmt_tile(mb))
+    if is_chain == 1 {
+        let cd = state.get_i32(me, "chainDestroyed", 0) + 1
+        let _cd = state.set_i32(me, "chainDestroyed", cd)
+        out = append_cmd(out, "kv_set|chainDestroyed|" + fmt_tile(cd))
+    }
+    if kd == 1 {
+        let _b1 = fx2d.spawn_burst(ex, ey, "fx_explode", 36)
+        let _b2 = fx2d.spawn_burst(ex, ey, "fx_dust", 24)
+        out = append_cmd(out, "play_sfx|sfx_core_explode;play_sfx|sfx_block_explode")
+        out = append_cmd(out, spawn_fx_ring(me, ex, ey, 3, pack))
+        if e == 0 { out = append_cmd(out, "kv_set|malis1Hp|0") }
+        if e == 1 { out = append_cmd(out, "kv_set|malis2Hp|0") }
+        let bnum = state.get_i32(eid, "base", 1)
+        var k = 4
+        while k < 16 {
+            let kid = 998000 + k
+            if state.get_i32(kid, "a", 0) == 1 && state.get_i32(kid, "base", 0) == bnum {
+                out = append_cmd(out, destroy_single_enemy(me, k, pack, gen, 1))
+            }
+            k = k + 1
+        }
+        let rem = state.get_i32(me, "enemyCores", 2) - 1
+        let _ec = state.set_i32(me, "enemyCores", rem)
+        if rem <= 0 {
+            let _v = state.set_i32(me, "victory", 1)
+            let _bs = state.set_i32(me, "bgm_state", 2)
+            out = append_cmd(out, "play_sfx|sfx_victory;set_bgm|ambient|0.0;kv_set|bgm|victory;kv_set|enemyCores|0;kv_set|victory|true;kv_set|status|VICTORY;kv_set|buildMsg|The Onset Captured!;ui_show|victory_bar|true")
+        } else {
+            out = append_cmd(out, "kv_set|enemyCores|1;kv_set|buildMsg|Malis Core Destroyed!")
+        }
+    } else {
+        let _b1 = fx2d.spawn_burst(ex, ey, "fx_explode", 18)
+        let _b2 = fx2d.spawn_burst(ex, ey, "fx_dust", 12)
+        out = append_cmd(out, "play_sfx|sfx_block_explode")
+        out = append_cmd(out, spawn_fx_ring(me, ex, ey, 2, pack))
+    }
+    return out
+}
+
+fn damage_enemy(me int, e int, raw_dmg int, bldg_pct int, pack str, gen int) Str {
+    let eid = 998000 + e
+    if state.get_i32(eid, "a", 0) == 0 { return "" }
+    let kd = state.get_i32(eid, "kind", 2)
+    var eff = raw_dmg
+    if kd != 2 { eff = scale_bldg_dmg(eff, bldg_pct) }
+    eff = apply_armor(eff, state.get_i32(eid, "arm", 0))
     let old_hp = state.get_i32(eid, "hp", 0)
-    var nhp = old_hp - dmg
+    var nhp = old_hp - eff
     if nhp < 0 { nhp = 0 }
-    let delta = nhp - old_hp
     let _hp = state.set_i32(eid, "hp", nhp)
     let ex = state.get_f32(eid, "x", 0.0)
     let ey = state.get_f32(eid, "y", 0.0)
     let _hs = fx2d.spawn_burst(ex, ey, "fx_spark", 10)
     var out = append_cmd("play_sfx|sfx_hit_plasma", spawn_fx_ring(me, ex, ey, 1, pack))
     out = append_cmd(out, ensure_combat_bgm(me))
-    if e == 0 {
-        if nhp == 0 { out = append_cmd(out, "kv_set|malis1Hp|0") } else { out = append_cmd(out, kv_sub("malis1Hp", delta)) }
-    } else if e == 1 {
-        if nhp == 0 { out = append_cmd(out, "kv_set|malis2Hp|0") } else { out = append_cmd(out, kv_sub("malis2Hp", delta)) }
-    } else if e == 2 {
-        if nhp == 0 { out = append_cmd(out, "kv_set|enemyDef1Hp|0") } else { out = append_cmd(out, "kv_set|enemyDef1Hp|alive") }
-    } else {
-        if nhp == 0 { out = append_cmd(out, "kv_set|enemyDef2Hp|0") } else { out = append_cmd(out, "kv_set|enemyDef2Hp|alive") }
-    }
+    if e == 0 { out = append_cmd(out, "kv_set|malis1Hp|" + fmt_tile(nhp)) }
+    if e == 1 { out = append_cmd(out, "kv_set|malis2Hp|" + fmt_tile(nhp)) }
+    if e == 2 && nhp > 0 { out = append_cmd(out, "kv_set|enemyDef1Hp|alive") }
+    if e == 3 && nhp > 0 { out = append_cmd(out, "kv_set|enemyDef2Hp|alive") }
+    if nhp <= 0 { out = append_cmd(out, destroy_single_enemy(me, e, pack, gen, 0)) }
+    return out
+}
+
+fn damage_friendly_unit(me int, u int, raw_dmg int, pack str) Str {
+    let uid = 992000 + u
+    if state.get_i32(uid, "a", 0) == 0 { return "" }
+    let eff = apply_armor(raw_dmg, 6)
+    let old_hp = state.get_i32(uid, "hp", 850)
+    var nhp = old_hp - eff
+    if nhp < 0 { nhp = 0 }
+    let _hp = state.set_i32(uid, "hp", nhp)
+    let ux = state.get_f32(uid, "x", 0.0)
+    let uy = state.get_f32(uid, "y", 0.0)
+    let _hs = fx2d.spawn_burst(ux, uy, "fx_spark", 8)
+    var out = append_cmd("play_sfx|sfx_hit_plasma", spawn_fx_ring(me, ux, uy, 1, pack))
+    if u == 0 { out = append_cmd(out, "kv_set|stell0Hp|" + fmt_tile(nhp)) }
     if nhp <= 0 {
-        let _a = state.set_i32(eid, "a", 0)
-        if e >= 2 {
-            let _h1 = hide_node(def_hu_name(e))
-            let _h2 = hide_node(def_wp_name(e))
-            let _b1 = fx2d.spawn_burst(ex, ey, "fx_explode", 20)
-            let _b2 = fx2d.spawn_burst(ex, ey, "fx_dust", 14)
-            out = append_cmd(out, "play_sfx|sfx_unit_explode")
-            out = append_cmd(out, spawn_fx_ring(me, ex, ey, 2, pack))
-        } else {
-            let rem = state.get_i32(me, "enemyCores", 2) - 1
-            let _ec = state.set_i32(me, "enemyCores", rem)
-            let _g = state.set_i32(eid, "g", gen)
-            let _nr = state.set_i32(me, "need_restore", 1)
-            let _b1 = fx2d.spawn_burst(ex, ey, "fx_explode", 36)
-            let _b2 = fx2d.spawn_burst(ex, ey, "fx_dust", 24)
-            out = append_cmd(out, "play_sfx|sfx_core_explode;play_sfx|sfx_block_explode")
-            out = append_cmd(out, spawn_fx_ring(me, ex, ey, 3, pack))
-            out = append_cmd(out, spawn_one_crater(e, pack))
-            if rem <= 0 {
-                let _v = state.set_i32(me, "victory", 1)
-                let _bs = state.set_i32(me, "bgm_state", 2)
-                out = append_cmd(out, "play_sfx|sfx_victory;set_bgm|ambient|0.0;kv_set|bgm|victory;kv_set|enemyCores|0;kv_set|victory|true;kv_set|status|VICTORY;kv_set|buildMsg|The Onset Captured!;ui_show|victory_bar|true")
-            } else {
-                out = append_cmd(out, "kv_set|enemyCores|1;kv_set|buildMsg|Malis Core Destroyed!")
-            }
-        }
+        let _a = state.set_i32(uid, "a", 0)
+        let _h1 = hide_node(st_tr_name(u))
+        let _h2 = hide_node(st_hu_name(u))
+        let _h3 = hide_node(st_wp_name(u))
+        let _h4 = hide_node(st_sl_name(u))
+        let nt = state.get_i32(me, "tanks", 1) - 1
+        let _nt = state.set_i32(me, "tanks", nt)
+        let tl = state.get_i32(me, "tanksLost", 0) + 1
+        let _tl = state.set_i32(me, "tanksLost", tl)
+        let _b1 = fx2d.spawn_burst(ux, uy, "fx_explode", 18)
+        out = append_cmd(out, "play_sfx|sfx_unit_explode;kv_set|tanks|" + fmt_tile(nt) + ";kv_set|tanksLost|" + fmt_tile(tl))
+        out = append_cmd(out, spawn_fx_ring(me, ux, uy, 2, pack))
     }
     return out
 }
 
-fn fire_proj(me int, x f32, y f32, tx f32, ty f32, en int, pack str, gen int) Str {
+fn fire_proj(me int, x f32, y f32, tx f32, ty f32, speed f32, dmg int, bldg_pct int, pierce int, team int, ttl int, en int, pack str, gen int) Str {
     let slot = state.get_i32(me, "proj_idx", 0)
-    let _pi = state.set_i32(me, "proj_idx", (slot + 1) % 4)
+    let _pi = state.set_i32(me, "proj_idx", (slot + 1) % 12)
     let pid = 996000 + slot
     let dx = tx - x
     let dy = ty - y
-    let mx = x + dx * 0.45
-    let my = y + dy * 0.45
+    let nx = vec2.norm_x(dx, dy)
+    let ny = vec2.norm_y(dx, dy)
+    let ang = vec2.angle(nx, ny) + 1.5707963
     let _a = state.set_i32(pid, "a", 1)
-    let _t = state.set_i32(pid, "ttl", 2)
+    let _t = state.set_i32(pid, "ttl", ttl)
+    let _tm = state.set_i32(pid, "team", team)
+    let _dm = state.set_i32(pid, "dmg", dmg)
+    let _bp = state.set_i32(pid, "bp", bldg_pct)
+    let _pr = state.set_i32(pid, "pr", pierce)
+    let _ip = state.set_i32(pid, "ip", pierce)
+    let _lh = state.set_i32(pid, "lh", -1)
     let _en = state.set_i32(pid, "en", en)
-    let _px = state.set_f32(pid, "x", mx)
-    let _py = state.set_f32(pid, "y", my)
-    let _vx = state.set_f32(pid, "vx", dx * 0.45)
-    let _vy = state.set_f32(pid, "vy", dy * 0.45)
+    let _px = state.set_f32(pid, "x", x)
+    let _py = state.set_f32(pid, "y", y)
+    let _vx = state.set_f32(pid, "vx", nx * speed)
+    let _vy = state.set_f32(pid, "vy", ny * speed)
+    let _ag = state.set_f32(pid, "ang", ang)
     if state.get_i32(pid, "g", 0) != gen || state.get_i32(pid, "ge", -1) != en {
         let _g = state.set_i32(pid, "g", gen)
         let _ge = state.set_i32(pid, "ge", en)
         let _nr = state.set_i32(me, "need_restore", 1)
         return spawn_one_proj(slot, en, pack)
     }
-    let _pl = place_node(proj_name(slot), mx, my, vec2.angle(dx, dy) + 1.5707963)
+    let _pl = place_node(proj_name(slot), x, y, ang)
     return ""
+}
+
+fn step_projectiles(me int, pack str, gen int) Str {
+    var out = ""
+    var p = 0
+    while p < 12 {
+        let pid = 996000 + p
+        if state.get_i32(pid, "a", 0) == 1 {
+            let ttl = state.get_i32(pid, "ttl", 0) - 1
+            let vx = state.get_f32(pid, "vx", 0.0)
+            let vy = state.get_f32(pid, "vy", 0.0)
+            let ang = state.get_f32(pid, "ang", 0.0)
+            let team = state.get_i32(pid, "team", 1)
+            let dmg = state.get_i32(pid, "dmg", 40)
+            let bp = state.get_i32(pid, "bp", 100)
+            var px = state.get_f32(pid, "x", 0.0)
+            var py = state.get_f32(pid, "y", 0.0)
+            var pr = state.get_i32(pid, "pr", 1)
+            let ip = state.get_i32(pid, "ip", 1)
+            var lh = state.get_i32(pid, "lh", -1)
+            var alive = 1
+            var sub = 0
+            while sub < 4 && alive == 1 {
+                px = px + vx * 0.25
+                py = py + vy * 0.25
+                if team == 1 {
+                    var e = 0
+                    while e < 20 && alive == 1 {
+                        let eid = 998000 + e
+                        if e != lh && state.get_i32(eid, "a", 0) == 1 {
+                            let hr = state.get_f32(eid, "hr", 1.5)
+                            if vec2.dist(px, py, state.get_f32(eid, "x", 0.0), state.get_f32(eid, "y", 0.0)) <= hr {
+                                let ph = state.get_i32(me, "projHits", 0) + 1
+                                let _ph = state.set_i32(me, "projHits", ph)
+                                out = append_cmd(out, "kv_set|projHits|" + fmt_tile(ph))
+                                if pr < ip {
+                                    let pi = state.get_i32(me, "pierceHits", 0) + 1
+                                    let _pi = state.set_i32(me, "pierceHits", pi)
+                                    out = append_cmd(out, "kv_set|pierceHits|" + fmt_tile(pi))
+                                }
+                                lh = e
+                                pr = pr - 1
+                                out = append_cmd(out, damage_enemy(me, e, dmg, bp, pack, gen))
+                                if pr <= 0 { alive = 0 }
+                            }
+                        }
+                        e = e + 1
+                    }
+                } else {
+                    var u = 0
+                    while u < 4 && alive == 1 {
+                        let uid = 992000 + u
+                        if u != lh && state.get_i32(uid, "a", 0) == 1 {
+                            if vec2.dist(px, py, state.get_f32(uid, "x", 0.0), state.get_f32(uid, "y", 0.0)) <= 1.6 {
+                                let ph = state.get_i32(me, "projHits", 0) + 1
+                                let _ph = state.set_i32(me, "projHits", ph)
+                                out = append_cmd(out, "kv_set|projHits|" + fmt_tile(ph))
+                                lh = u
+                                pr = pr - 1
+                                out = append_cmd(out, damage_friendly_unit(me, u, dmg, pack))
+                                if pr <= 0 { alive = 0 }
+                            }
+                        }
+                        u = u + 1
+                    }
+                }
+                sub = sub + 1
+            }
+            if alive == 0 || ttl <= 0 {
+                let _a = state.set_i32(pid, "a", 0)
+                let _h = hide_node(proj_name(p))
+            } else {
+                let _t = state.set_i32(pid, "ttl", ttl)
+                let _x = state.set_f32(pid, "x", px)
+                let _y = state.set_f32(pid, "y", py)
+                let _pr = state.set_i32(pid, "pr", pr)
+                let _lh = state.set_i32(pid, "lh", lh)
+                let _pl = place_node(proj_name(p), px, py, ang)
+            }
+        }
+        p = p + 1
+    }
+    return out
 }
 
 fn step_combat(me int) Str {
@@ -2771,28 +2998,7 @@ fn step_combat(me int) Str {
     let pack = state.get_str(me, "pack", "main")
     let gen = state.get_i32(me, "zone_gen", 1)
 
-    // 1. Advance active shell / missile visuals.
-    var p = 0
-    while p < 4 {
-        let pid = 996000 + p
-        if state.get_i32(pid, "a", 0) == 1 {
-            let ttl = state.get_i32(pid, "ttl", 0) - 1
-            if ttl <= 0 {
-                let _a = state.set_i32(pid, "a", 0)
-                let _h = hide_node(proj_name(p))
-            } else {
-                let _t = state.set_i32(pid, "ttl", ttl)
-                let nx = state.get_f32(pid, "x", 0.0) + state.get_f32(pid, "vx", 0.0)
-                let ny = state.get_f32(pid, "y", 0.0) + state.get_f32(pid, "vy", 0.0)
-                let _nx = state.set_f32(pid, "x", nx)
-                let _ny = state.set_f32(pid, "y", ny)
-                let _pl = place_node(proj_name(p), nx, ny, 0.0)
-            }
-        }
-        p = p + 1
-    }
-
-    // 2. Tank fabricators (need power + 10 Be + 10 Si -> spawn stell tank).
+    // 1. Tank fabricators (need power + 10 Be + 10 Si -> spawn stell tank, 850 HP).
     var s = 0
     while s < 2 {
         let fid = 990000 + s
@@ -2825,7 +3031,7 @@ fn step_combat(me int) Str {
                             let _3 = state.set_f32(uid, "y", sy)
                             let _4 = state.set_f32(uid, "ang", 0.0)
                             let _5 = state.set_f32(uid, "wang", 0.0)
-                            let _6 = state.set_i32(uid, "hp", 100)
+                            let _6 = state.set_i32(uid, "hp", 850)
                             let _7 = state.set_i32(uid, "sel", 0)
                             let _8 = state.set_i32(uid, "ord", 0)
                             let _9 = state.set_i32(uid, "cd", 0)
@@ -2834,6 +3040,7 @@ fn step_combat(me int) Str {
                             let ftx = state.get_i32(fid, "x", 277)
                             let fty = state.get_i32(fid, "y", 404)
                             out = append_cmd(out, "play_sfx_at|sfx_unit_create|" + fmt_tile(ftx) + "|" + fmt_tile(fty) + ";kv_add|beryllium|-10;kv_add|silicon|-10;kv_add|tanks|1;kv_set|buildMsg|Stell Built!")
+                            if uslot == 0 { out = append_cmd(out, "kv_set|stell0Hp|850") }
                             if state.get_i32(uid, "g", 0) != gen {
                                 let _g = state.set_i32(uid, "g", gen)
                                 let _nr = state.set_i32(me, "need_restore", 1)
@@ -2851,7 +3058,7 @@ fn step_combat(me int) Str {
         s = s + 1
     }
 
-    // 3. Friendly stell tanks drive toward RTS order and engage enemies.
+    // 2. Friendly stell tanks drive toward RTS order and fire real shells (40 dmg, speed 8.5).
     var u = 0
     while u < 4 {
         let uid = 992000 + u
@@ -2882,7 +3089,7 @@ fn step_combat(me int) Str {
                     out = append_cmd(out, "kv_set|tank0Moved|1")
                 }
             }
-            let ehit = find_nearest_enemy(tx, ty, 12.5)
+            let ehit = find_nearest_enemy(tx, ty, 13.5)
             if ehit >= 0 {
                 let eid = 998000 + ehit
                 let ex = state.get_f32(eid, "x", tx)
@@ -2890,11 +3097,10 @@ fn step_combat(me int) Str {
                 let _wa = state.set_f32(uid, "wang", vec2.angle(ex - tx, ey - ty) + 1.5707963)
                 let cd = state.get_i32(uid, "cd", 0)
                 if cd <= 0 {
-                    let _c = state.set_i32(uid, "cd", 1)
+                    let _c = state.set_i32(uid, "cd", 0)
                     let _fb = fx2d.spawn_burst(tx, ty, "fx_spark", 6)
                     out = append_cmd(out, "play_sfx|sfx_shoot_stell")
-                    out = append_cmd(out, fire_proj(me, tx, ty, ex, ey, 0, pack, gen))
-                    out = append_cmd(out, damage_enemy(me, ehit, 25, pack, gen))
+                    out = append_cmd(out, fire_proj(me, tx, ty, ex, ey, 11.5, 40, 100, 1, 1, 3, 0, pack, gen))
                 } else {
                     let _c = state.set_i32(uid, "cd", cd - 1)
                 }
@@ -2904,7 +3110,7 @@ fn step_combat(me int) Str {
         u = u + 1
     }
 
-    // 4. Friendly breach turrets auto-aim and fire shells when enemy is in range 15.0.
+    // 3. Friendly breach turrets auto-load ammo from Be (2 Be/shot), fire piercing shells (85 dmg, 0.3x bldg, pierce 2).
     s = 0
     while s < 2 {
         let bid = 994000 + s
@@ -2914,40 +3120,65 @@ fn step_combat(me int) Str {
             let ehit = find_nearest_enemy(bx, by, 15.0)
             let ht = state.get_i32(bid, "ht", 0)
             if ht > 0 { let _h = state.set_i32(bid, "ht", ht - 1) }
-            if ehit >= 0 && state.get_i32(me, "beryllium", 0) >= 1 {
-                let eid = 998000 + ehit
-                let ex = state.get_f32(eid, "x", bx)
-                let ey = state.get_f32(eid, "y", by)
-                let _a = state.set_f32(bid, "ang", vec2.angle(ex - bx, ey - by) + 1.5707963)
-                let _h = state.set_i32(bid, "ht", 1)
-                let _be = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 1) - 1)
-                let _fb = fx2d.spawn_burst(bx, by, "fx_spark", 10)
-                out = append_cmd(out, "play_sfx|sfx_shoot_breach;kv_add|beryllium|-1;kv_add|turretShots|1")
-                out = append_cmd(out, fire_proj(me, bx, by, ex, ey, 0, pack, gen))
-                out = append_cmd(out, damage_enemy(me, ehit, 35, pack, gen))
+            if ehit >= 0 {
+                var ammo = state.get_i32(bid, "ammo", 0)
+                let be = state.get_i32(me, "beryllium", 0)
+                if ammo < 2 && be >= 2 {
+                    var take = be
+                    if take > 8 { take = 8 }
+                    if (take % 2) == 1 { take = take - 1 }
+                    let _be = state.set_i32(me, "beryllium", be - take)
+                    ammo = ammo + take
+                    out = append_cmd(out, "kv_set|beryllium|" + fmt_tile(be - take))
+                }
+                if ammo >= 2 {
+                    let _am = state.set_i32(bid, "ammo", ammo - 2)
+                    let eid = 998000 + ehit
+                    let ex = state.get_f32(eid, "x", bx)
+                    let ey = state.get_f32(eid, "y", by)
+                    let _a = state.set_f32(bid, "ang", vec2.angle(ex - bx, ey - by) + 1.5707963)
+                    let _h = state.set_i32(bid, "ht", 1)
+                    let _fb = fx2d.spawn_burst(bx, by, "fx_spark", 10)
+                    out = append_cmd(out, "play_sfx|sfx_shoot_breach;kv_add|turretShots|1")
+                    out = append_cmd(out, fire_proj(me, bx, by, ex, ey, 10.0, 85, 30, 2, 1, 3, 0, pack, gen))
+                } else {
+                    if state.get_i32(me, "turretNoAmmo", 0) == 0 {
+                        let _na = state.set_i32(me, "turretNoAmmo", 1)
+                        out = append_cmd(out, "kv_set|turretNoAmmo|1;kv_set|buildMsg|Breach out of ammo")
+                    }
+                }
             }
             let _sv = show_breach_visual(s)
         }
         s = s + 1
     }
 
-    // 5. Alive Malis defenders counter-fire red missiles at friendly tanks.
+    // 4. Alive Malis defenders (2,3) & spawned Malis stell (16..19) advance and counter-fire.
     var e = 2
-    while e < 4 {
+    while e < 20 {
         let eid = 998000 + e
-        if state.get_i32(eid, "a", 0) == 1 && state.get_i32(eid, "sp", 0) == 1 {
-            let ex = state.get_f32(eid, "x", 0.0)
-            let ey = state.get_f32(eid, "y", 0.0)
+        if state.get_i32(eid, "a", 0) == 1 && state.get_i32(eid, "kind", 0) == 2 && state.get_i32(eid, "sp", 0) == 1 {
+            var ex = state.get_f32(eid, "x", 0.0)
+            var ey = state.get_f32(eid, "y", 0.0)
             var t = 0
             var fired = 0
             while t < 4 {
                 if fired == 0 && state.get_i32(992000 + t, "a", 0) == 1 {
                     let fx = state.get_f32(992000 + t, "x", 0.0)
                     let fy = state.get_f32(992000 + t, "y", 0.0)
-                    if vec2.dist(ex, ey, fx, fy) <= 13.0 {
+                    let dst = vec2.dist(ex, ey, fx, fy)
+                    if dst > 9.0 && dst <= 32.0 && e >= 16 {
+                        ex = ex + vec2.norm_x(fx - ex, fy - ey) * 1.0
+                        ey = ey + vec2.norm_y(fx - ex, fy - ey) * 1.0
+                        let _sx = state.set_f32(eid, "x", ex)
+                        let _sy = state.set_f32(eid, "y", ey)
+                        let _a = place_node(def_hu_name(e), ex, ey, vec2.angle(fx - ex, fy - ey) + 1.5707963)
+                        let _b = place_node(def_wp_name(e), ex, ey, vec2.angle(fx - ex, fy - ey) + 1.5707963)
+                    }
+                    if dst <= 13.0 {
                         fired = 1
                         out = append_cmd(out, "kv_add|enemyShots|1")
-                        out = append_cmd(out, fire_proj(me, ex, ey, fx, fy, 1, pack, gen))
+                        out = append_cmd(out, fire_proj(me, ex, ey, fx, fy, 6.5, 40, 100, 1, 3, 3, 1, pack, gen))
                     }
                 }
                 t = t + 1
@@ -2955,6 +3186,80 @@ fn step_combat(me int) Str {
         }
         e = e + 1
     }
+
+    // 5. Real onset.msav Malis breach turrets (4..7) counter-fire at friendly stell within range 18.0.
+    e = 4
+    while e < 8 {
+        let eid = 998000 + e
+        if state.get_i32(eid, "a", 0) == 1 {
+            let cd = state.get_i32(eid, "cd", 0)
+            if cd > 0 {
+                let _c = state.set_i32(eid, "cd", cd - 1)
+            } else {
+                let ex = state.get_f32(eid, "x", 0.0)
+                let ey = state.get_f32(eid, "y", 0.0)
+                var t = 0
+                var fired = 0
+                while t < 4 {
+                    if fired == 0 && state.get_i32(992000 + t, "a", 0) == 1 {
+                        let fx = state.get_f32(992000 + t, "x", 0.0)
+                        let fy = state.get_f32(992000 + t, "y", 0.0)
+                        if vec2.dist(ex, ey, fx, fy) <= 18.0 {
+                            fired = 1
+                            let _c = state.set_i32(eid, "cd", 1)
+                            let ets = state.get_i32(me, "enemyTurretShots", 0) + 1
+                            let _et = state.set_i32(me, "enemyTurretShots", ets)
+                            out = append_cmd(out, "play_sfx|sfx_shoot_breach;kv_add|enemyShots|1;kv_set|enemyTurretShots|" + fmt_tile(ets))
+                            out = append_cmd(out, fire_proj(me, ex, ey, fx, fy, 7.5, 85, 30, 2, 3, 4, 1, pack, gen))
+                        }
+                    }
+                    t = t + 1
+                }
+            }
+        }
+        e = e + 1
+    }
+
+    // 6. Real onset.msav Malis tank-fabricators (8..9) spawn dynamic Malis stell (16..19, max 2 active).
+    if state.get_i32(me, "combat_active", 0) == 1 {
+        var alive_dyn = 0
+        var dk = 16
+        while dk < 20 {
+            if state.get_i32(998000 + dk, "a", 0) == 1 { alive_dyn = alive_dyn + 1 }
+            dk = dk + 1
+        }
+        e = 8
+        while e < 10 {
+            let eid = 998000 + e
+            if state.get_i32(eid, "a", 0) == 1 && alive_dyn < 2 {
+                let cd = state.get_i32(eid, "cd", 0) + 1
+                if cd >= 2 {
+                    let _c = state.set_i32(eid, "cd", 0)
+                    let dslot = find_free_slot(998016, 4)
+                    if dslot >= 0 {
+                        let se = 16 + dslot
+                        let sx = state.get_f32(eid, "x", 303.5)
+                        let sy = state.get_f32(eid, "y", 211.5) + 3.0
+                        let _in = init_enemy(se, sx, sy, 0, 0, 80, 6, 1.5, 2, 2)
+                        let _sp = state.set_i32(998000 + se, "sp", 1)
+                        let _g = state.set_i32(998000 + se, "g", gen)
+                        let _nr = state.set_i32(me, "need_restore", 1)
+                        alive_dyn = alive_dyn + 1
+                        let eus = state.get_i32(me, "enemyUnitsSpawned", 0) + 1
+                        let _eu = state.set_i32(me, "enemyUnitsSpawned", eus)
+                        out = append_cmd(out, spawn_one_def(se, pack))
+                        out = append_cmd(out, "play_sfx|sfx_unit_create;kv_set|enemyUnitsSpawned|" + fmt_tile(eus))
+                    }
+                } else {
+                    let _c = state.set_i32(eid, "cd", cd)
+                }
+            }
+            e = e + 1
+        }
+    }
+
+    // 7. Advance & collide ALL flying projectiles (2 sub-steps/tick).
+    out = append_cmd(out, step_projectiles(me, pack, gen))
     return out
 }
 
@@ -3096,11 +3401,23 @@ fn ready(ctx str) Str {
     let _e14 = state.set_i32(me, "bgm_state", 0)
     let _e15 = state.set_i32(me, "fx_active", 0)
     let _e16 = state.set_i32(me, "fx_idx", 0)
-    // Initialize Malis Base 1/2 cores & defenders (real onset.msav coordinates).
-    let _m0 = init_enemy(0, 288.0, 314.0, 100)
-    let _m1 = init_enemy(1, 294.0, 223.0, 100)
-    let _m2 = init_enemy(2, 291.5, 322.5, 50)
-    let _m3 = init_enemy(3, 294.5, 232.5, 50)
+    // Initialize 16 real onset.msav Malis tactical structures (2 cores, 2 defenders, 4 breaches, 2 tank-fabs, 6 large walls).
+    let _m0 = init_enemy(0, 288.0, 314.0, 287, 314, 100, 5, 2.5, 1, 1)
+    let _m1 = init_enemy(1, 294.0, 223.0, 293, 223, 100, 5, 2.5, 1, 2)
+    let _m2 = init_enemy(2, 291.5, 322.5, 0, 0, 50, 6, 1.5, 2, 1)
+    let _m3 = init_enemy(3, 294.5, 232.5, 0, 0, 50, 6, 1.5, 2, 2)
+    let _m4 = init_enemy(4, 303.5, 342.5, 303, 342, 140, 4, 1.8, 3, 1)
+    let _m5 = init_enemy(5, 288.5, 246.5, 288, 246, 140, 4, 1.8, 3, 2)
+    let _m6 = init_enemy(6, 310.5, 244.5, 310, 244, 140, 4, 1.8, 3, 2)
+    let _m7 = init_enemy(7, 271.5, 234.5, 271, 234, 140, 4, 1.8, 3, 2)
+    let _m8 = init_enemy(8, 303.5, 211.5, 303, 211, 140, 2, 1.8, 4, 2)
+    let _m9 = init_enemy(9, 307.5, 211.5, 307, 211, 140, 2, 1.8, 4, 2)
+    let _m10 = init_enemy(10, 296.5, 347.5, 296, 347, 80, 2, 1.3, 5, 1)
+    let _m11 = init_enemy(11, 298.5, 347.5, 298, 347, 80, 2, 1.3, 5, 1)
+    let _m12 = init_enemy(12, 300.5, 347.5, 300, 347, 80, 2, 1.3, 5, 1)
+    let _m13 = init_enemy(13, 302.5, 347.5, 302, 347, 80, 2, 1.3, 5, 1)
+    let _m14 = init_enemy(14, 304.5, 347.5, 304, 347, 80, 2, 1.3, 5, 1)
+    let _m15 = init_enemy(15, 306.5, 347.5, 306, 347, 80, 2, 1.3, 5, 1)
 
     let ship = spawn_ship_cmds(pack)
     let lay = sync_layers("true", "true", "true")
@@ -3109,7 +3426,7 @@ fn ready(ctx str) Str {
     let k3 = ";kv_set|beryllium|150;kv_set|graphite|50;kv_set|silicon|30;kv_set|power|0;kv_set|powerLinks|0;kv_set|mined|0;kv_set|smelted|0"
     let k4 = ";kv_set|bores|0;kv_set|ducts|0;kv_set|walls|0;kv_set|routers|0;kv_set|bridges|0;kv_set|nodes|0;kv_set|crushers|0;kv_set|furnaces|0"
     let k5 = ";kv_set|routed|0;kv_set|bridged|0;kv_set|borePowered|0;kv_set|furnacePowered|0;kv_set|furnaceBlocked|0;kv_set|toolName|Fly / Fire;kv_set|dirName|East;kv_set|buildMsg|Ready"
-    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;set_bgm|ambient|0.0;play_sfx|sfx_land"
+    let k6 = ";kv_set|fabs|0;kv_set|fabPowered|0;kv_set|fabBlocked|0;kv_set|tanks|0;kv_set|selectedTanks|0;kv_set|turrets|0;kv_set|turretShots|0;kv_set|cmdOrders|0;kv_set|tank0Moved|0;kv_set|enemyCores|2;kv_set|malis1Hp|100;kv_set|malis2Hp|100;kv_set|enemyDef1Hp|alive;kv_set|enemyDef2Hp|alive;kv_set|enemyShots|0;kv_set|victory|false;kv_set|bgm|ambient;kv_set|projHits|0;kv_set|pierceHits|0;kv_set|malisBldgsDestroyed|0;kv_set|chainDestroyed|0;kv_set|enemyTurretShots|0;kv_set|enemyUnitsSpawned|0;kv_set|turretNoAmmo|0;kv_set|stell0Hp|850;kv_set|tanksLost|0;kv_set|repaired|0;set_bgm|ambient|0.0;play_sfx|sfx_land"
     let sl = ship + ";" + lay
     let kk1 = k1 + k2
     let kk2 = k3 + k4
@@ -3205,6 +3522,26 @@ fn update(ctx str) Str {
     }
     if state.get_i32(me, "fabs", 0) > 0 || state.get_i32(me, "tanks", 0) > 0 || state.get_i32(me, "turrets", 0) > 0 || state.get_i32(me, "combat_active", 0) == 1 {
         out = append_cmd(out, step_combat(me))
+    }
+    if state.get_i32(me, "tanks", 0) > 0 {
+        var ru = 0
+        while ru < 4 {
+            let rid = 992000 + ru
+            if state.get_i32(rid, "a", 0) == 1 {
+                let rhp = state.get_i32(rid, "hp", 850)
+                if rhp < 850 && vec2.dist(px, py, state.get_f32(rid, "x", 0.0), state.get_f32(rid, "y", 0.0)) <= 10.0 {
+                    var nh = rhp + 15
+                    if nh > 850 { nh = 850 }
+                    let _rh = state.set_i32(rid, "hp", nh)
+                    let rp = state.get_i32(me, "repaired", 0) + 1
+                    let _rp = state.set_i32(me, "repaired", rp)
+                    let _sp = fx2d.spawn_burst(state.get_f32(rid, "x", 0.0), state.get_f32(rid, "y", 0.0), "fx_spark", 4)
+                    out = append_cmd(out, "kv_set|repaired|" + fmt_tile(rp))
+                    if ru == 0 { out = append_cmd(out, "kv_set|stell0Hp|" + fmt_tile(nh)) }
+                }
+            }
+            ru = ru + 1
+        }
     }
     if state.get_i32(me, "fx_active", 0) == 1 {
         out = append_cmd(out, step_fx_rings(me))

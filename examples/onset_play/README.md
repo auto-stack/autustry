@@ -1,6 +1,6 @@
-# The Onset · Stage B+C+D+E+F：第一关可玩垂直切片（飞船、建造、物流电网、炼硅、RTS 战斗、通关与原版音频/特效）
+# The Onset · Stage B+C+D+E+F+G：第一关可玩切片（飞船、建造、电网炼硅、RTS 战斗、原版音频特效与源码级实弹/743 建筑 AI）
 
-基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B 玩家核心飞船 **`evoke`**、Stage C 基础建造经济、Stage D 物流电网炼硅生产链、Stage E 单位制造/RTS 指挥/炮塔攻防/摧毁双核心胜利通关，以及 **Stage F** 原版 `.ogg` 分层 BGM/SFX、`Fx` 粒子爆发与膨胀冲击波环（零改动 `auto-ui` / `auto-lang`；主备 `4096 / 2048` 共绑定 **43 个原版 AATLS 区域** + **17 个原版 `.ogg` 音频资产**）。
+基于 **Stage A（PLAN-023）** 完整 512×512 **The Onset** 地图与仓库内置 Mindustry `40da0047` GPL-3.0 原始编译素材（[assets/ATTRIBUTION.md](../../assets/ATTRIBUTION.md)），集成 Stage B–F 全部能力与 **Stage G** 源码级实弹/护甲穿透、`onset.msav` 预设敌方建筑实体化与 AI 交互（零改动 `auto-ui` / `auto-lang`；复用 PLAN-028 `--release` 播放器）。
 
 ## Stage B · 飞船与操控
 
@@ -40,12 +40,24 @@
 - **视觉特效**：3 个零速率突发粒子发射器（`fx_dust` / `fx_spark` / `fx_explode`，复用 `circle` 原版贴图）与 4 槽位膨胀冲击波环（`fx_ring_0..3`）；底部状态栏实时显示 `BGM: {kv.bgm}`。（注：预建播放器中 `fx2d.camera_shake` / `cam_shake` 会置位 `camera_fx_enabled = true` 并触发 `camera2d.follow(ppos)` 覆写 `browse_camera`，故 Stage F 不启用震屏以保持 Siege Cam 与自由侦察稳定。）
 - **性能基线**：复用基于 `auto-ui` `f88589b27` / `auto-lang` `7e18869d7f` 零源码改动独立构建的 `--release` `age-2d-window.exe`（`512 MiB` 栈储备）。
 
+## Stage G · 源码级实弹/护甲穿透、`onset.msav` 743 预设建筑与 AI
+
+- **伤害/护甲/穿透公式**：按 Mindustry `Damage.java` / `Vars.java` / `BulletType.java` 实现 `apply_armor`（`minArmorDamage = 0.1`）、`scale_bldg_dmg`（`breach` 铍弹 `0.3`）、`pierceCap = 2` 穿透。
+- **真实飞行实弹**：取消开火瞬间扣血，扩展弹丸池至 `12` 槽位（`pr_0..pr_11`），每 tick `4` 子步碰撞检测（零高速隧穿），命中后按 `pierce` 继续飞行或销毁。
+- **预设敌方建筑与真实瓦片擦除**：导出全部 `743` 座 `onset.msav` 预设建筑统计（Team 1: `6` / Team 3: `737`），实体化 `16` 座 Malis 战术建筑（`2` 核心、`2` 守卫、`4` `breach` 炮塔、`2` `tank-fabricator`、`6` `beryllium-wall-large`）与 `4` 动态敌方 `stell` 槽位；在主备图块集注册透明 `"__empty"` 瓦片，建筑摧毁时经 `set_tile` 真实擦除（`4096 ↔ 2048` 切包保持擦除状态）并覆盖弹坑；核心摧毁触发同基地连锁爆破。
+- **友军 HP/阵亡、弹药缓冲与 `evoke` 修复**：友军 `stell` 具 `850 HP` / `armor = 6`；友军 `breach` 按 `ammoPerShot = 2` 装填铍弹（每批 `<= 8`），缺弹拒射（`turretNoAmmo = 1`）；`evoke` 对 `10` 格内受损友军执行 `RepairBeamWeapon` 修复。
+
 ## 回归
 
 ```powershell
 $player = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/bin/age-2d-window.exe'
-$out = 'D:/autostack/plan-artifacts/plan-028/autustry-audio-fx/projects'
-# Stage F（6 项）
+$out = 'D:/autostack/plan-artifacts/plan-029/autustry-weapons-ai/projects'
+# Stage G（6 项）
+foreach ($case in 'preset_743_manifest_and_layers','real_flying_projectile_armor_and_pierce','enemy_malis_breach_counterfire_and_repair','enemy_tank_fabricator_spawns_malis_stell','core_destruction_chain_explosion_and_ammo_guard','fallback_2048_destroyed_buildings_persist') {
+    python -B tests/inspection/test_onset_weapons_ai.py --root $out --player $player --case $case
+    if ($LASTEXITCODE) { throw $case }
+}
+# Stage F（6 项）、Stage E（6 项）、Stage D（6 项）、Stage C（6 项）与 Stage B（6 项）
 foreach ($case in 'audio_assets_and_manifest_parity','ambient_bgm_and_build_sfx_fx','evoke_fire_and_mine_beam_fx','fabricate_stell_and_turret_fire_fx','malis_core_explosion_and_victory_audio','fallback_2048_audio_fx_parity') {
     python -B tests/inspection/test_onset_audio_fx.py --root $out --player $player --case $case
     if ($LASTEXITCODE) { throw $case }
