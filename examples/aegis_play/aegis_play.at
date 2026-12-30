@@ -1,0 +1,1456 @@
+// Stage N · Sector 88: Aegis controller (400x400, power + liquid BFS + impact drill dual-gate +
+// tungsten walls + radar 34-tile fog reveal + core-zone forward cores + Malis combat + Lake unlock).
+// Integer-ID state buckets (typed_ffi Script3):
+//   2000000+s turbines (0..7)       "a","x","y","pre","g"  (0..2 prebuilt Sharded)
+//   2010000+s beam nodes (0..19)    "a","x","y","pre","pw","g" (0..7 prebuilt Sharded)
+//   2020000+s vent conds (0..5)     "a","x","y","pw","g"
+//   2030000+s conduits (0..31)      "a","x","y","hw","t","g" (t: 0=cond, 1=router, 2=bridge)
+//   2040000+s impact drills (0..3)  "a","x","y","pw","hw","cd","g"
+//   2050000+s radars (0..3)         "a","x","y","pw","rv","g"
+//   2060000+s tu walls (0..15)      "a","x","y","g"
+//   2070000+s fcores (0..1)         "a","cl","cx","cy"
+//   2080000+s tank fabs (0..3)      "a","x","y","pw","cd","g"
+//   2090000+s breaches (0..3)       "a","x","y","cd","g"
+//   2100000+s stell tanks (0..5)    "a","x","y","hp","sel","ord","ox","oy","cd","g"
+//   2110000+e malis enemies (0..5)  "a","x","y","tx","ty","hp","sz","tp" (0=core,1..3=breach,4..5=fab)
+//   2120000+p shells/bolts (0..7)   "a","x","y","vx","vy","dmg","ttl","en","g"
+//   2130000+i power beams (0..15)   "a","mx","my","len","ang"
+//   2140000+i bridge spans (0..7)   "a","mx","my","len","ang"
+//   2150000+gx*128+gy fog cells     "r"
+//   2160000+i fog reveal log        "x","y"
+
+fn pack_label(pack str) str {
+    if pack == "main" { return "Sector 88: Aegis 400x400  /  Main 4096" }
+    return "Sector 88: Aegis 400x400  /  Fallback 2048"
+}
+
+fn dig1(d int) str {
+    if d == 0 { return "0" }
+    if d == 1 { return "1" }
+    if d == 2 { return "2" }
+    if d == 3 { return "3" }
+    if d == 4 { return "4" }
+    if d == 5 { return "5" }
+    if d == 6 { return "6" }
+    if d == 7 { return "7" }
+    if d == 8 { return "8" }
+    return "9"
+}
+
+fn fmt_i(v int) Str {
+    var n = v
+    if n < 0 { n = 0 }
+    if n > 9999 { n = 9999 }
+    let th = n / 1000
+    let h = (n / 100) % 10
+    let t = (n / 10) % 10
+    let o = n % 10
+    if th > 0 { return dig1(th) + dig1(h) + dig1(t) + dig1(o) }
+    if h > 0 { return dig1(h) + dig1(t) + dig1(o) }
+    if t > 0 { return dig1(t) + dig1(o) }
+    return dig1(o)
+}
+
+fn f2i(me int, v f32) int {
+    let _w = state.set_f32(me, "_f2i", v)
+    return state.get_i32(me, "_f2i", 0)
+}
+
+fn i2f(me int, v int) f32 {
+    let _w = state.set_i32(me, "_i2f", v)
+    return state.get_f32(me, "_i2f", 0.0)
+}
+
+fn abs_i(v int) int {
+    if v < 0 { return 0 - v }
+    return v
+}
+
+fn append_cmd(a Str, b Str) Str {
+    if a == "" { return b }
+    if b == "" { return a }
+    return a + ";" + b
+}
+
+fn dir_dx(d int) int {
+    if d == 0 { return 1 }
+    if d == 2 { return -1 }
+    return 0
+}
+
+fn dir_dy(d int) int {
+    if d == 1 { return -1 }
+    if d == 3 { return 1 }
+    return 0
+}
+
+fn dir_label(d int) str {
+    if d == 1 { return "North" }
+    if d == 2 { return "West" }
+    if d == 3 { return "South" }
+    return "East"
+}
+
+fn tool_label(t int) str {
+    if t == 1 { return "Turbine (60 Be)" }
+    if t == 2 { return "Beam Node (8 Be)" }
+    if t == 3 { return "VentCond (60B)" }
+    if t == 4 { return "Conduit (2 Be)" }
+    if t == 5 { return "LiqRouter (6 Be)" }
+    if t == 6 { return "LiqBridge (10)" }
+    if t == 7 { return "ImpactDrill" }
+    if t == 8 { return "Radar (60 Si)" }
+    if t == 9 { return "Tu Wall (6 Tu)" }
+    if t == 10 { return "Fwd Core (100)" }
+    if t == 11 { return "Deconstruct" }
+    if t == 12 { return "Tank Fab (30 Be)" }
+    if t == 13 { return "Breach (25 Be)" }
+    return "Fly / Fire"
+}
+
+fn dot_flag(cur int, idx int) str {
+    if cur == idx { return "true" }
+    return "false"
+}
+
+fn client_atlas(limit int) str {
+    if limit >= 4096 { return "main" }
+    return "fallback"
+}
+
+fn vol_float_str(v int) str {
+    if v <= 0 { return "0.00" }
+    if v <= 25 { return "0.25" }
+    if v <= 50 { return "0.50" }
+    if v <= 75 { return "0.75" }
+    return "1.00"
+}
+
+fn slot_key(slot int) str {
+    if slot == 2 { return "aegis_s2" }
+    if slot == 3 { return "aegis_s3" }
+    return "aegis_s1"
+}
+
+fn state_label(gs int) str {
+    if gs == 0 { return "menu" }
+    if gs == 2 { return "paused" }
+    return "playing"
+}
+
+// --- Static literal sprite node names ---
+fn turb_n(s int) str {
+    if s == 0 { return "tu_0" }; if s == 1 { return "tu_1" }; if s == 2 { return "tu_2" }
+    if s == 3 { return "tu_3" }; if s == 4 { return "tu_4" }; if s == 5 { return "tu_5" }
+    if s == 6 { return "tu_6" }; return "tu_7"
+}
+fn turb_rn(s int) str {
+    if s == 0 { return "tur_0" }; if s == 1 { return "tur_1" }; if s == 2 { return "tur_2" }
+    if s == 3 { return "tur_3" }; if s == 4 { return "tur_4" }; if s == 5 { return "tur_5" }
+    if s == 6 { return "tur_6" }; return "tur_7"
+}
+fn node_n(s int) Str { return "bn_" + fmt_i(s) }
+fn vent_bn(s int) Str { return "vb_" + fmt_i(s) }
+fn vent_rn(s int) Str { return "vr_" + fmt_i(s) }
+fn vent_tn(s int) Str { return "vt_" + fmt_i(s) }
+fn vent_wn(s int) Str { return "vw_" + fmt_i(s) }
+fn cond_n(s int) Str { return "lc_" + fmt_i(s) }
+fn imp_bn(s int) Str { return "ib_" + fmt_i(s) }
+fn imp_tn(s int) Str { return "it_" + fmt_i(s) }
+fn rad_bn(s int) Str { return "rb_" + fmt_i(s) }
+fn rad_tn(s int) Str { return "rt_" + fmt_i(s) }
+fn tuw_n(s int) Str { return "tw_" + fmt_i(s) }
+fn fcore_bn(s int) str { if s == 0 { return "fc_b_0" }; return "fc_b_1" }
+fn fcore_tn(s int) str { if s == 0 { return "fc_t_0" }; return "fc_t_1" }
+fn fab_bn(s int) Str { return "fb_" + fmt_i(s) }
+fn fab_tn(s int) Str { return "ft_" + fmt_i(s) }
+fn brc_bn(s int) Str { return "brb_" + fmt_i(s) }
+fn brc_tn(s int) Str { return "brt_" + fmt_i(s) }
+fn stell_n(s int) str {
+    if s == 0 { return "st_0" }; if s == 1 { return "st_1" }; if s == 2 { return "st_2" }
+    if s == 3 { return "st_3" }; if s == 4 { return "st_4" }; return "st_5"
+}
+fn stell_wn(s int) str {
+    if s == 0 { return "stw_0" }; if s == 1 { return "stw_1" }; if s == 2 { return "stw_2" }
+    if s == 3 { return "stw_3" }; if s == 4 { return "stw_4" }; return "stw_5"
+}
+fn stell_sn(s int) str {
+    if s == 0 { return "sts_0" }; if s == 1 { return "sts_1" }; if s == 2 { return "sts_2" }
+    if s == 3 { return "sts_3" }; if s == 4 { return "sts_4" }; return "sts_5"
+}
+fn pbeam_n(s int) Str { return "pb_" + fmt_i(s) }
+fn lspan_n(s int) Str { return "ls_" + fmt_i(s) }
+fn bolt_n(s int) Str { return "bt_" + fmt_i(s) }
+
+fn erase_tile_cmds(tx int, ty int) Str {
+    let sx = fmt_i(tx)
+    let sy = fmt_i(ty)
+    let e = tile_empty_id()
+    let a = "set_tile|" + layer_bldg_base() + "|" + sx + "|" + sy + "|" + e
+    let b = ";set_tile|" + layer_bldg_top() + "|" + sx + "|" + sy + "|" + e
+    let c = ";set_tile|" + layer_bldg_team() + "|" + sx + "|" + sy + "|" + e
+    return a + b + c
+}
+
+fn reveal_fog_circle(me int, cx f32, cy f32, radius f32) Str {
+    let icx = f2i(me, cx)
+    let icy = f2i(me, cy)
+    let ir = f2i(me, radius)
+    let r2 = ir * ir
+    var g0 = (icx - ir) / 4
+    var g1 = (icx + ir) / 4
+    var h0 = (icy - ir) / 4
+    var h1 = (icy + ir) / 4
+    if g0 < 20 { g0 = 20 }
+    if g1 > 59 { g1 = 59 }
+    if h0 < 30 { h0 = 30 }
+    if h1 > 86 { h1 = 86 }
+    var cnt = state.get_i32(me, "fogRevealed", 0)
+    var out = ""
+    var gx = g0
+    while gx <= g1 {
+        let wx = gx * 4 + 2
+        var gy = h0
+        while gy <= h1 {
+            let wy = gy * 4 + 2
+            let dx = wx - icx
+            let dy = wy - icy
+            if dx * dx + dy * dy <= r2 {
+                let fkey = 2150000 + gx * 128 + gy
+                if state.get_i32(fkey, "r", 0) == 0 {
+                    let _r = state.set_i32(fkey, "r", 1)
+                    if cnt < 1024 {
+                        let _lx = state.set_i32(2160000 + cnt, "x", gx * 4)
+                        let _ly = state.set_i32(2160000 + cnt, "y", gy * 4)
+                    }
+                    cnt = cnt + 1
+                    out = append_cmd(out, "set_tile|" + layer_fog() + "|" + fmt_i(gx * 4) + "|" + fmt_i(gy * 4) + "|" + tile_empty_id())
+                }
+            }
+            gy = gy + 1
+        }
+        gx = gx + 1
+    }
+    let _c = state.set_i32(me, "fogRevealed", cnt)
+    if out != "" { out = append_cmd(out, "kv_set|fogRevealed|" + fmt_i(cnt)) }
+    return out
+}
+
+fn replay_fog_revealed(me int) Str {
+    var cnt = state.get_i32(me, "fogRevealed", 0)
+    if cnt > 1024 { cnt = 1024 }
+    var out = ""
+    var i = 0
+    while i < cnt {
+        let rx = state.get_i32(2160000 + i, "x", 0)
+        let ry = state.get_i32(2160000 + i, "y", 0)
+        out = append_cmd(out, "set_tile|" + layer_fog() + "|" + fmt_i(rx) + "|" + fmt_i(ry) + "|" + tile_empty_id())
+        i = i + 1
+    }
+    return out
+}
+
+fn spawn_ship_cmds(me int, pack str) Str {
+    let sx = fmt_i(f2i(me, state.get_f32(me, "ship_x", 177.0)))
+    let sy = fmt_i(f2i(me, state.get_f32(me, "ship_y", 291.0)))
+    let sh = "node_spawn|ship_shadow|" + reg_shadow(pack) + "|" + sx + "|" + sy + "|2.6|2.6|10;node_set_modulate|ship_shadow|#00000066"
+    let hu = ";node_spawn|ship_hull|" + reg_evoke(pack) + "|" + sx + "|" + sy + "|1.6875|1.6875|20"
+    let ce = ";node_spawn|ship_cell|" + reg_evoke_cell(pack) + "|" + sx + "|" + sy + "|0.5|1.625|21;node_set_modulate|ship_cell|#FFD37F"
+    return sh + hu + ce
+}
+
+// --- Power Grid BFS (Turbine + Beam Node 10-tile orthogonal / 12-tile link) ---
+fn nodes_link_power(ax int, ay int, bx int, by int, range int) bool {
+    let dx = abs_i(ax - bx)
+    let dy = abs_i(ay - by)
+    if dx == 0 && dy <= range { return true }
+    if dy == 0 && dx <= range { return true }
+    if dx <= 2 && dy <= range { return true }
+    if dy <= 2 && dx <= range { return true }
+    return false
+}
+
+fn recompute_power(me int, pack str) Str {
+    var total_pwr = 0
+    var i = 0
+    while i < 8 {
+        if state.get_i32(2000000 + i, "a", 0) == 1 { total_pwr = total_pwr + 60 }
+        i = i + 1
+    }
+    let _tp = state.set_i32(me, "power", total_pwr)
+
+    // Clear powered flags
+    i = 0
+    while i < 20 { let _p = state.set_i32(2010000 + i, "pw", 0); i = i + 1 }
+    i = 0
+    while i < 6 { let _p = state.set_i32(2020000 + i, "pw", 0); i = i + 1 }
+    i = 0
+    while i < 4 { let _p = state.set_i32(2040000 + i, "pw", 0); i = i + 1 }
+    i = 0
+    while i < 4 { let _p = state.set_i32(2050000 + i, "pw", 0); i = i + 1 }
+    i = 0
+    while i < 4 { let _p = state.set_i32(2080000 + i, "pw", 0); i = i + 1 }
+
+    // Clear old power beam sprites
+    var out = ""
+    i = 0
+    while i < 16 {
+        if state.get_i32(2130000 + i, "a", 0) == 1 {
+            out = append_cmd(out, "set_visible|" + pbeam_n(i) + "|false")
+            let _a = state.set_i32(2130000 + i, "a", 0)
+        }
+        i = i + 1
+    }
+
+    // Seed beam nodes adjacent/within range 10 of any turbine
+    var links = 0
+    var n = 0
+    while n < 20 {
+        let nid = 2010000 + n
+        if state.get_i32(nid, "a", 0) == 1 {
+            let nx = state.get_i32(nid, "x", 0)
+            let ny = state.get_i32(nid, "y", 0)
+            var t = 0
+            while t < 8 {
+                let tid = 2000000 + t
+                if state.get_i32(tid, "a", 0) == 1 {
+                    let tx = state.get_i32(tid, "x", 0)
+                    let ty = state.get_i32(tid, "y", 0)
+                    if nodes_link_power(nx, ny, tx, ty, 10) {
+                        let _p = state.set_i32(nid, "pw", 1)
+                        if state.get_i32(nid, "pre", 0) == 0 && links < 16 {
+                            let dx = abs_i(nx - tx)
+                            let dy = abs_i(ny - ty)
+                            var blen = dx
+                            if dy > blen { blen = dy }
+                            if blen < 1 { blen = 1 }
+                            let mx = fmt_i((nx + tx) / 2)
+                            let my = fmt_i((ny + ty) / 2)
+                            let _la = state.set_i32(2130000 + links, "a", 1)
+                            let _lmx = state.set_i32(2130000 + links, "mx", (nx + tx) / 2)
+                            let _lmy = state.set_i32(2130000 + links, "my", (ny + ty) / 2)
+                            let _ll = state.set_i32(2130000 + links, "len", blen)
+                            out = append_cmd(out, "node_spawn|" + pbeam_n(links) + "|" + reg_laser(pack) + "|" + mx + "|" + my + "|" + fmt_i(blen) + "|0.25|14;node_set_modulate|" + pbeam_n(links) + "|#FFD37FCC;set_visible|" + pbeam_n(links) + "|true")
+                            links = links + 1
+                        }
+                    }
+                }
+                t = t + 1
+            }
+        }
+        n = n + 1
+    }
+
+    // Fixed-point propagate across beam nodes (range 10)
+    var pass = 0
+    while pass < 6 {
+        var a = 0
+        while a < 20 {
+            let aid = 2010000 + a
+            if state.get_i32(aid, "a", 0) == 1 && state.get_i32(aid, "pw", 0) == 1 {
+                let ax = state.get_i32(aid, "x", 0)
+                let ay = state.get_i32(aid, "y", 0)
+                var b = 0
+                while b < 20 {
+                    let bid = 2010000 + b
+                    if state.get_i32(bid, "a", 0) == 1 && state.get_i32(bid, "pw", 0) == 0 {
+                        let bx = state.get_i32(bid, "x", 0)
+                        let by = state.get_i32(bid, "y", 0)
+                        if nodes_link_power(ax, ay, bx, by, 10) {
+                            let _p = state.set_i32(bid, "pw", 1)
+                            if links < 16 {
+                                let dx = abs_i(ax - bx)
+                                let dy = abs_i(ay - by)
+                                var blen = dx
+                                if dy > blen { blen = dy }
+                                if blen < 1 { blen = 1 }
+                                let _la = state.set_i32(2130000 + links, "a", 1)
+                                out = append_cmd(out, "node_spawn|" + pbeam_n(links) + "|" + reg_laser(pack) + "|" + fmt_i((ax + bx) / 2) + "|" + fmt_i((ay + by) / 2) + "|" + fmt_i(blen) + "|0.25|14;node_set_modulate|" + pbeam_n(links) + "|#FFD37FCC;set_visible|" + pbeam_n(links) + "|true")
+                                links = links + 1
+                            }
+                        }
+                    }
+                    b = b + 1
+                }
+            }
+            a = a + 1
+        }
+        pass = pass + 1
+    }
+
+    // Power nearby consumers (vent-condenser, impact-drill, radar, tank-fab)
+    var c = 0
+    while c < 20 {
+        let cid = 2010000 + c
+        if state.get_i32(cid, "a", 0) == 1 && state.get_i32(cid, "pw", 0) == 1 {
+            let cx = state.get_i32(cid, "x", 0)
+            let cy = state.get_i32(cid, "y", 0)
+            var v = 0
+            while v < 6 {
+                let vid = 2020000 + v
+                if state.get_i32(vid, "a", 0) == 1 && nodes_link_power(cx, cy, state.get_i32(vid, "x", 0), state.get_i32(vid, "y", 0), 10) {
+                    let _p = state.set_i32(vid, "pw", 1)
+                }
+                v = v + 1
+            }
+            var d = 0
+            while d < 4 {
+                let did = 2040000 + d
+                if state.get_i32(did, "a", 0) == 1 && nodes_link_power(cx, cy, state.get_i32(did, "x", 0), state.get_i32(did, "y", 0), 10) {
+                    let _p = state.set_i32(did, "pw", 1)
+                }
+                d = d + 1
+            }
+            var r = 0
+            while r < 4 {
+                let rid = 2050000 + r
+                if state.get_i32(rid, "a", 0) == 1 && nodes_link_power(cx, cy, state.get_i32(rid, "x", 0), state.get_i32(rid, "y", 0), 10) {
+                    let _p = state.set_i32(rid, "pw", 1)
+                }
+                r = r + 1
+            }
+            var f = 0
+            while f < 4 {
+                let fid = 2080000 + f
+                if state.get_i32(fid, "a", 0) == 1 && nodes_link_power(cx, cy, state.get_i32(fid, "x", 0), state.get_i32(fid, "y", 0), 10) {
+                    let _p = state.set_i32(fid, "pw", 1)
+                }
+                f = f + 1
+            }
+        }
+        c = c + 1
+    }
+    let _pl = state.set_i32(me, "powerLinks", links)
+    return append_cmd(out, "kv_set|power|" + fmt_i(total_pwr) + ";kv_set|powerLinks|" + fmt_i(links))
+}
+
+// --- Liquid Network BFS (Vent Condenser -> Conduit/Router/Bridge -> Impact Drill) ---
+fn recompute_liquid(me int, pack str) Str {
+    var water_flow = 0
+    var i = 0
+    while i < 32 { let _h = state.set_i32(2030000 + i, "hw", 0); i = i + 1 }
+    i = 0
+    while i < 4 { let _h = state.set_i32(2040000 + i, "hw", 0); i = i + 1 }
+
+    var out = ""
+    i = 0
+    while i < 8 {
+        if state.get_i32(2140000 + i, "a", 0) == 1 {
+            out = append_cmd(out, "set_visible|" + lspan_n(i) + "|false")
+            let _a = state.set_i32(2140000 + i, "a", 0)
+        }
+        i = i + 1
+    }
+
+    // Seed conduits within 2 tiles of any powered Vent Condenser
+    var v = 0
+    while v < 6 {
+        let vid = 2020000 + v
+        if state.get_i32(vid, "a", 0) == 1 && state.get_i32(vid, "pw", 0) == 1 {
+            water_flow = water_flow + 30
+            let vx = state.get_i32(vid, "x", 0)
+            let vy = state.get_i32(vid, "y", 0)
+            var c = 0
+            while c < 32 {
+                let cid = 2030000 + c
+                if state.get_i32(cid, "a", 0) == 1 {
+                    let cx = state.get_i32(cid, "x", 0)
+                    let cy = state.get_i32(cid, "y", 0)
+                    if abs_i(cx - vx) <= 2 && abs_i(cy - vy) <= 2 {
+                        let _h = state.set_i32(cid, "hw", 1)
+                    }
+                }
+                c = c + 1
+            }
+        }
+        v = v + 1
+    }
+
+    // Draw bridge spans for any pair of liquid bridges (t==2) within 2..4 orthogonal tiles
+    var spans = 0
+    var ba = 0
+    while ba < 32 {
+        let aid = 2030000 + ba
+        if state.get_i32(aid, "a", 0) == 1 && state.get_i32(aid, "t", 0) == 2 {
+            let ax = state.get_i32(aid, "x", 0)
+            let ay = state.get_i32(aid, "y", 0)
+            var bb = ba + 1
+            while bb < 32 {
+                let bid = 2030000 + bb
+                if state.get_i32(bid, "a", 0) == 1 && state.get_i32(bid, "t", 0) == 2 {
+                    let bx = state.get_i32(bid, "x", 0)
+                    let by = state.get_i32(bid, "y", 0)
+                    let dx = abs_i(ax - bx)
+                    let dy = abs_i(ay - by)
+                    if (dx == 0 && dy >= 2 && dy <= 4) || (dy == 0 && dx >= 2 && dx <= 4) {
+                        if spans < 8 {
+                            var sl = dx
+                            if dy > sl { sl = dy }
+                            let _sa = state.set_i32(2140000 + spans, "a", 1)
+                            out = append_cmd(out, "node_spawn|" + lspan_n(spans) + "|" + reg_lbridge_span(pack) + "|" + fmt_i((ax + bx) / 2) + "|" + fmt_i((ay + by) / 2) + "|" + fmt_i(sl) + "|0.7|14;set_visible|" + lspan_n(spans) + "|true")
+                            spans = spans + 1
+                        }
+                    }
+                }
+                bb = bb + 1
+            }
+        }
+        ba = ba + 1
+    }
+
+    // Fixed-point BFS across conduits/routers (Manhattan <= 1) and bridge links (orthogonal 2..4)
+    var pass = 0
+    while pass < 12 {
+        var a = 0
+        while a < 32 {
+            let aid = 2030000 + a
+            if state.get_i32(aid, "a", 0) == 1 && state.get_i32(aid, "hw", 0) == 1 {
+                let ax = state.get_i32(aid, "x", 0)
+                let ay = state.get_i32(aid, "y", 0)
+                let at = state.get_i32(aid, "t", 0)
+                var b = 0
+                while b < 32 {
+                    let bid = 2030000 + b
+                    if state.get_i32(bid, "a", 0) == 1 && state.get_i32(bid, "hw", 0) == 0 {
+                        let bx = state.get_i32(bid, "x", 0)
+                        let by = state.get_i32(bid, "y", 0)
+                        let bt = state.get_i32(bid, "t", 0)
+                        let dx = abs_i(ax - bx)
+                        let dy = abs_i(ay - by)
+                        if dx + dy <= 1 {
+                            let _h = state.set_i32(bid, "hw", 1)
+                        } else if at == 2 && bt == 2 && ((dx == 0 && dy >= 2 && dy <= 4) || (dy == 0 && dx >= 2 && dx <= 4)) {
+                            let _h = state.set_i32(bid, "hw", 1)
+                        }
+                    }
+                    b = b + 1
+                }
+            }
+            a = a + 1
+        }
+        pass = pass + 1
+    }
+
+    // Mark impact drills within 3 tiles of a watered conduit/router/bridge OR 4 tiles of a powered vent
+    var watered_nodes = 0
+    i = 0
+    while i < 32 {
+        if state.get_i32(2030000 + i, "a", 0) == 1 && state.get_i32(2030000 + i, "hw", 0) == 1 {
+            watered_nodes = watered_nodes + 1
+        }
+        i = i + 1
+    }
+    var d = 0
+    while d < 4 {
+        let did = 2040000 + d
+        if state.get_i32(did, "a", 0) == 1 {
+            let ddx = state.get_i32(did, "x", 0)
+            let ddy = state.get_i32(did, "y", 0)
+            var c = 0
+            while c < 32 {
+                let cid = 2030000 + c
+                if state.get_i32(cid, "a", 0) == 1 && state.get_i32(cid, "hw", 0) == 1 {
+                    if abs_i(state.get_i32(cid, "x", 0) - ddx) <= 3 && abs_i(state.get_i32(cid, "y", 0) - ddy) <= 3 {
+                        let _h = state.set_i32(did, "hw", 1)
+                    }
+                }
+                c = c + 1
+            }
+            var vv = 0
+            while vv < 6 {
+                let vid = 2020000 + vv
+                if state.get_i32(vid, "a", 0) == 1 && state.get_i32(vid, "pw", 0) == 1 {
+                    if abs_i(state.get_i32(vid, "x", 0) - ddx) <= 3 && abs_i(state.get_i32(vid, "y", 0) - ddy) <= 3 {
+                        let _h = state.set_i32(did, "hw", 1)
+                    }
+                }
+                vv = vv + 1
+            }
+        }
+        d = d + 1
+    }
+
+    let _wf = state.set_i32(me, "waterFlow", water_flow)
+    let _wn = state.set_i32(me, "liquidWatered", watered_nodes)
+    return append_cmd(out, "kv_set|waterFlow|" + fmt_i(water_flow) + ";kv_set|liquidWatered|" + fmt_i(watered_nodes))
+}
+
+fn spawn_radar_reveal(me int) Str {
+    var active = 0
+    var rad = 24
+    var out = ""
+    var i = 0
+    while i < 4 {
+        let rid = 2050000 + i
+        if state.get_i32(rid, "a", 0) == 1 && state.get_i32(rid, "pw", 0) == 1 {
+            active = active + 1
+            rad = 34
+            if state.get_i32(rid, "rv", 0) == 0 {
+                let _rv = state.set_i32(rid, "rv", 1)
+                let rx = state.get_i32(rid, "x", 0)
+                let ry = state.get_i32(rid, "y", 0)
+                out = append_cmd(out, reveal_fog_circle(me, i2f(me, rx), i2f(me, ry), 34.0))
+            }
+        }
+        i = i + 1
+    }
+    let _ra = state.set_i32(me, "radarActive", active)
+    let _fr = state.set_i32(me, "fogRadius", rad)
+    return append_cmd(out, "kv_set|radarActive|" + fmt_i(active) + ";kv_set|fogRadius|" + fmt_i(rad))
+}
+
+fn replay_built(me int, pack str) Str {
+    var out = ""
+    var i = 0
+    while i < 8 {
+        let tid = 2000000 + i
+        if state.get_i32(tid, "a", 0) == 1 && state.get_i32(tid, "pre", 0) == 0 {
+            let sx = fmt_i(state.get_i32(tid, "x", 0))
+            let sy = fmt_i(state.get_i32(tid, "y", 0))
+            out = append_cmd(out, "node_spawn|" + turb_n(i) + "|" + reg_turb(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + turb_rn(i) + "|" + reg_turb_rot(pack) + "|" + sx + "|" + sy + "|2.6|2.6|12")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 20 {
+        let nid = 2010000 + i
+        if state.get_i32(nid, "a", 0) == 1 && state.get_i32(nid, "pre", 0) == 0 {
+            out = append_cmd(out, "node_spawn|" + node_n(i) + "|" + reg_node(pack) + "|" + fmt_i(state.get_i32(nid, "x", 0)) + "|" + fmt_i(state.get_i32(nid, "y", 0)) + "|1.0|1.0|12")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 6 {
+        let vid = 2020000 + i
+        if state.get_i32(vid, "a", 0) == 1 {
+            let sx = fmt_i(state.get_i32(vid, "x", 0))
+            let sy = fmt_i(state.get_i32(vid, "y", 0))
+            out = append_cmd(out, "node_spawn|" + vent_bn(i) + "|" + reg_vent_bot(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + vent_rn(i) + "|" + reg_vent_rot(pack) + "|" + sx + "|" + sy + "|2.1|2.1|12;node_spawn|" + vent_wn(i) + "|" + reg_water(pack) + "|" + sx + "|" + sy + "|1.2|1.2|12;node_set_modulate|" + vent_wn(i) + "|#64C8FFBB;node_spawn|" + vent_tn(i) + "|" + reg_vent_top(pack) + "|" + sx + "|" + sy + "|3.0|3.0|13")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 32 {
+        let cid = 2030000 + i
+        if state.get_i32(cid, "a", 0) == 1 {
+            let sx = fmt_i(state.get_i32(cid, "x", 0))
+            let sy = fmt_i(state.get_i32(cid, "y", 0))
+            let tp = state.get_i32(cid, "t", 0)
+            var reg = reg_conduit(pack)
+            if tp == 1 { reg = reg_lrouter(pack) }
+            if tp == 2 { reg = reg_lbridge(pack) }
+            out = append_cmd(out, "node_spawn|" + cond_n(i) + "|" + reg + "|" + sx + "|" + sy + "|1.0|1.0|13")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 4 {
+        let did = 2040000 + i
+        if state.get_i32(did, "a", 0) == 1 {
+            let sx = fmt_i(state.get_i32(did, "x", 0))
+            let sy = fmt_i(state.get_i32(did, "y", 0))
+            out = append_cmd(out, "node_spawn|" + imp_bn(i) + "|" + reg_impact(pack) + "|" + sx + "|" + sy + "|4.0|4.0|12;node_spawn|" + imp_tn(i) + "|" + reg_impact_top(pack) + "|" + sx + "|" + sy + "|3.4|3.4|13")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 4 {
+        let rid = 2050000 + i
+        if state.get_i32(rid, "a", 0) == 1 {
+            let sx = fmt_i(state.get_i32(rid, "x", 0))
+            let sy = fmt_i(state.get_i32(rid, "y", 0))
+            out = append_cmd(out, "node_spawn|" + rad_bn(i) + "|" + reg_radar_base(pack) + "|" + sx + "|" + sy + "|1.0|1.0|12;node_spawn|" + rad_tn(i) + "|" + reg_radar(pack) + "|" + sx + "|" + sy + "|1.1|0.7|13")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 16 {
+        let wid = 2060000 + i
+        if state.get_i32(wid, "a", 0) == 1 {
+            out = append_cmd(out, "node_spawn|" + tuw_n(i) + "|" + reg_tuwall(pack) + "|" + fmt_i(state.get_i32(wid, "x", 0)) + "|" + fmt_i(state.get_i32(wid, "y", 0)) + "|1.0|1.0|12")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 2 {
+        let fid = 2070000 + i
+        if state.get_i32(fid, "a", 0) == 1 {
+            let sx = fmt_i(state.get_i32(fid, "cx", 206))
+            let sy = fmt_i(state.get_i32(fid, "cy", 141))
+            out = append_cmd(out, "node_spawn|" + fcore_bn(i) + "|" + reg_core_base(pack) + "|" + sx + "|" + sy + "|4.0|4.0|15;node_spawn|" + fcore_tn(i) + "|" + reg_core_team(pack) + "|" + sx + "|" + sy + "|4.0|4.0|16")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 4 {
+        let fid = 2080000 + i
+        if state.get_i32(fid, "a", 0) == 1 {
+            let sx = fmt_i(state.get_i32(fid, "x", 0))
+            let sy = fmt_i(state.get_i32(fid, "y", 0))
+            out = append_cmd(out, "node_spawn|" + fab_bn(i) + "|" + reg_fab(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + fab_tn(i) + "|" + reg_fab_top(pack) + "|" + sx + "|" + sy + "|3.0|3.0|12")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 4 {
+        let bid = 2090000 + i
+        if state.get_i32(bid, "a", 0) == 1 {
+            let sx = fmt_i(state.get_i32(bid, "x", 0))
+            let sy = fmt_i(state.get_i32(bid, "y", 0))
+            out = append_cmd(out, "node_spawn|" + brc_bn(i) + "|" + reg_breach_base(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + brc_tn(i) + "|" + reg_breach(pack) + "|" + sx + "|" + sy + "|3.0|3.0|12")
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 6 {
+        let sid = 2100000 + i
+        if state.get_i32(sid, "a", 0) == 1 {
+            let sx = fmt_i(f2i(me, state.get_f32(sid, "x", 177.0)))
+            let sy = fmt_i(f2i(me, state.get_f32(sid, "y", 291.0)))
+            out = append_cmd(out, "node_spawn|" + stell_n(i) + "|" + reg_stell(pack) + "|" + sx + "|" + sy + "|1.4|1.4|15;node_spawn|" + stell_wn(i) + "|" + reg_stell_weapon(pack) + "|" + sx + "|" + sy + "|1.0|1.2|16;node_spawn|" + stell_sn(i) + "|" + reg_circle(pack) + "|" + sx + "|" + sy + "|2.0|2.0|14;node_set_modulate|" + stell_sn(i) + "|#6EF0A4AA;set_visible|" + stell_sn(i) + "|false")
+        }
+        i = i + 1
+    }
+    // Replay erased Malis structures
+    i = 0
+    while i < 6 {
+        let eid = 2110000 + i
+        if state.get_i32(eid, "a", 0) == 0 {
+            let ex = state.get_i32(eid, "tx", 0)
+            let ey = state.get_i32(eid, "ty", 0)
+            let sz = state.get_i32(eid, "sz", 3)
+            var dy = 0 - (sz / 2)
+            while dy <= sz / 2 {
+                var dx = 0 - (sz / 2)
+                while dx <= sz / 2 {
+                    out = append_cmd(out, erase_tile_cmds(ex + dx, ey + dy))
+                    dx = dx + 1
+                }
+                dy = dy + 1
+            }
+            out = append_cmd(out, "node_spawn|cr_" + fmt_i(i) + "|" + reg_scorch(pack) + "|" + fmt_i(ex) + "|" + fmt_i(ey) + "|3.5|3.5|9")
+        }
+        i = i + 1
+    }
+    return out
+}
+
+fn sync_ui(me int) Str {
+    let gs = state.get_i32(me, "gameState", 1)
+    let md = state.get_i32(me, "modal", 0)
+    let tool = state.get_i32(me, "tool", 0)
+    var show_mm = "false"
+    if md == 0 && state.get_i32(me, "minimap", 1) == 1 { show_mm = "true" }
+    var show_vic = "false"
+    if state.get_i32(me, "victory", 0) == 1 && md == 0 { show_vic = "true" }
+    var show_g = "false"
+    if state.get_i32(me, "guide_open", 0) == 1 && md == 0 { show_g = "true" }
+    let a = "ui_show|sector_modal|" + dot_flag(md, 1) + ";ui_show|pause_modal|" + dot_flag(md, 2) + ";ui_show|mm_overlay|" + show_mm + ";set_minimap|" + show_mm + ";ui_show|victory_bar|" + show_vic + ";ui_show|guide_toast|" + show_g
+    let b = ";ui_show|dot_t0|" + dot_flag(tool, 0) + ";ui_show|dot_t1|" + dot_flag(tool, 1) + ";ui_show|dot_t2|" + dot_flag(tool, 2) + ";ui_show|dot_t3|" + dot_flag(tool, 3) + ";ui_show|dot_t4|" + dot_flag(tool, 4) + ";ui_show|dot_t5|" + dot_flag(tool, 5)
+    let c = ";ui_show|dot_t6|" + dot_flag(tool, 6) + ";ui_show|dot_t7|" + dot_flag(tool, 7) + ";ui_show|dot_t8|" + dot_flag(tool, 8) + ";ui_show|dot_t9|" + dot_flag(tool, 9) + ";ui_show|dot_t10|" + dot_flag(tool, 10) + ";ui_show|dot_t11|" + dot_flag(tool, 11) + ";ui_show|dot_t12|" + dot_flag(tool, 12) + ";ui_show|dot_t13|" + dot_flag(tool, 13)
+    let d = ";kv_set|gameState|" + state_label(gs) + ";kv_set|toolName|" + tool_label(tool) + ";kv_set|dirName|" + dir_label(state.get_i32(me, "dir", 0))
+    return a + b + c + d
+}
+
+fn sync_res_kv(me int) Str {
+    var ls = "LOCKED"
+    if state.get_i32(me, "lakeUnlocked", 0) == 1 { ls = "UNLOCKED!" }
+    let a = "kv_set|beryllium|" + fmt_i(state.get_i32(me, "beryllium", 0)) + ";kv_set|graphite|" + fmt_i(state.get_i32(me, "graphite", 0)) + ";kv_set|silicon|" + fmt_i(state.get_i32(me, "silicon", 0)) + ";kv_set|tungsten|" + fmt_i(state.get_i32(me, "tungsten", 0))
+    let b = ";kv_set|tungstenMined|" + fmt_i(state.get_i32(me, "tungstenMined", 0)) + ";kv_set|tungstenWalls|" + fmt_i(state.get_i32(me, "tungstenWalls", 0)) + ";kv_set|ventConds|" + fmt_i(state.get_i32(me, "ventConds", 0)) + ";kv_set|liquidNodes|" + fmt_i(state.get_i32(me, "liquidNodes", 0))
+    let c = ";kv_set|impactDrills|" + fmt_i(state.get_i32(me, "impactDrills", 0)) + ";kv_set|playerCores|" + fmt_i(state.get_i32(me, "playerCores", 1)) + ";kv_set|enemyCores|" + fmt_i(state.get_i32(me, "enemyCores", 1)) + ";kv_set|tanks|" + fmt_i(state.get_i32(me, "tanks", 0)) + ";kv_set|lakeStatus|" + ls
+    return a + b + c
+}
+
+fn init_prebuilt_aegis(me int) int {
+    // 3 real Sharded prebuilt turbines from aegis.msav (+180 Pwr)
+    let _t0a = state.set_i32(2000000, "a", 1); let _t0x = state.set_i32(2000000, "x", 135); let _t0y = state.set_i32(2000000, "y", 284); let _t0p = state.set_i32(2000000, "pre", 1)
+    let _t1a = state.set_i32(2000001, "a", 1); let _t1x = state.set_i32(2000001, "x", 156); let _t1y = state.set_i32(2000001, "y", 313); let _t1p = state.set_i32(2000001, "pre", 1)
+    let _t2a = state.set_i32(2000002, "a", 1); let _t2x = state.set_i32(2000002, "x", 209); let _t2y = state.set_i32(2000002, "y", 326); let _t2p = state.set_i32(2000002, "pre", 1)
+    // Prebuilt Sharded beam-node chain (leading up to 131,291)
+    let _n0 = state.set_i32(2010000, "a", 1); let _n0x = state.set_i32(2010000, "x", 155); let _n0y = state.set_i32(2010000, "y", 307); let _n0p = state.set_i32(2010000, "pre", 1)
+    let _n1 = state.set_i32(2010001, "a", 1); let _n1x = state.set_i32(2010001, "x", 155); let _n1y = state.set_i32(2010001, "y", 301); let _n1p = state.set_i32(2010001, "pre", 1)
+    let _n2 = state.set_i32(2010002, "a", 1); let _n2x = state.set_i32(2010002, "x", 155); let _n2y = state.set_i32(2010002, "y", 291); let _n2p = state.set_i32(2010002, "pre", 1)
+    let _n3 = state.set_i32(2010003, "a", 1); let _n3x = state.set_i32(2010003, "x", 149); let _n3y = state.set_i32(2010003, "y", 291); let _n3p = state.set_i32(2010003, "pre", 1)
+    let _n4 = state.set_i32(2010004, "a", 1); let _n4x = state.set_i32(2010004, "x", 144); let _n4y = state.set_i32(2010004, "y", 291); let _n4p = state.set_i32(2010004, "pre", 1)
+    let _n5 = state.set_i32(2010005, "a", 1); let _n5x = state.set_i32(2010005, "x", 138); let _n5y = state.set_i32(2010005, "y", 291); let _n5p = state.set_i32(2010005, "pre", 1)
+    let _n6 = state.set_i32(2010006, "a", 1); let _n6x = state.set_i32(2010006, "x", 133); let _n6y = state.set_i32(2010006, "y", 291); let _n6p = state.set_i32(2010006, "pre", 1)
+    let _n7 = state.set_i32(2010007, "a", 1); let _n7x = state.set_i32(2010007, "x", 131); let _n7y = state.set_i32(2010007, "y", 291); let _n7p = state.set_i32(2010007, "pre", 1)
+    // 6 real Malis tactical entities from aegis.msav: Core + 3 breaches + 2 tank-fabricators
+    let _e0 = state.set_i32(2110000, "a", 1); let _e0x = state.set_i32(2110000, "tx", 103); let _e0y = state.set_i32(2110000, "ty", 162); let _e0h = state.set_i32(2110000, "hp", 120); let _e0s = state.set_i32(2110000, "sz", 4)
+    let _e1 = state.set_i32(2110001, "a", 1); let _e1x = state.set_i32(2110001, "tx", 98); let _e1y = state.set_i32(2110001, "ty", 195); let _e1h = state.set_i32(2110001, "hp", 140); let _e1s = state.set_i32(2110001, "sz", 3)
+    let _e2 = state.set_i32(2110002, "a", 1); let _e2x = state.set_i32(2110002, "tx", 110); let _e2y = state.set_i32(2110002, "ty", 195); let _e2h = state.set_i32(2110002, "hp", 140); let _e2s = state.set_i32(2110002, "sz", 3)
+    let _e3 = state.set_i32(2110003, "a", 1); let _e3x = state.set_i32(2110003, "tx", 120); let _e3y = state.set_i32(2110003, "ty", 195); let _e3h = state.set_i32(2110003, "hp", 140); let _e3s = state.set_i32(2110003, "sz", 3)
+    let _e4 = state.set_i32(2110004, "a", 1); let _e4x = state.set_i32(2110004, "tx", 96); let _e4y = state.set_i32(2110004, "ty", 171); let _e4h = state.set_i32(2110004, "hp", 140); let _e4s = state.set_i32(2110004, "sz", 3)
+    let _e5 = state.set_i32(2110005, "a", 1); let _e5x = state.set_i32(2110005, "tx", 93); let _e5y = state.set_i32(2110005, "ty", 168); let _e5h = state.set_i32(2110005, "hp", 140); let _e5s = state.set_i32(2110005, "sz", 3)
+    return 0
+}
+
+fn ready(ctx str) Str {
+    let me = node2d.self_id()
+    let pack = client_atlas(device_limit())
+    let _p = state.set_str(me, "pack", pack)
+    let _sx = state.set_f32(me, "ship_x", 177.0)
+    let _sy = state.set_f32(me, "ship_y", 291.0)
+    let _sa = state.set_f32(me, "ship_ang", 0.0)
+    let _fl = state.set_i32(me, "follow", 1)
+    let _gs = state.set_i32(me, "gameState", 1)
+    let _md = state.set_i32(me, "modal", 0)
+    let _tl = state.set_i32(me, "tool", 0)
+    let _dr = state.set_i32(me, "dir", 0)
+    let _mm = state.set_i32(me, "minimap", 1)
+    let _fg = state.set_i32(me, "fog", 1)
+    let _be = state.set_i32(me, "beryllium", 450)
+    let _gr = state.set_i32(me, "graphite", 220)
+    let _si = state.set_i32(me, "silicon", 220)
+    let _tu = state.set_i32(me, "tungsten", 0)
+    let _tm = state.set_i32(me, "tungstenMined", 0)
+    let _tw = state.set_i32(me, "tungstenWalls", 0)
+    let _pc = state.set_i32(me, "playerCores", 1)
+    let _ec = state.set_i32(me, "enemyCores", 1)
+    let _vm = state.set_i32(me, "volMusic", 100)
+    let _vs = state.set_i32(me, "volSfx", 100)
+    let _as = state.set_i32(me, "activeSlot", 1)
+    let _pre = init_prebuilt_aegis(me)
+    let fog0 = reveal_fog_circle(me, 177.0, 291.0, 24.0)
+    let pw = recompute_power(me, pack)
+    let lq = recompute_liquid(me, pack)
+    let ship = spawn_ship_cmds(me, pack)
+    let init_kv = "kv_set|pack|" + pack + ";kv_set|packLabel|" + pack_label(pack) + ";kv_set|camMode|Follow Ship;kv_set|buildMsg|Ready;kv_set|bgm|ambient;kv_set|victory|false;kv_set|lakeUnlocked|0;kv_set|radarActive|0;kv_set|fogRadius|24;kv_set|ventBlocked|0;kv_set|drillOreBlocked|0;kv_set|impactNoPower|0;kv_set|impactNoWater|0;kv_set|coreZoneBlocked|0;kv_set|mlogBeginBuild|false;set_bgm|ambient|0.0;play_sfx|sfx_land"
+    return append_cmd(append_cmd(ship, fog0), append_cmd(append_cmd(pw, lq), append_cmd(init_kv, append_cmd(sync_res_kv(me), sync_ui(me)))))
+}
+
+// --- Building Placement Handlers ---
+fn try_place_turbine(me int, tx int, ty int, pack str) Str {
+    if aegis_tile_kind(tx, ty) != 2 { return "kv_set|buildMsg|Requires 3x3 vent!" }
+    let be = state.get_i32(me, "beryllium", 0)
+    if be < 60 { return "kv_set|buildMsg|Need 60 Be!" }
+    var slot = -1
+    var i = 3
+    while i < 8 { if state.get_i32(2000000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max turbines!" }
+    let tid = 2000000 + slot
+    let _1 = state.set_i32(tid, "a", 1); let _2 = state.set_i32(tid, "x", tx); let _3 = state.set_i32(tid, "y", ty); let _4 = state.set_i32(tid, "pre", 0)
+    let _be = state.set_i32(me, "beryllium", be - 60)
+    let sx = fmt_i(tx); let sy = fmt_i(ty)
+    let sp = "node_spawn|" + turb_n(slot) + "|" + reg_turb(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + turb_rn(slot) + "|" + reg_turb_rot(pack) + "|" + sx + "|" + sy + "|2.6|2.6|12;play_sfx|sfx_place;kv_set|buildMsg|Placed Turbine"
+    return append_cmd(sp, append_cmd(recompute_power(me, pack), sync_res_kv(me)))
+}
+
+fn try_place_node(me int, tx int, ty int, pack str) Str {
+    let be = state.get_i32(me, "beryllium", 0)
+    if be < 8 { return "kv_set|buildMsg|Need 8 Be!" }
+    var slot = -1
+    var i = 8
+    while i < 20 { if state.get_i32(2010000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max beam nodes!" }
+    let nid = 2010000 + slot
+    let _1 = state.set_i32(nid, "a", 1); let _2 = state.set_i32(nid, "x", tx); let _3 = state.set_i32(nid, "y", ty); let _4 = state.set_i32(nid, "pre", 0)
+    let _be = state.set_i32(me, "beryllium", be - 8)
+    let sp = "node_spawn|" + node_n(slot) + "|" + reg_node(pack) + "|" + fmt_i(tx) + "|" + fmt_i(ty) + "|1.0|1.0|12;play_sfx|sfx_place;kv_set|buildMsg|Placed Beam Node"
+    let pw = recompute_power(me, pack)
+    let lq = recompute_liquid(me, pack)
+    return append_cmd(sp, append_cmd(append_cmd(pw, lq), append_cmd(spawn_radar_reveal(me), sync_res_kv(me))))
+}
+
+fn try_place_vent_cond(me int, tx int, ty int, pack str) Str {
+    // Check all 3x3 tiles are vent tiles (code 2)
+    var ok = true
+    var dy = -1
+    while dy <= 1 {
+        var dx = -1
+        while dx <= 1 {
+            if aegis_tile_kind(tx + dx, ty + dy) != 2 { ok = false }
+            dx = dx + 1
+        }
+        dy = dy + 1
+    }
+    if !ok {
+        let vb = state.get_i32(me, "ventBlocked", 0) + 1
+        let _v = state.set_i32(me, "ventBlocked", vb)
+        return "kv_set|ventBlocked|" + fmt_i(vb) + ";kv_set|buildMsg|Requires 3x3 vent!"
+    }
+    let be = state.get_i32(me, "beryllium", 0)
+    let gr = state.get_i32(me, "graphite", 0)
+    if be < 60 || gr < 20 { return "kv_set|buildMsg|Need 60Be/20Gr!" }
+    var slot = -1
+    var i = 0
+    while i < 6 { if state.get_i32(2020000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max vent conds!" }
+    let vid = 2020000 + slot
+    let _1 = state.set_i32(vid, "a", 1); let _2 = state.set_i32(vid, "x", tx); let _3 = state.set_i32(vid, "y", ty)
+    let _be = state.set_i32(me, "beryllium", be - 60)
+    let _gr = state.set_i32(me, "graphite", gr - 20)
+    let vc = state.get_i32(me, "ventConds", 0) + 1
+    let _vc = state.set_i32(me, "ventConds", vc)
+    let sx = fmt_i(tx); let sy = fmt_i(ty)
+    let sp = "node_spawn|" + vent_bn(slot) + "|" + reg_vent_bot(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + vent_rn(slot) + "|" + reg_vent_rot(pack) + "|" + sx + "|" + sy + "|2.1|2.1|12;node_spawn|" + vent_wn(slot) + "|" + reg_water(pack) + "|" + sx + "|" + sy + "|1.2|1.2|12;node_set_modulate|" + vent_wn(slot) + "|#64C8FFBB;node_spawn|" + vent_tn(slot) + "|" + reg_vent_top(pack) + "|" + sx + "|" + sy + "|3.0|3.0|13;play_sfx|sfx_place;kv_set|buildMsg|Placed Vent Condenser"
+    let fog = reveal_fog_circle(me, i2f(me, tx), i2f(me, ty), 12.0)
+    return append_cmd(append_cmd(sp, fog), append_cmd(recompute_power(me, pack), append_cmd(recompute_liquid(me, pack), sync_res_kv(me))))
+}
+
+fn try_place_liquid(me int, tx int, ty int, tp int, pack str) Str {
+    var cost = 2
+    var reg = reg_conduit(pack)
+    var msg = "Placed Conduit"
+    if tp == 1 { cost = 6; reg = reg_lrouter(pack); msg = "Placed Liq Router" }
+    if tp == 2 { cost = 10; reg = reg_lbridge(pack); msg = "Placed Liq Bridge" }
+    let be = state.get_i32(me, "beryllium", 0)
+    if be < cost { return "kv_set|buildMsg|Need " + fmt_i(cost) + " Be!" }
+    var slot = -1
+    var i = 0
+    while i < 32 { if state.get_i32(2030000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max conduits!" }
+    let cid = 2030000 + slot
+    let _1 = state.set_i32(cid, "a", 1); let _2 = state.set_i32(cid, "x", tx); let _3 = state.set_i32(cid, "y", ty); let _4 = state.set_i32(cid, "t", tp)
+    let _be = state.set_i32(me, "beryllium", be - cost)
+    let ln = state.get_i32(me, "liquidNodes", 0) + 1
+    let _ln = state.set_i32(me, "liquidNodes", ln)
+    let sp = "node_spawn|" + cond_n(slot) + "|" + reg + "|" + fmt_i(tx) + "|" + fmt_i(ty) + "|1.0|1.0|13;play_sfx|sfx_place;kv_set|buildMsg|" + msg
+    return append_cmd(sp, append_cmd(recompute_liquid(me, pack), sync_res_kv(me)))
+}
+
+fn try_place_impact_drill(me int, tx int, ty int, pack str) Str {
+    var has_tu = false
+    var dy = -1
+    while dy <= 2 {
+        var dx = -1
+        while dx <= 2 {
+            if aegis_tile_kind(tx + dx, ty + dy) == 3 { has_tu = true }
+            dx = dx + 1
+        }
+        dy = dy + 1
+    }
+    if !has_tu {
+        let db = state.get_i32(me, "drillOreBlocked", 0) + 1
+        let _d = state.set_i32(me, "drillOreBlocked", db)
+        return "kv_set|drillOreBlocked|" + fmt_i(db) + ";kv_set|buildMsg|Requires tungsten ore!"
+    }
+    let be = state.get_i32(me, "beryllium", 0)
+    let gr = state.get_i32(me, "graphite", 0)
+    let si = state.get_i32(me, "silicon", 0)
+    if be < 90 || gr < 60 || si < 70 { return "kv_set|buildMsg|Need 90B/60G/70S!" }
+    var slot = -1
+    var i = 0
+    while i < 4 { if state.get_i32(2040000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max impact drills!" }
+    let did = 2040000 + slot
+    let _1 = state.set_i32(did, "a", 1); let _2 = state.set_i32(did, "x", tx); let _3 = state.set_i32(did, "y", ty); let _4 = state.set_i32(did, "cd", 0)
+    let _be = state.set_i32(me, "beryllium", be - 90)
+    let _gr = state.set_i32(me, "graphite", gr - 60)
+    let _si = state.set_i32(me, "silicon", si - 70)
+    let ic = state.get_i32(me, "impactDrills", 0) + 1
+    let _ic = state.set_i32(me, "impactDrills", ic)
+    let sx = fmt_i(tx); let sy = fmt_i(ty)
+    let sp = "node_spawn|" + imp_bn(slot) + "|" + reg_impact(pack) + "|" + sx + "|" + sy + "|4.0|4.0|12;node_spawn|" + imp_tn(slot) + "|" + reg_impact_top(pack) + "|" + sx + "|" + sy + "|3.4|3.4|13;play_sfx|sfx_place;kv_set|buildMsg|Placed Impact Drill"
+    let fog = reveal_fog_circle(me, i2f(me, tx), i2f(me, ty), 12.0)
+    return append_cmd(append_cmd(sp, fog), append_cmd(recompute_power(me, pack), append_cmd(recompute_liquid(me, pack), sync_res_kv(me))))
+}
+
+fn try_place_radar(me int, tx int, ty int, pack str) Str {
+    let be = state.get_i32(me, "beryllium", 0)
+    let gr = state.get_i32(me, "graphite", 0)
+    let si = state.get_i32(me, "silicon", 0)
+    if be < 10 || gr < 50 || si < 60 { return "kv_set|buildMsg|Need 10B/50G/60S!" }
+    var slot = -1
+    var i = 0
+    while i < 4 { if state.get_i32(2050000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max radars!" }
+    let rid = 2050000 + slot
+    let _1 = state.set_i32(rid, "a", 1); let _2 = state.set_i32(rid, "x", tx); let _3 = state.set_i32(rid, "y", ty); let _4 = state.set_i32(rid, "rv", 0)
+    let _be = state.set_i32(me, "beryllium", be - 10)
+    let _gr = state.set_i32(me, "graphite", gr - 50)
+    let _si = state.set_i32(me, "silicon", si - 60)
+    let sx = fmt_i(tx); let sy = fmt_i(ty)
+    let sp = "node_spawn|" + rad_bn(slot) + "|" + reg_radar_base(pack) + "|" + sx + "|" + sy + "|1.0|1.0|12;node_spawn|" + rad_tn(slot) + "|" + reg_radar(pack) + "|" + sx + "|" + sy + "|1.1|0.7|13;play_sfx|sfx_place;kv_set|buildMsg|Placed Radar"
+    return append_cmd(sp, append_cmd(recompute_power(me, pack), append_cmd(spawn_radar_reveal(me), sync_res_kv(me))))
+}
+
+fn try_place_tuwall(me int, tx int, ty int, pack str) Str {
+    let tu = state.get_i32(me, "tungsten", 0)
+    if tu < 6 { return "kv_set|buildMsg|Need 6 Tungsten!" }
+    var slot = -1
+    var i = 0
+    while i < 16 { if state.get_i32(2060000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max Tu walls!" }
+    let wid = 2060000 + slot
+    let _1 = state.set_i32(wid, "a", 1); let _2 = state.set_i32(wid, "x", tx); let _3 = state.set_i32(wid, "y", ty)
+    let _tu = state.set_i32(me, "tungsten", tu - 6)
+    let wc = state.get_i32(me, "tungstenWalls", 0) + 1
+    let _wc = state.set_i32(me, "tungstenWalls", wc)
+    let sp = "node_spawn|" + tuw_n(slot) + "|" + reg_tuwall(pack) + "|" + fmt_i(tx) + "|" + fmt_i(ty) + "|1.0|1.0|12;play_sfx|sfx_place;kv_set|buildMsg|Placed Tungsten Wall"
+    return append_cmd(sp, sync_res_kv(me))
+}
+
+fn try_place_fcore(me int, tx int, ty int, pack str) Str {
+    let cl = aegis_core_zone_cluster(tx, ty)
+    if cl < 0 {
+        let b = state.get_i32(me, "coreZoneBlocked", 0) + 1
+        let _b = state.set_i32(me, "coreZoneBlocked", b)
+        return "kv_set|coreZoneBlocked|" + fmt_i(b) + ";kv_set|buildMsg|Requires core-zone!"
+    }
+    if cl == 0 && state.get_i32(2110000, "a", 0) == 1 {
+        let b = state.get_i32(me, "coreZoneBlocked", 0) + 1
+        let _b = state.set_i32(me, "coreZoneBlocked", b)
+        return "kv_set|coreZoneBlocked|" + fmt_i(b) + ";kv_set|buildMsg|Clear enemy core first!"
+    }
+    if cl == 1 { return "kv_set|buildMsg|Core already built!" }
+    var s = 0
+    while s < 2 {
+        if state.get_i32(2070000 + s, "a", 0) == 1 && state.get_i32(2070000 + s, "cl", -1) == cl {
+            return "kv_set|buildMsg|Core already built!"
+        }
+        s = s + 1
+    }
+    let be = state.get_i32(me, "beryllium", 0)
+    if be < 100 { return "kv_set|buildMsg|Need 100 Be!" }
+    var slot = -1
+    if state.get_i32(2070000, "a", 0) == 0 { slot = 0 }
+    else if state.get_i32(2070001, "a", 0) == 0 { slot = 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max forward cores!" }
+    var cx = 206; var cy = 141
+    if cl == 0 { cx = 104; cy = 162 }
+    let fid = 2070000 + slot
+    let _1 = state.set_i32(fid, "a", 1); let _2 = state.set_i32(fid, "cl", cl); let _3 = state.set_i32(fid, "cx", cx); let _4 = state.set_i32(fid, "cy", cy)
+    let _be = state.set_i32(me, "beryllium", be - 100)
+    let pc = state.get_i32(me, "playerCores", 1) + 1
+    let _pc = state.set_i32(me, "playerCores", pc)
+    let _fb = fx2d.spawn_burst(i2f(me, cx), i2f(me, cy), "fx_dust", 20)
+    let sx = fmt_i(cx); let sy = fmt_i(cy)
+    let sp = "node_spawn|" + fcore_bn(slot) + "|" + reg_core_base(pack) + "|" + sx + "|" + sy + "|4.0|4.0|15;node_spawn|" + fcore_tn(slot) + "|" + reg_core_team(pack) + "|" + sx + "|" + sy + "|4.0|4.0|16;play_sfx|sfx_core_land;kv_set|buildMsg|Placed Forward Core!"
+    let fog = reveal_fog_circle(me, i2f(me, cx), i2f(me, cy), 24.0)
+    return append_cmd(append_cmd(sp, fog), sync_res_kv(me))
+}
+
+fn try_decon(me int, tx int, ty int, pack str) Str {
+    var i = 0
+    while i < 16 {
+        let wid = 2060000 + i
+        if state.get_i32(wid, "a", 0) == 1 && state.get_i32(wid, "x", 0) == tx && state.get_i32(wid, "y", 0) == ty {
+            let _a = state.set_i32(wid, "a", 0)
+            let _tu = state.set_i32(me, "tungsten", state.get_i32(me, "tungsten", 0) + 6)
+            let _wc = state.set_i32(me, "tungstenWalls", state.get_i32(me, "tungstenWalls", 1) - 1)
+            return append_cmd("set_visible|" + tuw_n(i) + "|false;play_sfx|sfx_break;kv_set|buildMsg|Refunded +6 Tu", sync_res_kv(me))
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 32 {
+        let cid = 2030000 + i
+        if state.get_i32(cid, "a", 0) == 1 && state.get_i32(cid, "x", 0) == tx && state.get_i32(cid, "y", 0) == ty {
+            let tp = state.get_i32(cid, "t", 0)
+            var ref = 2; if tp == 1 { ref = 6 }; if tp == 2 { ref = 10 }
+            let _a = state.set_i32(cid, "a", 0)
+            let _be = state.set_i32(me, "beryllium", state.get_i32(me, "beryllium", 0) + ref)
+            let _ln = state.set_i32(me, "liquidNodes", state.get_i32(me, "liquidNodes", 1) - 1)
+            return append_cmd("set_visible|" + cond_n(i) + "|false;play_sfx|sfx_break;kv_set|buildMsg|Removed Conduit", append_cmd(recompute_liquid(me, pack), sync_res_kv(me)))
+        }
+        i = i + 1
+    }
+    return "kv_set|buildMsg|Nothing to decon"
+}
+
+fn try_place_fab(me int, tx int, ty int, pack str) Str {
+    let be = state.get_i32(me, "beryllium", 0)
+    if be < 30 { return "kv_set|buildMsg|Need 30 Be!" }
+    var slot = -1
+    var i = 0
+    while i < 4 { if state.get_i32(2080000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max Tank Fabs!" }
+    let fid = 2080000 + slot
+    let _1 = state.set_i32(fid, "a", 1); let _2 = state.set_i32(fid, "x", tx); let _3 = state.set_i32(fid, "y", ty); let _4 = state.set_i32(fid, "cd", 0); let _5 = state.set_i32(fid, "pw", 1)
+    let _be = state.set_i32(me, "beryllium", be - 30)
+    let sx = fmt_i(tx); let sy = fmt_i(ty)
+    let sp = "node_spawn|" + fab_bn(slot) + "|" + reg_fab(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + fab_tn(slot) + "|" + reg_fab_top(pack) + "|" + sx + "|" + sy + "|3.0|3.0|12;play_sfx|sfx_place;kv_set|buildMsg|Placed Tank Fab"
+    return append_cmd(sp, sync_res_kv(me))
+}
+
+fn try_place_breach(me int, tx int, ty int, pack str) Str {
+    let be = state.get_i32(me, "beryllium", 0)
+    if be < 25 { return "kv_set|buildMsg|Need 25 Be!" }
+    var slot = -1
+    var i = 0
+    while i < 4 { if state.get_i32(2090000 + i, "a", 0) == 0 && slot < 0 { slot = i }; i = i + 1 }
+    if slot < 0 { return "kv_set|buildMsg|Max Breaches!" }
+    let bid = 2090000 + slot
+    let _1 = state.set_i32(bid, "a", 1); let _2 = state.set_i32(bid, "x", tx); let _3 = state.set_i32(bid, "y", ty); let _4 = state.set_i32(bid, "cd", 0)
+    let _be = state.set_i32(me, "beryllium", be - 25)
+    let sx = fmt_i(tx); let sy = fmt_i(ty)
+    let sp = "node_spawn|" + brc_bn(slot) + "|" + reg_breach_base(pack) + "|" + sx + "|" + sy + "|3.0|3.0|11;node_spawn|" + brc_tn(slot) + "|" + reg_breach(pack) + "|" + sx + "|" + sy + "|3.0|3.0|12;play_sfx|sfx_place;kv_set|buildMsg|Placed Breach Turret"
+    return append_cmd(sp, sync_res_kv(me))
+}
+
+fn damage_malis(me int, e int, dmg int, pack str) Str {
+    let eid = 2110000 + e
+    if state.get_i32(eid, "a", 0) == 0 { return "" }
+    var hp = state.get_i32(eid, "hp", 100) - dmg
+    let _hp = state.set_i32(eid, "hp", hp)
+    if hp > 0 { return "play_sfx|sfx_hit_plasma" }
+    let _a = state.set_i32(eid, "a", 0)
+    let ex = state.get_i32(eid, "tx", 103)
+    let ey = state.get_i32(eid, "ty", 162)
+    let sz = state.get_i32(eid, "sz", 3)
+    var out = ""
+    var dy = 0 - (sz / 2)
+    while dy <= sz / 2 {
+        var dx = 0 - (sz / 2)
+        while dx <= sz / 2 {
+            out = append_cmd(out, erase_tile_cmds(ex + dx, ey + dy))
+            dx = dx + 1
+        }
+        dy = dy + 1
+    }
+    let _fx = fx2d.spawn_burst(i2f(me, ex), i2f(me, ey), "fx_explode", 24)
+    out = append_cmd(out, "node_spawn|cr_" + fmt_i(e) + "|" + reg_scorch(pack) + "|" + fmt_i(ex) + "|" + fmt_i(ey) + "|3.5|3.5|9")
+    if e == 0 {
+        let _ec = state.set_i32(me, "enemyCores", 0)
+        let _vic = state.set_i32(me, "victory", 1)
+        let _lu = state.set_i32(me, "lakeUnlocked", 1)
+        out = append_cmd(out, "play_sfx|sfx_core_explode;play_sfx|sfx_victory;set_bgm|ambient|0.0;kv_set|victory|true;kv_set|lakeUnlocked|1;kv_set|bgm|ambient;kv_set|buildMsg|Aegis Captured!;ui_show|victory_bar|true")
+    } else {
+        out = append_cmd(out, "play_sfx|sfx_block_explode")
+    }
+    return append_cmd(out, sync_res_kv(me))
+}
+
+// --- Fixed-Step Simulation Update ---
+fn update(ctx str) Str {
+    let me = node2d.self_id()
+    if state.get_i32(me, "gameState", 1) != 1 { return "" }
+    let pack = state.get_str(me, "pack", "main")
+    var out = ""
+
+    // 1. Evoke ship movement (WASD)
+    let pl = node2d.find("Player")
+    let px = node2d.get_x(pl)
+    let py = node2d.get_y(pl)
+    let ox = state.get_f32(me, "ship_x", 177.0)
+    let oy = state.get_f32(me, "ship_y", 291.0)
+    if abs_i(f2i(me, px - ox)) > 0 || abs_i(f2i(me, py - oy)) > 0 {
+        let _sx = state.set_f32(me, "ship_x", px)
+        let _sy = state.set_f32(me, "ship_y", py)
+        let _u0 = node2d.set_pos(node2d.find("ship_hull"), px, py)
+        let _u1 = node2d.set_pos(node2d.find("ship_cell"), px, py)
+        let _u2 = node2d.set_pos(node2d.find("ship_shadow"), px + 0.35, py + 0.48)
+        out = append_cmd(out, reveal_fog_circle(me, px, py, 16.0))
+        if state.get_i32(me, "follow", 1) == 1 {
+            out = append_cmd(out, "camera_focus|player")
+        }
+        // Trigger MLog beginBuild when player approaches Malis canyon
+        if f2i(me, py) < 230 && state.get_i32(me, "mlog_begin", 0) == 0 {
+            let _mb = state.set_i32(me, "mlog_begin", 1)
+            out = append_cmd(out, "kv_set|mlogBeginBuild|true")
+        }
+    }
+
+    // 2. Impact Drill Dual-Gate (Power AND Water required to mine Tungsten!)
+    var d = 0
+    while d < 4 {
+        let did = 2040000 + d
+        if state.get_i32(did, "a", 0) == 1 {
+            let pw = state.get_i32(did, "pw", 0)
+            let hw = state.get_i32(did, "hw", 0)
+            if pw == 0 {
+                let np = state.get_i32(me, "impactNoPower", 0) + 1
+                let _np = state.set_i32(me, "impactNoPower", np)
+                out = append_cmd(out, "kv_set|impactNoPower|" + fmt_i(np) + ";kv_set|buildMsg|Impact Drill needs Power!")
+            } else if hw == 0 {
+                let nw = state.get_i32(me, "impactNoWater", 0) + 1
+                let _nw = state.set_i32(me, "impactNoWater", nw)
+                out = append_cmd(out, "kv_set|impactNoWater|" + fmt_i(nw) + ";kv_set|buildMsg|Impact Drill needs Water!")
+            } else {
+                var cd = state.get_i32(did, "cd", 0) + 1
+                if cd >= 3 {
+                    cd = 0
+                    let tu = state.get_i32(me, "tungsten", 0) + 4
+                    let tm = state.get_i32(me, "tungstenMined", 0) + 4
+                    let _tu = state.set_i32(me, "tungsten", tu)
+                    let _tm = state.set_i32(me, "tungstenMined", tm)
+                    let _fx = fx2d.spawn_burst(i2f(me, state.get_i32(did, "x", 120)), i2f(me, state.get_i32(did, "y", 268)), "fx_dust", 10)
+                    out = append_cmd(out, "play_sfx|sfx_loop_drill;kv_set|buildMsg|Mined +4 Tungsten!;" + sync_res_kv(me))
+                }
+                let _cd = state.set_i32(did, "cd", cd)
+            }
+        }
+        d = d + 1
+    }
+
+    // 3. Player Tank Fabricators produce Stell (10 Be + 10 Si)
+    var f = 0
+    while f < 4 {
+        let fid = 2080000 + f
+        if state.get_i32(fid, "a", 0) == 1 && state.get_i32(fid, "pw", 0) == 1 {
+            let cd = state.get_i32(fid, "cd", 0) + 1
+            if cd >= 2 {
+                let _cd = state.set_i32(fid, "cd", 0)
+                let be = state.get_i32(me, "beryllium", 0)
+                let si = state.get_i32(me, "silicon", 0)
+                var ts = -1
+                var s = 0
+                while s < 6 { if state.get_i32(2100000 + s, "a", 0) == 0 && ts < 0 { ts = s }; s = s + 1 }
+                if ts >= 0 && be >= 10 && si >= 10 {
+                    let fx = state.get_i32(fid, "x", 177)
+                    let fy = state.get_i32(fid, "y", 291) - 3
+                    let sid = 2100000 + ts
+                    let _1 = state.set_i32(sid, "a", 1); let _2 = state.set_f32(sid, "x", i2f(me, fx)); let _3 = state.set_f32(sid, "y", i2f(me, fy)); let _4 = state.set_i32(sid, "hp", 850); let _5 = state.set_i32(sid, "ord", 0)
+                    let _be = state.set_i32(me, "beryllium", be - 10)
+                    let _si = state.set_i32(me, "silicon", si - 10)
+                    let _tk = state.set_i32(me, "tanks", state.get_i32(me, "tanks", 0) + 1)
+                    let sx = fmt_i(fx); let sy = fmt_i(fy)
+                    out = append_cmd(out, "node_spawn|" + stell_n(ts) + "|" + reg_stell(pack) + "|" + sx + "|" + sy + "|1.4|1.4|15;node_spawn|" + stell_wn(ts) + "|" + reg_stell_weapon(pack) + "|" + sx + "|" + sy + "|1.0|1.2|16;node_spawn|" + stell_sn(ts) + "|" + reg_circle(pack) + "|" + sx + "|" + sy + "|2.0|2.0|14;node_set_modulate|" + stell_sn(ts) + "|#6EF0A4AA;set_visible|" + stell_sn(ts) + "|false;play_sfx|sfx_unit_create;" + sync_res_kv(me))
+                }
+            } else {
+                let _cd = state.set_i32(fid, "cd", cd)
+            }
+        }
+        f = f + 1
+    }
+
+    // 4. Stell Assault & Auto-fire on Malis Core (103, 162)
+    var s = 0
+    while s < 6 {
+        let sid = 2100000 + s
+        if state.get_i32(sid, "a", 0) == 1 && state.get_i32(sid, "ord", 0) == 1 {
+            if state.get_i32(2110000, "a", 0) == 1 {
+                let sx = i2f(me, 103); let sy = i2f(me, 164)
+                let _nx = state.set_f32(sid, "x", sx); let _ny = state.set_f32(sid, "y", sy)
+                let _m1 = node2d.set_pos(node2d.find(stell_n(s)), sx, sy)
+                let _m2 = node2d.set_pos(node2d.find(stell_wn(s)), sx, sy)
+                let _m3 = node2d.set_pos(node2d.find(stell_sn(s)), sx, sy)
+                out = append_cmd(out, reveal_fog_circle(me, sx, sy, 16.0))
+                out = append_cmd(out, "play_sfx|sfx_shoot_stell;" + damage_malis(me, 0, 40, pack))
+            }
+        }
+        s = s + 1
+    }
+
+    // 5. Player Breach Turrets auto-fire on live Malis Core within 18 tiles
+    var b = 0
+    while b < 4 {
+        let bid = 2090000 + b
+        if state.get_i32(bid, "a", 0) == 1 && state.get_i32(2110000, "a", 0) == 1 {
+            let bx = state.get_i32(bid, "x", 0)
+            let by = state.get_i32(bid, "y", 0)
+            if abs_i(bx - 103) <= 18 && abs_i(by - 162) <= 18 {
+                out = append_cmd(out, "play_sfx|sfx_shoot_breach;" + damage_malis(me, 0, 60, pack))
+            }
+        }
+        b = b + 1
+    }
+    return out
+}
+
+// --- Split Navigation Helpers (compact MIR budget) ---
+fn nav_left(me int, ctx str, pack str) Str {
+    if ctx.contains("event=ui_action:tog_follow;") {
+        let nf = 1 - state.get_i32(me, "follow", 1)
+        let _f = state.set_i32(me, "follow", nf)
+        var lbl = "Free Camera"; var df = "false"
+        if nf == 1 { lbl = "Follow Ship"; df = "true" }
+        return "ui_show|dot_follow|" + df + ";kv_set|camMode|" + lbl + ";play_sfx|sfx_ui"
+    }
+    if ctx.contains("event=ui_action:go_core;") { let _f = state.set_i32(me, "follow", 0); return "ui_show|dot_follow|false;kv_set|camMode|Free Camera;camera_focus|177|291;play_sfx|sfx_ui" }
+    if ctx.contains("event=ui_action:go_tungsten;") { let _f = state.set_i32(me, "follow", 0); return "ui_show|dot_follow|false;kv_set|camMode|Free Camera;camera_focus|123|260;play_sfx|sfx_ui" }
+    if ctx.contains("event=ui_action:go_malis;") { let _f = state.set_i32(me, "follow", 0); return "ui_show|dot_follow|false;kv_set|camMode|Free Camera;camera_focus|104|168;play_sfx|sfx_ui" }
+    if ctx.contains("event=ui_action:go_forward;") { let _f = state.set_i32(me, "follow", 0); return "ui_show|dot_follow|false;kv_set|camMode|Free Camera;camera_focus|206|141;play_sfx|sfx_ui" }
+    if ctx.contains("event=ui_action:tog_fog;") {
+        let nf = 1 - state.get_i32(me, "fog", 1)
+        let _f = state.set_i32(me, "fog", nf)
+        var fl = "false"; if nf == 1 { fl = "true" }
+        return "set_layer_visible|fog|" + fl + ";ui_show|dot_fog|" + fl + ";play_sfx|sfx_ui"
+    }
+    if ctx.contains("event=ui_action:tog_minimap;") {
+        let nm = 1 - state.get_i32(me, "minimap", 1)
+        let _m = state.set_i32(me, "minimap", nm)
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:pack_4096;") {
+        let _p = state.set_str(me, "pack", "main")
+        return "kv_set|pack|main;kv_set|packLabel|" + pack_label("main") + ";try_warp_zone|aegis_4096"
+    }
+    if ctx.contains("event=ui_action:pack_2048;") {
+        let _p = state.set_str(me, "pack", "fallback")
+        return "kv_set|pack|fallback;kv_set|packLabel|" + pack_label("fallback") + ";try_warp_zone|aegis_2048"
+    }
+    return ""
+}
+
+fn nav_build(me int, ctx str) Str {
+    if ctx.contains("event=ui_action:tool_fire;") { let _t = state.set_i32(me, "tool", 0); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_turbine;") { let _t = state.set_i32(me, "tool", 1); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_node;") { let _t = state.set_i32(me, "tool", 2); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_vent;") { let _t = state.set_i32(me, "tool", 3); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_conduit;") { let _t = state.set_i32(me, "tool", 4); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_lrouter;") { let _t = state.set_i32(me, "tool", 5); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_lbridge;") { let _t = state.set_i32(me, "tool", 6); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_impact;") { let _t = state.set_i32(me, "tool", 7); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_radar;") { let _t = state.set_i32(me, "tool", 8); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_tuwall;") { let _t = state.set_i32(me, "tool", 9); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_core;") { let _t = state.set_i32(me, "tool", 10); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_decon;") { let _t = state.set_i32(me, "tool", 11); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_fab;") { let _t = state.set_i32(me, "tool", 12); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_breach;") { let _t = state.set_i32(me, "tool", 13); return append_cmd("play_sfx|sfx_ui", sync_ui(me)) }
+    if ctx.contains("event=ui_action:tool_rot;") {
+        let nd = (state.get_i32(me, "dir", 0) + 1) % 4
+        let _d = state.set_i32(me, "dir", nd)
+        return append_cmd("play_sfx|sfx_rotate", sync_ui(me))
+    }
+    return ""
+}
+
+fn nav_combat_modal(me int, ctx str, pack str) Str {
+    if ctx.contains("event=ui_action:cmd_select;") {
+        var out = ""
+        var i = 0
+        while i < 6 {
+            if state.get_i32(2100000 + i, "a", 0) == 1 {
+                let _s = state.set_i32(2100000 + i, "sel", 1)
+                out = append_cmd(out, "set_visible|" + stell_sn(i) + "|true")
+            }
+            i = i + 1
+        }
+        return append_cmd(out, "play_sfx|sfx_ui;kv_set|buildMsg|Stell Squad Selected")
+    }
+    if ctx.contains("event=ui_action:cmd_assault;") {
+        var i = 0
+        while i < 6 {
+            if state.get_i32(2100000 + i, "a", 0) == 1 { let _o = state.set_i32(2100000 + i, "ord", 1) }
+            i = i + 1
+        }
+        return "play_sfx|sfx_ui;set_bgm|combat|0.0;kv_set|bgm|combat;kv_set|buildMsg|Assaulting Malis Core!"
+    }
+    if ctx.contains("event=ui_action:tog_campaign;") || ctx.contains("event=ui_action:key_c;") {
+        var md = 1
+        if state.get_i32(me, "modal", 0) == 1 { md = 0 }
+        let _m = state.set_i32(me, "modal", md)
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:tog_guide;") || ctx.contains("event=ui_action:key_descend;") {
+        let ng = 1 - state.get_i32(me, "guide_open", 0)
+        let _g = state.set_i32(me, "guide_open", ng)
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:guide_close;") {
+        let _g = state.set_i32(me, "guide_open", 0)
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:close_modal;") {
+        let _m = state.set_i32(me, "modal", 0)
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:tog_pause;") || ctx.contains("event=ui_action:key_shop;") {
+        var gs = 2; if state.get_i32(me, "gameState", 1) == 2 { gs = 1 }
+        let _g = state.set_i32(me, "gameState", gs)
+        let _m = state.set_i32(me, "modal", 0)
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:open_pause_menu;") || ctx.contains("event=ui_action:key_esc;") {
+        if state.get_i32(me, "modal", 0) != 0 {
+            let _m = state.set_i32(me, "modal", 0)
+            let _g = state.set_i32(me, "gameState", 1)
+        } else {
+            let _m = state.set_i32(me, "modal", 2)
+            let _g = state.set_i32(me, "gameState", 2)
+        }
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:resume_game;") {
+        let _m = state.set_i32(me, "modal", 0)
+        let _g = state.set_i32(me, "gameState", 1)
+        return append_cmd("play_sfx|sfx_ui", sync_ui(me))
+    }
+    if ctx.contains("event=ui_action:save_slot_1;") { let _a = state.set_i32(me, "activeSlot", 1); return "kv_set|activeSlot|1;kv_set|buildMsg|Saved Slot 1;play_sfx|sfx_ui;kv_save|aegis_s1" }
+    if ctx.contains("event=ui_action:save_slot_2;") { let _a = state.set_i32(me, "activeSlot", 2); return "kv_set|activeSlot|2;kv_set|buildMsg|Saved Slot 2;play_sfx|sfx_ui;kv_save|aegis_s2" }
+    if ctx.contains("event=ui_action:save_slot_3;") { let _a = state.set_i32(me, "activeSlot", 3); return "kv_set|activeSlot|3;kv_set|buildMsg|Saved Slot 3;play_sfx|sfx_ui;kv_save|aegis_s3" }
+    if ctx.contains("event=ui_action:load_slot_1;") { return "kv_load|aegis_s1;emit_signal|AegisPlayCtrl|post_load" }
+    if ctx.contains("event=ui_action:load_slot_2;") { return "kv_load|aegis_s2;emit_signal|AegisPlayCtrl|post_load" }
+    if ctx.contains("event=ui_action:load_slot_3;") { return "kv_load|aegis_s3;emit_signal|AegisPlayCtrl|post_load" }
+    if ctx.contains("event=ui_action:vol_music_dn;") {
+        var v = state.get_i32(me, "volMusic", 100) - 25; if v < 0 { v = 0 }
+        let _v = state.set_i32(me, "volMusic", v)
+        return "audio_bus_vol|bgm|" + vol_float_str(v) + ";kv_set|volMusic|" + fmt_i(v) + ";play_sfx|sfx_ui"
+    }
+    if ctx.contains("event=ui_action:vol_music_up;") {
+        var v = state.get_i32(me, "volMusic", 100) + 25; if v > 100 { v = 100 }
+        let _v = state.set_i32(me, "volMusic", v)
+        return "audio_bus_vol|bgm|" + vol_float_str(v) + ";kv_set|volMusic|" + fmt_i(v) + ";play_sfx|sfx_ui"
+    }
+    if ctx.contains("event=ui_action:vol_sfx_dn;") {
+        var v = state.get_i32(me, "volSfx", 100) - 25; if v < 0 { v = 0 }
+        let _v = state.set_i32(me, "volSfx", v)
+        return "audio_bus_vol|sfx|" + vol_float_str(v) + ";kv_set|volSfx|" + fmt_i(v) + ";play_sfx|sfx_ui"
+    }
+    if ctx.contains("event=ui_action:vol_sfx_up;") {
+        var v = state.get_i32(me, "volSfx", 100) + 25; if v > 100 { v = 100 }
+        let _v = state.set_i32(me, "volSfx", v)
+        return "audio_bus_vol|sfx|" + vol_float_str(v) + ";kv_set|volSfx|" + fmt_i(v) + ";play_sfx|sfx_ui"
+    }
+    if ctx.contains("event=ui_action:restart_sector;") {
+        var z = "aegis_4096"; if pack == "fallback" { z = "aegis_2048" }
+        let _p = state.set_i32(me, "gameState", 1); let _m = state.set_i32(me, "modal", 0)
+        return append_cmd(ready(ctx), "try_warp_zone|" + z)
+    }
+    return ""
+}
+
+fn navigate(ctx str) Str {
+    let me = node2d.self_id()
+    let pack = state.get_str(me, "pack", "main")
+    let r0 = nav_left(me, ctx, pack)
+    if r0 != "" { return r0 }
+    let r1 = nav_build(me, ctx)
+    if r1 != "" { return r1 }
+    return nav_combat_modal(me, ctx, pack)
+}
+
+fn fire_at(ctx str) Str {
+    let me = node2d.self_id()
+    if state.get_i32(me, "gameState", 1) != 1 || state.get_i32(me, "modal", 0) != 0 { return "" }
+    let cur = node2d.find("Cursor")
+    let tx = f2i(me, node2d.get_x(cur))
+    let ty = f2i(me, node2d.get_y(cur))
+    let pack = state.get_str(me, "pack", "main")
+    let tool = state.get_i32(me, "tool", 0)
+    if tool == 1 { return try_place_turbine(me, tx, ty, pack) }
+    if tool == 2 { return try_place_node(me, tx, ty, pack) }
+    if tool == 3 { return try_place_vent_cond(me, tx, ty, pack) }
+    if tool == 4 { return try_place_liquid(me, tx, ty, 0, pack) }
+    if tool == 5 { return try_place_liquid(me, tx, ty, 1, pack) }
+    if tool == 6 { return try_place_liquid(me, tx, ty, 2, pack) }
+    if tool == 7 { return try_place_impact_drill(me, tx, ty, pack) }
+    if tool == 8 { return try_place_radar(me, tx, ty, pack) }
+    if tool == 9 { return try_place_tuwall(me, tx, ty, pack) }
+    if tool == 10 { return try_place_fcore(me, tx, ty, pack) }
+    if tool == 11 { return try_decon(me, tx, ty, pack) }
+    if tool == 12 { return try_place_fab(me, tx, ty, pack) }
+    if tool == 13 { return try_place_breach(me, tx, ty, pack) }
+    return "play_sfx|sfx_shoot_evoke"
+}
+
+fn on_sig(ctx str) Str {
+    let me = node2d.self_id()
+    let pack = state.get_str(me, "pack", "main")
+    if ctx.contains("event=signal:post_load;") {
+        let _g = state.set_i32(me, "gameState", 1)
+        let _m = state.set_i32(me, "modal", 0)
+        return append_cmd(sync_ui(me), "kv_set|buildMsg|Session Loaded;play_sfx|sfx_ui")
+    }
+    if ctx.contains("event=signal:zone_entered;") {
+        let ship = spawn_ship_cmds(me, pack)
+        let bld = replay_built(me, pack)
+        let fg = replay_fog_revealed(me)
+        let pw = recompute_power(me, pack)
+        let lq = recompute_liquid(me, pack)
+        return append_cmd(append_cmd(ship, bld), append_cmd(append_cmd(fg, pw), append_cmd(lq, append_cmd(sync_res_kv(me), append_cmd(sync_ui(me), "kv_set|packLabel|" + pack_label(pack))))))
+    }
+    return ""
+}
+
+pub fn dispatch(ctx str) Str {
+    if ctx.contains("event=update:") { return update(ctx) }
+    if ctx.contains("event=tile_click:") { return fire_at(ctx) }
+    if ctx.contains("event=ui_action:") { return navigate(ctx) }
+    if ctx.contains("event=interact:") { return navigate("event=ui_action:tool_rot;") }
+    if ctx.contains("event=signal:") { return on_sig(ctx) }
+    if ctx.contains("event=ready:") { return ready(ctx) }
+    return ""
+}

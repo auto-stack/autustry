@@ -63,3 +63,11 @@
 | `sounds/loopSmelter.ogg` | 29846 | `6e4566543cf0bd8df79c1e0b836a6e14f534fb5ddadcd3adab1009986a4c36cb` |
 | `sounds/loopHum.ogg` | 49959 | `a8a11e2d4ae37924ac248fa8e8eddddf9caf1681afcc2c999e0569d85c66dc4b` |
 | `sounds/loopSteam.ogg` | 58651 | `05dcb9f35cddc6449cb22fbbbc90b84a9214d863164c589879f5b15786bab6cf` |
+
+## 第二关战役地图（PLAN-036 · Stage N）
+
+以下地图文件原样自上述 Mindustry `40da0047a1b78bd11d384ca5ea82e5722b84e0b5` `core/assets/maps/erekir/` 导入，遵循 `GPL-3.0-only` 授权。
+
+| 相对路径（`assets/` 下） | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `maps/erekir/aegis.msav` | 43467 | `6d22c625c5d5768e2dc221ecde75349799e293ce686940b345d65a9ae08ec623` |

@@ -55,9 +55,11 @@ SINGLE_REGIONS = [
     "overflow-duct", "overflow-duct-top",
     "plasma-bore", "plasma-bore-top",
     "reinforced-block-3",
+    "reinforced-bridge-conduit",
     "reinforced-conduit-top-0", "reinforced-conduit-top-1", "reinforced-conduit-top-2",
     "reinforced-conduit-top-3", "reinforced-conduit-top-4",
     "reinforced-liquid-tank", "reinforced-liquid-tank-bottom",
+    "reinforced-payload-conveyor",
     "silicon-arc-furnace", "tank-fabricator", "tank-fabricator-top",
     "turbine-condenser", "turbine-condenser-rotator",
     "world-processor",
@@ -186,6 +188,7 @@ def _building_extra(name: str, reg) -> dict:
         ax, ay = ex.get("anchor", [0.5, 0.5])
         return {"size_world": size, "anchor": [round(ax - 0.5 / size[0], 6), round(ay + 0.5 / size[1], 6)]}
     if name in ("reinforced-liquid-tank", "reinforced-liquid-tank-bottom",
+                "reinforced-payload-conveyor",
                 "turbine-condenser", "turbine-condenser-rotator",
                 "silicon-arc-furnace", "tank-fabricator", "tank-fabricator-top",
                 "reinforced-block-3", "breach"):

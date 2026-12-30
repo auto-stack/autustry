@@ -95,8 +95,10 @@ BUILDING_SIZES: dict[str, int] = {
     "duct-router": 1,
     "overflow-duct": 1,
     "plasma-bore": 2,
+    "reinforced-bridge-conduit": 1,
     "reinforced-conduit": 1,
     "reinforced-liquid-tank": 3,
+    "reinforced-payload-conveyor": 3,
     "silicon-arc-furnace": 3,
     "tank-fabricator": 3,
     "turbine-condenser": 3,
@@ -205,10 +207,10 @@ def _compute_darkness(width: int, height: int, is_wall: bytearray) -> bytearray:
     return out
 
 
-def extract_onset(msav_path: Path) -> OnsetFullMap:
+def extract_erekir_map(msav_path: Path, expected_name: str | None = None) -> OnsetFullMap:
     grid = load_grid(msav_path)
-    if grid.name != "The Onset" or grid.width != 512 or grid.height != 512:
-        raise ValueError(f"expected The Onset 512x512, got {grid.name} {grid.width}x{grid.height}")
+    if expected_name is not None and grid.name != expected_name:
+        raise ValueError(f"expected {expected_name!r}, got {grid.name!r} {grid.width}x{grid.height}")
     w, h = grid.width, grid.height
     total = w * h
     names = grid.names
@@ -357,6 +359,11 @@ def extract_onset(msav_path: Path) -> OnsetFullMap:
         elif bl == "duct-bridge":
             bldg_base.append((fx, ay, "duct-bridge", 0))
             bldg_top.append((fx, ay, "duct-bridge-dir", r90))
+        elif bl == "reinforced-bridge-conduit":
+            bldg_base.append((fx, ay, "reinforced-bridge-conduit", 0))
+            bldg_top.append((fx, ay, "duct-bridge-dir", r90))
+        elif bl == "reinforced-payload-conveyor":
+            bldg_base.append((fx, ay, "reinforced-payload-conveyor", r90))
         elif bl == "duct-router":
             bldg_base.append((fx, ay, "duct-router", 0))
             bldg_top.append((fx, ay, "duct-router-top", r90))
@@ -426,3 +433,10 @@ def extract_onset(msav_path: Path) -> OnsetFullMap:
         cores=cores,
         counts=counts,
     )
+
+
+def extract_onset(msav_path: Path) -> OnsetFullMap:
+    grid = extract_erekir_map(msav_path, "The Onset")
+    if grid.width != 512 or grid.height != 512:
+        raise ValueError(f"expected The Onset 512x512, got {grid.width}x{grid.height}")
+    return grid
